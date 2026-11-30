@@ -3981,7 +3981,7 @@ __metadata:
     cn: "npm:^0.5.2"
     date-fns: "npm:4.4.0"
     jsdom: "npm:31.0.1"
-    lucide-react: "npm:1.83.0"
+    lucide-react: "npm:1.84.0"
     mcp-handler: "npm:2.4.0"
     nanoid: "npm:6.0.2"
     next: "npm:16.4.6"
@@ -6707,16 +6707,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lucide-react@npm:1.83.0":
-  version: 1.83.0
-  resolution: "lucide-react@npm:1.83.0"
+"lucide-react@npm:1.84.0":
+  version: 1.84.0
+  resolution: "lucide-react@npm:1.84.0"
   peerDependencies:
     "@types/react": "*"
     react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10/40f1c3d855f394fb270f7455da1d7c1bd3ff2bdbbc3ad4d556a16d27bf1f021aaeb2562d1dcc3b248b8a8380916951d44c8e6f15c19943995baa3d21c442bb77
+  checksum: 10/43f3b0b8d8d80a49926d0da128a5ef7f803288461500ce675ca1da7674aade68163186fa631fc02e402e566a72c6d46223da0b9dd73f058c6d240f4214446591
   languageName: node
   linkType: hard
 
