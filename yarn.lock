@@ -5,48 +5,48 @@ __metadata:
   version: 10
   cacheKey: 10
 
-"@ai-sdk/gateway@npm:4.0.157":
-  version: 4.0.157
-  resolution: "@ai-sdk/gateway@npm:4.0.157"
+"@ai-sdk/gateway@npm:4.0.158":
+  version: 4.0.158
+  resolution: "@ai-sdk/gateway@npm:4.0.158"
   dependencies:
     "@ai-sdk/provider": "npm:4.0.39"
-    "@ai-sdk/provider-utils": "npm:5.0.85"
+    "@ai-sdk/provider-utils": "npm:5.0.86"
     "@vercel/oidc": "npm:3.2.0"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10/05ffb2c0fb64d54a554bc42c7d03b5b1e84acf2d967a2e5be4fd2f6ff8ac29c1e5fa52342931cca725f64c9c9017cf4e63401ba7eb8c4da6e8de2a9fabcd0195
+  checksum: 10/065d710271486b89186d4f12942d2702bc6ac86fb581be1569a1a0db17d257e2d86e5d2d430599d69702ef55544f36c35072a748929e95208cedaf2bedea3e9a
   languageName: node
   linkType: hard
 
-"@ai-sdk/mcp@npm:2.0.106":
-  version: 2.0.106
-  resolution: "@ai-sdk/mcp@npm:2.0.106"
+"@ai-sdk/mcp@npm:2.0.107":
+  version: 2.0.107
+  resolution: "@ai-sdk/mcp@npm:2.0.107"
   dependencies:
     "@ai-sdk/provider": "npm:4.0.39"
-    "@ai-sdk/provider-utils": "npm:5.0.85"
+    "@ai-sdk/provider-utils": "npm:5.0.86"
     cross-spawn: "npm:^7.0.6"
     pkce-challenge: "npm:^5.0.1"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10/9d8562567d688bfecf7e08ac7abbec5d18a72b8c4e7fd9c044b1c6a82f83ab662db88af8b04c6aadf22a19f5f132077f90eaab905eb1d5c1ac68995281f8f2dc
+  checksum: 10/18f7e59aee9b8788609fec1f4d9939efb84d8e785d8ebf0dfbc61c8dcf70a6ab20e5354caa307e03880ac61a0a4af7a2a644b9b7a6112835fc2fa5dc0904d23c
   languageName: node
   linkType: hard
 
-"@ai-sdk/openai@npm:4.0.125":
-  version: 4.0.125
-  resolution: "@ai-sdk/openai@npm:4.0.125"
+"@ai-sdk/openai@npm:4.0.126":
+  version: 4.0.126
+  resolution: "@ai-sdk/openai@npm:4.0.126"
   dependencies:
     "@ai-sdk/provider": "npm:4.0.39"
-    "@ai-sdk/provider-utils": "npm:5.0.85"
+    "@ai-sdk/provider-utils": "npm:5.0.86"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10/9b37c5f7aaaca05470933cbf3cc8c61938a2dcd4cdf6115acb4fef258c51ed04483268046e9b1da2a5a490a3370d54792bb2bd0cf6964f20a96abda9ab4e225b
+  checksum: 10/3d4e12e67895397b2cf13035649215cf27ec81f45035242e1214fed9fd62df8fe70d5ab8434f10932e553e7c9941fe913f72faa96a3b299eec99ade0e2b85130
   languageName: node
   linkType: hard
 
-"@ai-sdk/provider-utils@npm:5.0.85":
-  version: 5.0.85
-  resolution: "@ai-sdk/provider-utils@npm:5.0.85"
+"@ai-sdk/provider-utils@npm:5.0.86":
+  version: 5.0.86
+  resolution: "@ai-sdk/provider-utils@npm:5.0.86"
   dependencies:
     "@ai-sdk/provider": "npm:4.0.39"
     "@standard-schema/spec": "npm:^1.1.0"
@@ -54,7 +54,7 @@ __metadata:
     eventsource-parser: "npm:^3.1.1"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10/6b59739fac7048b0d652a02b60aad05c31739949ea636d899d9f775efd734a3e1339ab8768b1bca3da92e59ebd40e510a560fe2c66cda578f71534371be7fb20
+  checksum: 10/b39c22041f906d4facbde88bb93c607e586914b8a4c689019d8235a631e3b67ab9c70c78208c33e5381d9b1e5b973670f28707fdd7d112af89039060d3cb21b3
   languageName: node
   linkType: hard
 
@@ -67,19 +67,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ai-sdk/react@npm:4.0.189":
-  version: 4.0.189
-  resolution: "@ai-sdk/react@npm:4.0.189"
+"@ai-sdk/react@npm:4.0.190":
+  version: 4.0.190
+  resolution: "@ai-sdk/react@npm:4.0.190"
   dependencies:
-    "@ai-sdk/mcp": "npm:2.0.106"
+    "@ai-sdk/mcp": "npm:2.0.107"
     "@ai-sdk/provider": "npm:4.0.39"
-    "@ai-sdk/provider-utils": "npm:5.0.85"
-    ai: "npm:7.0.184"
+    "@ai-sdk/provider-utils": "npm:5.0.86"
+    ai: "npm:7.0.185"
     swr: "npm:^2.4.1"
     throttleit: "npm:2.1.0"
   peerDependencies:
     react: ^18 || ~19.0.1 || ~19.1.2 || ^19.2.1
-  checksum: 10/d543b04fd15580866c5110b50a05066ad6e9fb19a8d42a97d41f49a51caf9d59eaaf14b0f1396806cdd92afb196dc30c65e3815002067d3945b8070ce95b48d8
+  checksum: 10/992f7a0425a01df373f8f104e54b383f35ec8c14a5f0ff37d13b7c7ef18265ffd8076818136e94f3ccfc7a7577bdebfa599ecdb59c54986ea517fc9e89272278
   languageName: node
   linkType: hard
 
@@ -3932,16 +3932,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ai@npm:7.0.184":
-  version: 7.0.184
-  resolution: "ai@npm:7.0.184"
+"ai@npm:7.0.185":
+  version: 7.0.185
+  resolution: "ai@npm:7.0.185"
   dependencies:
-    "@ai-sdk/gateway": "npm:4.0.157"
+    "@ai-sdk/gateway": "npm:4.0.158"
     "@ai-sdk/provider": "npm:4.0.39"
-    "@ai-sdk/provider-utils": "npm:5.0.85"
+    "@ai-sdk/provider-utils": "npm:5.0.86"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10/7ebbf11d4d5c139e2199e451912da8848a634c9a357a4c8f962eb9df6db0700687bafda7e4d181faee845f010be301baac9677628cccaa0422aef2045919c380
+  checksum: 10/c2bcbe9879f97548749d68aa13d74241fb8cb1ec4a26b19caf1c5d9945e0f85c4549ae67eae72b1fea6395c450a8c811ce1c6f0529f0ab791264d0e2933fa3fb
   languageName: node
   linkType: hard
 
@@ -3949,8 +3949,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "airbroke@workspace:."
   dependencies:
-    "@ai-sdk/openai": "npm:4.0.125"
-    "@ai-sdk/react": "npm:4.0.189"
+    "@ai-sdk/openai": "npm:4.0.126"
+    "@ai-sdk/react": "npm:4.0.190"
     "@airbrake/browser": "npm:2.1.9"
     "@airbrake/node": "npm:2.1.9"
     "@base-ui/react": "npm:^1.9.0"
@@ -3972,7 +3972,7 @@ __metadata:
     "@types/react-dom": "npm:19.3.0"
     "@types/react-syntax-highlighter": "npm:15.5.13"
     "@vitest/coverage-v8": "npm:5.1.2"
-    ai: "npm:7.0.184"
+    ai: "npm:7.0.185"
     babel-plugin-react-compiler: "npm:1.0.0"
     better-auth: "npm:1.7.29"
     chart.js: "npm:4.6.2"
