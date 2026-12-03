@@ -3997,7 +3997,7 @@ __metadata:
     recharts: "npm:3.11.2"
     server-only: "npm:0.0.1"
     shadcn: "npm:^4.23.1"
-    tailwind-merge: "npm:3.7.2"
+    tailwind-merge: "npm:3.7.3"
     tailwindcss: "npm:4.3.5"
     tw-animate-css: "npm:1.4.0"
     typescript: "npm:7.0.2"
@@ -8819,10 +8819,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tailwind-merge@npm:3.7.2":
-  version: 3.7.2
-  resolution: "tailwind-merge@npm:3.7.2"
-  checksum: 10/34779a69a8dbe1c60ed4aa249706274e8117ed52bb5c43f11ac37606026946f6a27a65523481974086c70b369cfa8caba5a044f528fbf08d615c309974f51256
+"tailwind-merge@npm:3.7.3":
+  version: 3.7.3
+  resolution: "tailwind-merge@npm:3.7.3"
+  checksum: 10/47d0f4dd3b9598320c542c392894f941df20e24c332ec8b8cef44678d04bd015e24dd91a9afe9cebd16e4be6a2d6d2f712f746de1b5acf371fda9e291b6fd8e7
   languageName: node
   linkType: hard
 
