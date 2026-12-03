@@ -5154,13 +5154,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"effect@npm:3.22.5":
-  version: 3.22.5
-  resolution: "effect@npm:3.22.5"
+"effect@npm:3.22.6":
+  version: 3.22.6
+  resolution: "effect@npm:3.22.6"
   dependencies:
     "@standard-schema/spec": "npm:^1.0.0"
     fast-check: "npm:^3.23.1"
-  checksum: 10/4c775d3079881f57c15de2ad168306484742540110bbb87d629934de12820a6fadf644caeb90fc0d49e5f7e560efa97683250d91c1459bb8a158cd3995868d96
+  checksum: 10/9359947fca733010a102d74a390470e0d629d67de5b4c5791f68268b2da04c254fd6a7a14473967a1c3f00a86701dbb17a396848e4f44edae30d98f64e914472
   languageName: node
   linkType: hard
 
