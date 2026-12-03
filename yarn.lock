@@ -1397,9 +1397,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@microlink/react-json-view@npm:1.31.52":
-  version: 1.31.52
-  resolution: "@microlink/react-json-view@npm:1.31.52"
+"@microlink/react-json-view@npm:1.31.53":
+  version: 1.31.53
+  resolution: "@microlink/react-json-view@npm:1.31.53"
   dependencies:
     react-base16-styling: "npm:~0.10.0"
     react-lifecycles-compat: "npm:~3.0.4"
@@ -1407,7 +1407,7 @@ __metadata:
   peerDependencies:
     react: ">= 15"
     react-dom: ">= 15"
-  checksum: 10/a7ae111cdbb903585fcacf7712068c1a80179f4e0a6e87ae48e0a353f05f6956d16a549c1cb5a8898235157012d082496421a9144e4fa7c9f78bd20c357096e1
+  checksum: 10/dd1fa2a21b1017899dd9cecaee2609e7da84e5ff96d3a1a30f24ea83b2331804dad0c611a2bb94a6b7d251ec4f99cc3d38762254ae90e5e57879e0d844f9ef5b
   languageName: node
   linkType: hard
 
@@ -3956,7 +3956,7 @@ __metadata:
     "@base-ui/react": "npm:^1.9.0"
     "@biomejs/biome": "npm:2.6.9"
     "@faker-js/faker": "npm:10.6.0"
-    "@microlink/react-json-view": "npm:1.31.52"
+    "@microlink/react-json-view": "npm:1.31.53"
     "@modelcontextprotocol/server": "npm:2.4.0"
     "@prisma/adapter-pg": "npm:7.10.1"
     "@prisma/client": "npm:7.10.1"
