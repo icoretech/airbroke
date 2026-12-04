@@ -3940,7 +3940,7 @@ __metadata:
     date-fns: "npm:4.4.0"
     jsdom: "npm:31.0.1"
     lucide-react: "npm:1.86.0"
-    mcp-handler: "npm:2.4.0"
+    mcp-handler: "npm:2.5.0"
     nanoid: "npm:6.0.2"
     next: "npm:16.4.6"
     numbro: "npm:2.5.0"
@@ -6714,9 +6714,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mcp-handler@npm:2.4.0":
-  version: 2.4.0
-  resolution: "mcp-handler@npm:2.4.0"
+"mcp-handler@npm:2.5.0":
+  version: 2.5.0
+  resolution: "mcp-handler@npm:2.5.0"
   dependencies:
     chalk: "npm:^5.3.0"
     commander: "npm:^11.1.0"
@@ -6738,7 +6738,7 @@ __metadata:
     create-mcp-route: dist/cli/index.js
     mcp-adapter: dist/cli/index.js
     mcp-handler: dist/cli/index.js
-  checksum: 10/cddef95cdd9317c305cbe06480b60fc9b396bf4995de7ed0bda7c4f13cd7afbe6f972b80f4b75f8c6f0ad5fd9b0769af73ea3d42fb53fc2cf5db419286e8c3f1
+  checksum: 10/48235294cdf874998f4a280345ce8e6afa0763c96a3c58d76f6159fc3bcd1103b52f5204c24ee8ab2ddc77e076d477752471eae4897a88652019212d20b25379
   languageName: node
   linkType: hard
 
