@@ -3952,7 +3952,7 @@ __metadata:
     react-icons: "npm:5.7.0"
     react-is: "npm:19.3.1"
     react-syntax-highlighter: "npm:16.1.2"
-    recharts: "npm:3.11.2"
+    recharts: "npm:3.11.3"
     server-only: "npm:0.0.1"
     shadcn: "npm:^4.23.1"
     tailwind-merge: "npm:3.7.3"
@@ -8110,9 +8110,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"recharts@npm:3.11.2":
-  version: 3.11.2
-  resolution: "recharts@npm:3.11.2"
+"recharts@npm:3.11.3":
+  version: 3.11.3
+  resolution: "recharts@npm:3.11.3"
   dependencies:
     "@reduxjs/toolkit": "npm:^1.9.0 || 2.x.x"
     decimal.js-light: "npm:^2.5.1"
@@ -8132,7 +8132,7 @@ __metadata:
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10/5fec0cbfd3ccd5ff7117f07cdb61c64f2ee1a170ac930748ff58f151d522eed5d9ed7c45eeeaae61c3a7e3135149ce1f24eda2ae5202b4b8aa136124c3c5f8ad
+  checksum: 10/50adee8c1585e102772fb2859d70a2ec71cee289ea1dcc5a7cf19ffc594af9291d0323a7aed1844c98ebc17853c47a021355c05b966b36e96b3d6af019415628
   languageName: node
   linkType: hard
 
