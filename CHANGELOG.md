@@ -1,5 +1,37 @@
 # Changelog
 
+## [1.4.14](https://github.com/icoretech/airbroke/compare/v1.4.13...v1.4.14) (2026-12-05)
+
+
+### Dependencies
+
+* update dependency @biomejs/biome to v2.6.10 ([#2248](https://github.com/icoretech/airbroke/issues/2248)) ([9833e0d](https://github.com/icoretech/airbroke/commit/9833e0daea6c5fa6c861decd6d22f4fe70cae16c))
+* update dependency @microlink/react-json-view to v1.31.53 ([#2238](https://github.com/icoretech/airbroke/issues/2238)) ([aeefac5](https://github.com/icoretech/airbroke/commit/aeefac5df49357ba46ad71f22598a683639a9f77))
+* update dependency better-auth to v1.7.29 ([#2229](https://github.com/icoretech/airbroke/issues/2229)) ([076aa8a](https://github.com/icoretech/airbroke/commit/076aa8acd685801e403151b0d7774c10070f6b00))
+* update dependency effect to v3.22.6 ([#2243](https://github.com/icoretech/airbroke/issues/2243)) ([6779a28](https://github.com/icoretech/airbroke/commit/6779a2816417d6ecd4b9cf31ab7659dedc9ae880))
+* update dependency lucide-react to v1.82.0 ([#2209](https://github.com/icoretech/airbroke/issues/2209)) ([9361982](https://github.com/icoretech/airbroke/commit/93619824a8ddded82e251f74ae2272ac3dbd43bb))
+* update dependency lucide-react to v1.83.0 ([#2228](https://github.com/icoretech/airbroke/issues/2228)) ([458868a](https://github.com/icoretech/airbroke/commit/458868a7b848686ebc76e9db0a0d977fb52bca4c))
+* update dependency lucide-react to v1.84.0 ([#2230](https://github.com/icoretech/airbroke/issues/2230)) ([3ff4467](https://github.com/icoretech/airbroke/commit/3ff4467f5c73a2892521aaae31df234f5f055997))
+* update dependency lucide-react to v1.86.0 ([#2239](https://github.com/icoretech/airbroke/issues/2239)) ([1bca723](https://github.com/icoretech/airbroke/commit/1bca72314eca5a2a760f22802f08a67489059716))
+* update dependency lucide-react to v1.87.0 ([#2247](https://github.com/icoretech/airbroke/issues/2247)) ([0b08341](https://github.com/icoretech/airbroke/commit/0b083417ec4db3b81c743611bc3c790f7dfa52c0))
+* update dependency mcp-handler to v2.5.0 ([#2242](https://github.com/icoretech/airbroke/issues/2242)) ([76186f5](https://github.com/icoretech/airbroke/commit/76186f5d5f95a2ecc366c1e45651838eef00624c))
+* update dependency minimatch to v11.0.10 ([#2235](https://github.com/icoretech/airbroke/issues/2235)) ([82c6de0](https://github.com/icoretech/airbroke/commit/82c6de0f4ddc7c8d0d59c47cdd736484b0e81b0c))
+* update dependency next to v16.5.0 ([#2245](https://github.com/icoretech/airbroke/issues/2245)) ([c244b79](https://github.com/icoretech/airbroke/commit/c244b79cd54542fb8697bea6e1e40e4d398f82f7))
+* update dependency node to v26.14.0 ([#2233](https://github.com/icoretech/airbroke/issues/2233)) ([552800f](https://github.com/icoretech/airbroke/commit/552800f54f8450d35ae32ada4e992cc7d5a8024f))
+* update dependency postcss to v8.5.34 ([#2225](https://github.com/icoretech/airbroke/issues/2225)) ([30eb2a6](https://github.com/icoretech/airbroke/commit/30eb2a685d6f387132ab1596475d31d537158c7b))
+* update dependency recharts to v3.11.2 ([#2226](https://github.com/icoretech/airbroke/issues/2226)) ([523adc8](https://github.com/icoretech/airbroke/commit/523adc8b4aaf0a8939ab04077a2aa47aa442b652))
+* update dependency tailwind-merge to v3.7.2 ([#2237](https://github.com/icoretech/airbroke/issues/2237)) ([2269065](https://github.com/icoretech/airbroke/commit/2269065f43837b5016389f8de03552de245d964f))
+* update dependency tailwind-merge to v3.7.3 ([#2240](https://github.com/icoretech/airbroke/issues/2240)) ([7bdd162](https://github.com/icoretech/airbroke/commit/7bdd162aca549ffe4f17275177d5ab8239118113))
+* update dependency vite to v8.4.1 ([#2222](https://github.com/icoretech/airbroke/issues/2222)) ([808e6fc](https://github.com/icoretech/airbroke/commit/808e6fc33f5fb7cb4b31db80758feba65888d356))
+* update sentry-javascript monorepo to v11.19.0 ([#2208](https://github.com/icoretech/airbroke/issues/2208)) ([d0e880f](https://github.com/icoretech/airbroke/commit/d0e880fef405733eab578a903c2d286de84039af))
+* update sentry-javascript monorepo to v11.20.0 ([#2227](https://github.com/icoretech/airbroke/issues/2227)) ([e792301](https://github.com/icoretech/airbroke/commit/e7923015d791ec4da08bdb877eab5e84edbf138f))
+* update sentry-javascript monorepo to v11.23.0 ([#2234](https://github.com/icoretech/airbroke/issues/2234)) ([f5ca1f0](https://github.com/icoretech/airbroke/commit/f5ca1f0215a11b99d5e2a551c962bb586eb80fb8))
+* update vercel ai sdk ([#2221](https://github.com/icoretech/airbroke/issues/2221)) ([07fe221](https://github.com/icoretech/airbroke/commit/07fe2219861d6a7ababcaff63359dd180804244f))
+* update vercel ai sdk ([#2232](https://github.com/icoretech/airbroke/issues/2232)) ([dcdbaa9](https://github.com/icoretech/airbroke/commit/dcdbaa954f7dc45f8c9666ea55c4df1c3472b52f))
+* update vercel ai sdk ([#2236](https://github.com/icoretech/airbroke/issues/2236)) ([32161b0](https://github.com/icoretech/airbroke/commit/32161b036a7131081de1f69c74389b7b8e518571))
+* update vercel ai sdk ([#2241](https://github.com/icoretech/airbroke/issues/2241)) ([65996e9](https://github.com/icoretech/airbroke/commit/65996e90478e6f4354cc656815fd0d6445e1eed7))
+* update vercel ai sdk ([#2251](https://github.com/icoretech/airbroke/issues/2251)) ([b87fcf1](https://github.com/icoretech/airbroke/commit/b87fcf1684700b342d9eed0e647374aeeddd5cc4))
+
 ## [1.4.13](https://github.com/icoretech/airbroke/compare/v1.4.12...v1.4.13) (2026-11-27)
 
 
