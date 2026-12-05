@@ -2985,9 +2985,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@shadcn/registry@npm:0.2.2":
-  version: 0.2.2
-  resolution: "@shadcn/registry@npm:0.2.2"
+"@shadcn/registry@npm:0.3.1":
+  version: 0.3.1
+  resolution: "@shadcn/registry@npm:0.3.1"
   dependencies:
     "@babel/core": "npm:^7.28.0"
     "@babel/parser": "npm:^7.28.0"
@@ -3012,7 +3012,7 @@ __metadata:
     type-fest: "npm:^4.41.0"
     undici: "npm:^7.30.1"
     zod: "npm:^4.2.0"
-  checksum: 10/ca68a3aabb2bc7e9440cfe7109d13d52cbe3d4fbfcb89905c95a9eeddb51fb9cf7373ab416b5302101236957e54ecf53646f753aa58c9272a66e776c5b573025
+  checksum: 10/fa29fb393e5568f7d8150720b5c1d1fee6d8433ee10a6c904268c4d0b1411b074341b24447f7fcd540df1b9133e328bbf017d79afb0a02a1a6004484ca966c1d
   languageName: node
   linkType: hard
 
@@ -8530,8 +8530,8 @@ __metadata:
   linkType: hard
 
 "shadcn@npm:^4.23.1":
-  version: 4.23.1
-  resolution: "shadcn@npm:4.23.1"
+  version: 4.24.1
+  resolution: "shadcn@npm:4.24.1"
   dependencies:
     "@babel/core": "npm:^7.28.0"
     "@babel/parser": "npm:^7.28.0"
@@ -8539,7 +8539,7 @@ __metadata:
     "@babel/preset-typescript": "npm:^7.27.1"
     "@dotenvx/dotenvx": "npm:^1.48.4"
     "@modelcontextprotocol/server": "npm:^2.3.1"
-    "@shadcn/registry": "npm:0.2.2"
+    "@shadcn/registry": "npm:0.3.1"
     "@types/validate-npm-package-name": "npm:^4.0.2"
     browserslist: "npm:^4.29.3"
     cn: "npm:^0.2.4"
@@ -8567,7 +8567,7 @@ __metadata:
     zod: "npm:^4.2.0"
   bin:
     shadcn: dist/index.js
-  checksum: 10/361553ed9de47303168ac478de4952bfbde94aaadd87222347f2a58d6fa0a51fefc06f2c93a19a9f72f7101a61c23e4075628736a9526da5d22740c519f53e92
+  checksum: 10/850125e41b22914b25ea2eccf614cb1636d5773637434e8ba181d64af65aa2d5cce0b8921cc263585bde60c6a026edd4e20f7188bc76a5d7999380f68289d2c9
   languageName: node
   linkType: hard
 
