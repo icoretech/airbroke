@@ -4055,7 +4055,7 @@ __metadata:
     ai: "npm:7.1.1"
     babel-plugin-react-compiler: "npm:1.0.0"
     better-auth: "npm:1.7.29"
-    chart.js: "npm:4.6.2"
+    chart.js: "npm:4.6.3"
     class-variance-authority: "npm:0.7.1"
     clsx: "npm:2.1.1"
     cn: "npm:^0.5.2"
@@ -4556,12 +4556,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"chart.js@npm:4.6.2":
-  version: 4.6.2
-  resolution: "chart.js@npm:4.6.2"
+"chart.js@npm:4.6.3":
+  version: 4.6.3
+  resolution: "chart.js@npm:4.6.3"
   dependencies:
     "@kurkle/color": "npm:^0.6.6"
-  checksum: 10/366b7a0aa967c4036b26e5d9878efaae52bad9676dcf79431bfdc1d515308fa10eb1f33640c58dbc7cd068a9ffc8594afe5b7b84893a0d5c360d9dbc30d7c94f
+  checksum: 10/10b3fb083a326a902ca25c5187c76dd2a3e78f368c86de50f3fed483de1acecd7e8d02b8f04a32cebd4048fbe15328592c724bfdc102fc16cb36ee7567e263f2
   languageName: node
   linkType: hard
 
