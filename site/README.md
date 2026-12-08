@@ -15,7 +15,7 @@ repository.
 ## development
 
 The site lives in `site/` of the Airbroke repository as its own npm project,
-separate from the app's Yarn workspace. Use Node.js 26.13.1 and its bundled npm
+separate from the app's Yarn workspace. Use Node.js 26.14.0 and its bundled npm
 11.20.0. From `site/`, install dependencies with `npm ci`, then run
 `npm run dev` for local development and `npm run lint` for Biome.
 `npm run build` runs TypeScript 7's native compiler through Next.js before
@@ -73,7 +73,7 @@ use.
 ## deployment
 
 The [Pages workflow](../.github/workflows/pages.yml) builds the current source
-with Node.js 26.13.1 and `NODE_ENV=production`, then publishes the Next.js static
+with Node.js 26.14.0 and `NODE_ENV=production`, then publishes the Next.js static
 export from `site/out/` to GitHub Pages. Pushes to `main` that touch `site/`
 trigger publication, and the workflow can also be started manually on `main`.
 Pushes to other branches that touch `site/` run the lint and build without

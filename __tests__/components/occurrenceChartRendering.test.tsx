@@ -122,10 +122,12 @@ describe("OccurrenceChart real Recharts rendering", () => {
       // primitives, Next dynamic imports, paths, and animations remain real.
       vi.stubGlobal("ResizeObserver", MeasuredResizeObserver);
       let measuredWidth = width - 100;
-      vi.spyOn(
-        HTMLElement.prototype,
-        "getBoundingClientRect",
-      ).mockImplementation(() => new DOMRect(0, 0, measuredWidth, height));
+      vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(
+        () => measuredWidth,
+      );
+      vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(
+        height,
+      );
       const container = document.createElement("div");
       document.body.append(container);
       await act(async () => {

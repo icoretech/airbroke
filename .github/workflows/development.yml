@@ -21,13 +21,13 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Select quality cache directory
         run: echo "CI_QUALITY_CACHE=$RUNNER_TEMP/airbroke-quality-cache" >> "$GITHUB_ENV"
       - name: Restore dependency and Next.js caches
-        uses: actions/cache@v6
+        uses: actions/cache@v6.1.0
         with:
           path: ${{ env.CI_QUALITY_CACHE }}
           key: quality-${{ runner.os }}-${{ runner.arch }}-${{ github.ref == 'refs/heads/main' && 'main' || 'validation' }}-${{ hashFiles('Dockerfile.ci', 'package.json', 'yarn.lock', '.yarnrc.yml', '.yarn/releases/*') }}-${{ github.sha }}
@@ -48,13 +48,13 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Select image cache directory
         run: echo "CI_IMAGE_CACHE=$RUNNER_TEMP/airbroke-image-cache" >> "$GITHUB_ENV"
       - name: Restore Docker build cache
-        uses: actions/cache@v6
+        uses: actions/cache@v6.1.0
         with:
           path: ${{ env.CI_IMAGE_CACHE }}
           key: image-${{ runner.os }}-${{ runner.arch }}-${{ github.ref == 'refs/heads/main' && 'main' || 'validation' }}-${{ hashFiles('Dockerfile', 'yarn.lock', 'migrations-runtime/yarn.lock') }}-${{ github.sha }}
@@ -73,7 +73,7 @@ jobs:
         run: bash bin/ci-image.sh cleanup
       - name: Save image receipt
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: development-image-${{ github.run_id }}-${{ github.run_attempt }}
           path: tmp/ci-results/${{ github.run_id }}-${{ github.run_attempt }}/image.json

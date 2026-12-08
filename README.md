@@ -61,7 +61,7 @@ cp .env.dist .env
 Then edit the `.env` file to set your own values.
 
 ```sh
-npm install --global corepack@0.36.0
+npm install --global corepack@0.37.0
 corepack enable
 yarn install
 yarn build
