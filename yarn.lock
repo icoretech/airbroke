@@ -1392,7 +1392,27 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@modelcontextprotocol/server@npm:2.4.0, @modelcontextprotocol/server@npm:^2.3.1":
+"@modelcontextprotocol/core@npm:2.5.0":
+  version: 2.5.0
+  resolution: "@modelcontextprotocol/core@npm:2.5.0"
+  dependencies:
+    zod: "npm:^4.2.0"
+  checksum: 10/0ba97ac2ce8df349294d32f41d884c8cdc0a9552d138b1f39c03cac65fa86ab105624e32b162f7439bec036b6fdc89158dab4e539fc8067fc90e0e3f9c93e9f0
+  languageName: node
+  linkType: hard
+
+"@modelcontextprotocol/server@npm:2.5.0":
+  version: 2.5.0
+  resolution: "@modelcontextprotocol/server@npm:2.5.0"
+  dependencies:
+    "@modelcontextprotocol/core": "npm:2.5.0"
+    "@opentelemetry/api": "npm:~1.9.0"
+    zod: "npm:^4.2.0"
+  checksum: 10/4bc3368af219962819413b32f7df5822456eb8f11a718e7f8a70f82d059c250ae513b022d85e12fafd03e5db3beb48fa4760ec01065da9bda4295a119fc28964
+  languageName: node
+  linkType: hard
+
+"@modelcontextprotocol/server@npm:^2.3.1":
   version: 2.4.0
   resolution: "@modelcontextprotocol/server@npm:2.4.0"
   dependencies:
@@ -1651,7 +1671,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@opentelemetry/api@npm:1.9.1":
+"@opentelemetry/api@npm:1.9.1, @opentelemetry/api@npm:~1.9.0":
   version: 1.9.1
   resolution: "@opentelemetry/api@npm:1.9.1"
   checksum: 10/b26032739d3c54ca99b5a2920844a1fbd4c3ee383cacbb0915e8c706a2626fe91e96feaa6e893397abe0545dc8d0a765b220aa18a31b1773176eeaf3a225e10e
@@ -4019,7 +4039,7 @@ __metadata:
     "@biomejs/biome": "npm:2.6.10"
     "@faker-js/faker": "npm:10.6.0"
     "@microlink/react-json-view": "npm:1.31.56"
-    "@modelcontextprotocol/server": "npm:2.4.0"
+    "@modelcontextprotocol/server": "npm:2.5.0"
     "@prisma/adapter-pg": "npm:7.10.1"
     "@prisma/client": "npm:7.10.1"
     "@sentry/browser": "npm:11.23.0"
