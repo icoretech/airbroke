@@ -92,9 +92,9 @@
   "resolutions": {
     "@prisma/config@npm:7.10.1/effect": "3.22.6",
     "@sentry/node@npm:10.78.0/@opentelemetry/api": "1.9.1",
-    "minimatch@npm:^10.0.1": "11.0.11",
-    "minimatch@npm:^10.2.4": "11.0.11",
-    "minimatch@npm:^10.2.6": "11.0.11"
+    "minimatch@npm:^10.0.1": "11.0.12",
+    "minimatch@npm:^10.2.4": "11.0.12",
+    "minimatch@npm:^10.2.6": "11.0.12"
   },
   "packageManager": "yarn@4.19.0"
 }
