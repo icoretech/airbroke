@@ -71,7 +71,7 @@
     "@types/react-syntax-highlighter": "15.5.13",
     "@vitest/coverage-v8": "5.1.2",
     "babel-plugin-react-compiler": "1.0.0",
-    "jsdom": "31.2.0",
+    "jsdom": "31.3.0",
     "postcss": "8.5.35",
     "prisma": "7.10.1",
     "react-doctor": "^0.9.23",
