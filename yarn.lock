@@ -3583,6 +3583,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/react@npm:19.3.4":
+  version: 19.3.4
+  resolution: "@types/react@npm:19.3.4"
+  dependencies:
+    csstype: "npm:^3.2.2"
+  checksum: 10/ca995f733ed8919b0f40f57342ebe324c3aeaf44b0fbe61b988ac8a2c0da61781bc9b69c73fdd16de814bba64734112656bc089738ce5066ccf2ddcdeee22c0e
+  languageName: node
+  linkType: hard
+
 "@types/request@npm:2.48.8":
   version: 2.48.8
   resolution: "@types/request@npm:2.48.8"
@@ -4059,7 +4068,7 @@ __metadata:
     "@testing-library/react": "npm:16.3.3"
     "@types/node": "npm:26.6.12"
     "@types/pg": "npm:8.23.1"
-    "@types/react": "npm:19.3.3"
+    "@types/react": "npm:19.3.4"
     "@types/react-dom": "npm:19.3.0"
     "@types/react-syntax-highlighter": "npm:15.5.13"
     "@vitest/coverage-v8": "npm:5.1.2"
