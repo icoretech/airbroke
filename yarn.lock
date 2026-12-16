@@ -4099,7 +4099,7 @@ __metadata:
     shadcn: "npm:^4.24.1"
     tailwind-merge: "npm:3.7.3"
     tailwindcss: "npm:4.3.5"
-    tw-animate-css: "npm:1.4.0"
+    tw-animate-css: "npm:1.5.0"
     typescript: "npm:7.0.2"
     vite: "npm:8.4.3"
     vitest: "npm:5.1.2"
@@ -9103,10 +9103,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tw-animate-css@npm:1.4.0":
-  version: 1.4.0
-  resolution: "tw-animate-css@npm:1.4.0"
-  checksum: 10/9d46c71b624bc7f9cf7a91c0ab3a04cfb22ba605a690961eea35689e368a8721add12815f59aa0fbf7092374acb24552f281351a83bf8b25414c52f4888f94ad
+"tw-animate-css@npm:1.5.0":
+  version: 1.5.0
+  resolution: "tw-animate-css@npm:1.5.0"
+  checksum: 10/62ed122b94f72ae3f4a873326c0762b117b43cfc004936b43225f6dff5c94d9003683f61946e5bbb82c83ec797d12dd206b8e899f79274df8febef086a8d780e
   languageName: node
   linkType: hard
 
