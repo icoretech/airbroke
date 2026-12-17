@@ -25,10 +25,7 @@ import { sendSentryNodeException as sendSentryNodeExceptionAction } from "@/lib/
 import type { Project } from "@/prisma/generated/client";
 
 type TestActionKey =
-  | "airbrake-browser"
-  | "airbrake-node"
-  | "sentry-browser"
-  | "sentry-node";
+  "airbrake-browser" | "airbrake-node" | "sentry-browser" | "sentry-node";
 
 type TestAction = {
   key: TestActionKey;

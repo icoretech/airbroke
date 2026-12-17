@@ -12,7 +12,12 @@ export async function sendSentryNodeException(
 ): Promise<string> {
   await requireAuth();
 
-  const { captureException, flush, init } = await import("@sentry/node");
+  // Use the CommonJS entry so Turbopack doesn't parse the Sentry CLI's .d.cts as ESM.
+  const {
+    captureException,
+    flush,
+    init,
+  }: typeof import("@sentry/node") = require("@sentry/node");
   const hostUrl = new URL(host);
   // Sentry's DSN validation requires a numeric projectId in debug builds.
   // We use a placeholder DSN and route real ingestion via `tunnel`.
