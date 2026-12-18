@@ -5,81 +5,81 @@ __metadata:
   version: 10
   cacheKey: 10
 
-"@ai-sdk/gateway@npm:4.0.169":
-  version: 4.0.169
-  resolution: "@ai-sdk/gateway@npm:4.0.169"
+"@ai-sdk/gateway@npm:4.0.172":
+  version: 4.0.172
+  resolution: "@ai-sdk/gateway@npm:4.0.172"
   dependencies:
-    "@ai-sdk/provider": "npm:4.0.41"
-    "@ai-sdk/provider-utils": "npm:5.0.93"
-    "@vercel/oidc": "npm:3.2.0"
+    "@ai-sdk/provider": "npm:4.0.42"
+    "@ai-sdk/provider-utils": "npm:5.0.94"
+    "@vercel/oidc": "npm:6.0.3"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10/957567c0c66fb2f7b2a936cd4919d61777799ad82fa4fe5f4a9f361c44d0053f389bafc8901d2a300f5e510410b80d5270a73fe586967b1bc044321300e83aa5
+  checksum: 10/087d9ffb9687bcb88bfd24b81bdac2af91537c728d9270ee2010a62148da7d6a5dfa2126a387486b2b5c648d365f05b040e895ac1dd5dbbb5353d7b3b2ae73cd
   languageName: node
   linkType: hard
 
-"@ai-sdk/mcp@npm:2.0.116":
-  version: 2.0.116
-  resolution: "@ai-sdk/mcp@npm:2.0.116"
+"@ai-sdk/mcp@npm:2.0.117":
+  version: 2.0.117
+  resolution: "@ai-sdk/mcp@npm:2.0.117"
   dependencies:
-    "@ai-sdk/provider": "npm:4.0.41"
-    "@ai-sdk/provider-utils": "npm:5.0.93"
+    "@ai-sdk/provider": "npm:4.0.42"
+    "@ai-sdk/provider-utils": "npm:5.0.94"
     cross-spawn: "npm:^7.0.6"
     pkce-challenge: "npm:^5.0.1"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10/1888e800d4c31488f2544463871f7e6fdfe48b52846c99cbb0724a3ff6c18982663ba2adca273f380cb68b9c5da3ce300765e037935bc2c7adffb5e64ca3a4b6
+  checksum: 10/623ebbcbafd09984d1b000cc7cdc8f369168e7e74555e61c2c6ca36b2a97796cf0859c4a863e668d532b4f1a0172b553cdaa80ef700a0cb138390532009c6bd8
   languageName: node
   linkType: hard
 
-"@ai-sdk/openai@npm:4.0.136":
-  version: 4.0.136
-  resolution: "@ai-sdk/openai@npm:4.0.136"
+"@ai-sdk/openai@npm:4.0.138":
+  version: 4.0.138
+  resolution: "@ai-sdk/openai@npm:4.0.138"
   dependencies:
-    "@ai-sdk/provider": "npm:4.0.41"
-    "@ai-sdk/provider-utils": "npm:5.0.93"
+    "@ai-sdk/provider": "npm:4.0.42"
+    "@ai-sdk/provider-utils": "npm:5.0.94"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10/1a85a1ebcca1bd46e3d991fff25fdde5499ec61c5df50014426a1bf3a10e6b98db575ab74203e80ec0c7f4c98668e1a7c8d701841ec1a0d108c69731ef1f6d5b
+  checksum: 10/201aaf3f528a1eac2eb36a131e0b234edc625dcd20d890422bccbaf469c8101c143aafa802e22d7b11a444964873d9cb66749865f35536f1f64a5150f9193038
   languageName: node
   linkType: hard
 
-"@ai-sdk/provider-utils@npm:5.0.93":
-  version: 5.0.93
-  resolution: "@ai-sdk/provider-utils@npm:5.0.93"
+"@ai-sdk/provider-utils@npm:5.0.94":
+  version: 5.0.94
+  resolution: "@ai-sdk/provider-utils@npm:5.0.94"
   dependencies:
-    "@ai-sdk/provider": "npm:4.0.41"
+    "@ai-sdk/provider": "npm:4.0.42"
     "@standard-schema/spec": "npm:^1.1.0"
     "@workflow/serde": "npm:4.1.0"
     eventsource-parser: "npm:^3.1.1"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10/00cfa4956d521052cd079ef368d1d477921f8e9eea7e52567069e5054e16e01d39ec40707aec6abf9b4a3c64d588434c068740a4866c2c09c5b3ee7340325ab1
+  checksum: 10/3a166af5652b0f08eefc5b552c08b3a2daeb8e13380102917a919a388863117d326784a431b5d3e08f18759884ad3989fe73ba0fd96ba51ceacc026ed79beb82
   languageName: node
   linkType: hard
 
-"@ai-sdk/provider@npm:4.0.41":
-  version: 4.0.41
-  resolution: "@ai-sdk/provider@npm:4.0.41"
+"@ai-sdk/provider@npm:4.0.42":
+  version: 4.0.42
+  resolution: "@ai-sdk/provider@npm:4.0.42"
   dependencies:
     json-schema: "npm:^0.4.0"
-  checksum: 10/d01608cb0be680f1ecef80111e26835e957a9f65d82cca81963f6d6c645b7aae5295fcf3ec28ccdc40057cf2b134947dc231a02f0ee0f988060a63607b756508
+  checksum: 10/288f4d630e98d96f7a8bd684e495ca16ffc7dba92d626c5d3d19d02080e50bd7b36741f6649ebc29811bb0e9c17a7456a47ba3f3c276f76b08db15e12fe1c9b3
   languageName: node
   linkType: hard
 
-"@ai-sdk/react@npm:4.0.203":
-  version: 4.0.203
-  resolution: "@ai-sdk/react@npm:4.0.203"
+"@ai-sdk/react@npm:4.0.206":
+  version: 4.0.206
+  resolution: "@ai-sdk/react@npm:4.0.206"
   dependencies:
-    "@ai-sdk/mcp": "npm:2.0.116"
-    "@ai-sdk/provider": "npm:4.0.41"
-    "@ai-sdk/provider-utils": "npm:5.0.93"
-    ai: "npm:7.1.7"
+    "@ai-sdk/mcp": "npm:2.0.117"
+    "@ai-sdk/provider": "npm:4.0.42"
+    "@ai-sdk/provider-utils": "npm:5.0.94"
+    ai: "npm:7.1.10"
     swr: "npm:^2.4.1"
     throttleit: "npm:2.1.0"
   peerDependencies:
     react: ^18 || ~19.0.1 || ~19.1.2 || ^19.2.1
-  checksum: 10/5f05a13e097342239a9fd3c15ddffdf015a18f651427c779a3276f55d43c9833b6a1de4895bfb826c16990f24b2a2ecef265e3436cae101909333a1ca28d4fe5
+  checksum: 10/96a6d0f9651782b1becb065b6b4e10f59d693177f1f80ce15d13d6e4d308d10416da05698bfe7d37b2a823133191368a984ff0f6c091b05e25fec69ca4b658d3
   languageName: node
   linkType: hard
 
@@ -1370,9 +1370,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@microlink/react-json-view@npm:1.31.59":
-  version: 1.31.59
-  resolution: "@microlink/react-json-view@npm:1.31.59"
+"@microlink/react-json-view@npm:1.31.60":
+  version: 1.31.60
+  resolution: "@microlink/react-json-view@npm:1.31.60"
   dependencies:
     react-base16-styling: "npm:~0.10.0"
     react-lifecycles-compat: "npm:~3.0.4"
@@ -1380,7 +1380,7 @@ __metadata:
   peerDependencies:
     react: ">= 15"
     react-dom: ">= 15"
-  checksum: 10/ab888d6c93eb942361dd4ed492e27b68bce0500d31fda0ae9205bb81ea7b96629e9ae7479950ae505d18fce22b8d73db696481926a462bab12498fd0dfae02c1
+  checksum: 10/f36bad4d45733b9760a4c819115d788e51aca148c43d7bc674f9626d4edf238479fe723c4a3db811b6c101ceadb20ad70b3d425fc61888584c4f6661004e27be
   languageName: node
   linkType: hard
 
@@ -1428,10 +1428,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@next/env@npm:16.5.2":
-  version: 16.5.2
-  resolution: "@next/env@npm:16.5.2"
-  checksum: 10/2057933dbbbec4cf1a319a74a661263bf245fe49c01d3ef0be2764846fe84fe43c2f4a177d63083c2311c9f3c47828f5f076c715b636c44b94a33e6777b0dd2f
+"@next/env@npm:16.5.3":
+  version: 16.5.3
+  resolution: "@next/env@npm:16.5.3"
+  checksum: 10/1d2aeac75a53e095d767cc903e8ddb45103285b7ecb4bef703e3c4137cab67493ad23ff478260a89ffde2559551105aeb7f1b934e5c536f9a66b2a0dff794a46
   languageName: node
   linkType: hard
 
@@ -1559,58 +1559,58 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@next/swc-darwin-arm64@npm:16.5.2":
-  version: 16.5.2
-  resolution: "@next/swc-darwin-arm64@npm:16.5.2"
+"@next/swc-darwin-arm64@npm:16.5.3":
+  version: 16.5.3
+  resolution: "@next/swc-darwin-arm64@npm:16.5.3"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
 
-"@next/swc-darwin-x64@npm:16.5.2":
-  version: 16.5.2
-  resolution: "@next/swc-darwin-x64@npm:16.5.2"
+"@next/swc-darwin-x64@npm:16.5.3":
+  version: 16.5.3
+  resolution: "@next/swc-darwin-x64@npm:16.5.3"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
-"@next/swc-linux-arm64-gnu@npm:16.5.2":
-  version: 16.5.2
-  resolution: "@next/swc-linux-arm64-gnu@npm:16.5.2"
+"@next/swc-linux-arm64-gnu@npm:16.5.3":
+  version: 16.5.3
+  resolution: "@next/swc-linux-arm64-gnu@npm:16.5.3"
   conditions: os=linux & cpu=arm64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@next/swc-linux-arm64-musl@npm:16.5.2":
-  version: 16.5.2
-  resolution: "@next/swc-linux-arm64-musl@npm:16.5.2"
+"@next/swc-linux-arm64-musl@npm:16.5.3":
+  version: 16.5.3
+  resolution: "@next/swc-linux-arm64-musl@npm:16.5.3"
   conditions: os=linux & cpu=arm64 & libc=musl
   languageName: node
   linkType: hard
 
-"@next/swc-linux-x64-gnu@npm:16.5.2":
-  version: 16.5.2
-  resolution: "@next/swc-linux-x64-gnu@npm:16.5.2"
+"@next/swc-linux-x64-gnu@npm:16.5.3":
+  version: 16.5.3
+  resolution: "@next/swc-linux-x64-gnu@npm:16.5.3"
   conditions: os=linux & cpu=x64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@next/swc-linux-x64-musl@npm:16.5.2":
-  version: 16.5.2
-  resolution: "@next/swc-linux-x64-musl@npm:16.5.2"
+"@next/swc-linux-x64-musl@npm:16.5.3":
+  version: 16.5.3
+  resolution: "@next/swc-linux-x64-musl@npm:16.5.3"
   conditions: os=linux & cpu=x64 & libc=musl
   languageName: node
   linkType: hard
 
-"@next/swc-win32-arm64-msvc@npm:16.5.2":
-  version: 16.5.2
-  resolution: "@next/swc-win32-arm64-msvc@npm:16.5.2"
+"@next/swc-win32-arm64-msvc@npm:16.5.3":
+  version: 16.5.3
+  resolution: "@next/swc-win32-arm64-msvc@npm:16.5.3"
   conditions: os=win32 & cpu=arm64
   languageName: node
   linkType: hard
 
-"@next/swc-win32-x64-msvc@npm:16.5.2":
-  version: 16.5.2
-  resolution: "@next/swc-win32-x64-msvc@npm:16.5.2"
+"@next/swc-win32-x64-msvc@npm:16.5.3":
+  version: 16.5.3
+  resolution: "@next/swc-win32-x64-msvc@npm:16.5.3"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
@@ -1679,14 +1679,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@opentelemetry/core@npm:2.12.1":
-  version: 2.12.1
-  resolution: "@opentelemetry/core@npm:2.12.1"
+"@opentelemetry/core@npm:2.12.2":
+  version: 2.12.2
+  resolution: "@opentelemetry/core@npm:2.12.2"
   dependencies:
     "@opentelemetry/semantic-conventions": "npm:^1.29.0"
   peerDependencies:
     "@opentelemetry/api": ">=1.0.0 <1.10.0"
-  checksum: 10/98523e103928144ef32bfb505c2004c3de2ef46d5da3d67bbfdebb8c663045dfbffa0a0e6160c6e2c5f3652629019c55975d78c4824f7970689ed6f77f838aac
+  checksum: 10/68e9f684db4e996e5a118daddee5c7bfc0d19ae123bd6d0e705cb38061b68a07f287b9b082ad43da8fe968460debf22c8607bf7e786349531998e41e647ea3cf
   languageName: node
   linkType: hard
 
@@ -1703,42 +1703,42 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@opentelemetry/resources@npm:2.12.1":
-  version: 2.12.1
-  resolution: "@opentelemetry/resources@npm:2.12.1"
+"@opentelemetry/resources@npm:2.12.2":
+  version: 2.12.2
+  resolution: "@opentelemetry/resources@npm:2.12.2"
   dependencies:
-    "@opentelemetry/core": "npm:2.12.1"
+    "@opentelemetry/core": "npm:2.12.2"
     "@opentelemetry/semantic-conventions": "npm:^1.29.0"
   peerDependencies:
     "@opentelemetry/api": ">=1.3.0 <1.10.0"
-  checksum: 10/121dd0b8dfcd62e6541be212874b404172a36b538c699fe61f49662e14ac14081aeefefba1299e298391a27653793f2a306a885e647bc4c950532e4496eecf96
+  checksum: 10/542932d6d62819608063c8262f0ea57cda5db30af51733da7434d2ee4dd7458b0ea58bc38a407e6c9d5404f4e1acad3deab4f3408d14c75b873869af5b786201
   languageName: node
   linkType: hard
 
 "@opentelemetry/sdk-trace-base@npm:^2.9.0":
-  version: 2.12.1
-  resolution: "@opentelemetry/sdk-trace-base@npm:2.12.1"
+  version: 2.12.2
+  resolution: "@opentelemetry/sdk-trace-base@npm:2.12.2"
   dependencies:
-    "@opentelemetry/core": "npm:2.12.1"
-    "@opentelemetry/resources": "npm:2.12.1"
-    "@opentelemetry/sdk-trace": "npm:2.12.1"
+    "@opentelemetry/core": "npm:2.12.2"
+    "@opentelemetry/resources": "npm:2.12.2"
+    "@opentelemetry/sdk-trace": "npm:2.12.2"
     "@opentelemetry/semantic-conventions": "npm:^1.29.0"
   peerDependencies:
     "@opentelemetry/api": ">=1.3.0 <1.10.0"
-  checksum: 10/b006bcfca61d5da92c69d5409d6df5df972eb1647f7961cfe495afa169fe2a2c890f2969ab3777fa07c1d14ccba490259484d1f1c27b789cc390c4d9687c0f78
+  checksum: 10/bc3e037c9f6ad997f094b138d04c0b9ab95471922734a20d2aef82a705094f015b13206f7b6d7b34202f22dd6341023a28244ee9da1a9dbeeea778653468f1fb
   languageName: node
   linkType: hard
 
-"@opentelemetry/sdk-trace@npm:2.12.1":
-  version: 2.12.1
-  resolution: "@opentelemetry/sdk-trace@npm:2.12.1"
+"@opentelemetry/sdk-trace@npm:2.12.2":
+  version: 2.12.2
+  resolution: "@opentelemetry/sdk-trace@npm:2.12.2"
   dependencies:
-    "@opentelemetry/core": "npm:2.12.1"
-    "@opentelemetry/resources": "npm:2.12.1"
+    "@opentelemetry/core": "npm:2.12.2"
+    "@opentelemetry/resources": "npm:2.12.2"
     "@opentelemetry/semantic-conventions": "npm:^1.29.0"
   peerDependencies:
     "@opentelemetry/api": ">=1.3.0 <1.10.0"
-  checksum: 10/56305bdf8ba88b5c0e6b49eb6b164a6178d7fc8125a86cab1e0c8c05b4b84dce129219f864a2a8c88752b5a5b9b4d56f82cd62f5de19d0672997582640a55f5a
+  checksum: 10/53430d3a51908095920a7e09eeead6bd90a4a346db0b946a6adf0dc139a9ef09927bd3023979de0d25ee55ac91cf36c42cd03926f2d1f97a14822ab7bbf5f45a
   languageName: node
   linkType: hard
 
@@ -2015,10 +2015,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@oxc-project/types@npm:0.162.0, @oxc-project/types@npm:=0.162.0":
-  version: 0.162.0
-  resolution: "@oxc-project/types@npm:0.162.0"
-  checksum: 10/5b6974855f28b4f46aeef6cfa2836d5bd5274debdd30476fc48f26f7a4c572eb989839d4bb3f7ec7c7438c1567553a76484a49f1a1d91b1c8c49fad7534571f5
+"@oxc-project/types@npm:0.163.0, @oxc-project/types@npm:=0.163.0":
+  version: 0.163.0
+  resolution: "@oxc-project/types@npm:0.163.0"
+  checksum: 10/f9580afccd38b049faa015023da0d9136e886e9883e5d3912fcd8189d92930df94e3bfece5eae4f48919f86b27f1740b09007f73fa12440ca136120e88013bc1
   languageName: node
   linkType: hard
 
@@ -2634,116 +2634,116 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rolldown/binding-android-arm-eabi@npm:1.5.0":
-  version: 1.5.0
-  resolution: "@rolldown/binding-android-arm-eabi@npm:1.5.0"
+"@rolldown/binding-android-arm-eabi@npm:1.5.1":
+  version: 1.5.1
+  resolution: "@rolldown/binding-android-arm-eabi@npm:1.5.1"
   conditions: os=android & cpu=arm
   languageName: node
   linkType: hard
 
-"@rolldown/binding-android-arm64@npm:1.5.0":
-  version: 1.5.0
-  resolution: "@rolldown/binding-android-arm64@npm:1.5.0"
+"@rolldown/binding-android-arm64@npm:1.5.1":
+  version: 1.5.1
+  resolution: "@rolldown/binding-android-arm64@npm:1.5.1"
   conditions: os=android & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-darwin-arm64@npm:1.5.0":
-  version: 1.5.0
-  resolution: "@rolldown/binding-darwin-arm64@npm:1.5.0"
+"@rolldown/binding-darwin-arm64@npm:1.5.1":
+  version: 1.5.1
+  resolution: "@rolldown/binding-darwin-arm64@npm:1.5.1"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-darwin-x64@npm:1.5.0":
-  version: 1.5.0
-  resolution: "@rolldown/binding-darwin-x64@npm:1.5.0"
+"@rolldown/binding-darwin-x64@npm:1.5.1":
+  version: 1.5.1
+  resolution: "@rolldown/binding-darwin-x64@npm:1.5.1"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-freebsd-x64@npm:1.5.0":
-  version: 1.5.0
-  resolution: "@rolldown/binding-freebsd-x64@npm:1.5.0"
+"@rolldown/binding-freebsd-x64@npm:1.5.1":
+  version: 1.5.1
+  resolution: "@rolldown/binding-freebsd-x64@npm:1.5.1"
   conditions: os=freebsd & cpu=x64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-arm-gnueabihf@npm:1.5.0":
-  version: 1.5.0
-  resolution: "@rolldown/binding-linux-arm-gnueabihf@npm:1.5.0"
+"@rolldown/binding-linux-arm-gnueabihf@npm:1.5.1":
+  version: 1.5.1
+  resolution: "@rolldown/binding-linux-arm-gnueabihf@npm:1.5.1"
   conditions: os=linux & cpu=arm
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-arm64-gnu@npm:1.5.0":
-  version: 1.5.0
-  resolution: "@rolldown/binding-linux-arm64-gnu@npm:1.5.0"
+"@rolldown/binding-linux-arm64-gnu@npm:1.5.1":
+  version: 1.5.1
+  resolution: "@rolldown/binding-linux-arm64-gnu@npm:1.5.1"
   conditions: os=linux & cpu=arm64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-arm64-musl@npm:1.5.0":
-  version: 1.5.0
-  resolution: "@rolldown/binding-linux-arm64-musl@npm:1.5.0"
+"@rolldown/binding-linux-arm64-musl@npm:1.5.1":
+  version: 1.5.1
+  resolution: "@rolldown/binding-linux-arm64-musl@npm:1.5.1"
   conditions: os=linux & cpu=arm64 & libc=musl
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-ppc64-gnu@npm:1.5.0":
-  version: 1.5.0
-  resolution: "@rolldown/binding-linux-ppc64-gnu@npm:1.5.0"
+"@rolldown/binding-linux-ppc64-gnu@npm:1.5.1":
+  version: 1.5.1
+  resolution: "@rolldown/binding-linux-ppc64-gnu@npm:1.5.1"
   conditions: os=linux & cpu=ppc64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-s390x-gnu@npm:1.5.0":
-  version: 1.5.0
-  resolution: "@rolldown/binding-linux-s390x-gnu@npm:1.5.0"
+"@rolldown/binding-linux-s390x-gnu@npm:1.5.1":
+  version: 1.5.1
+  resolution: "@rolldown/binding-linux-s390x-gnu@npm:1.5.1"
   conditions: os=linux & cpu=s390x & libc=glibc
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-x64-gnu@npm:1.5.0":
-  version: 1.5.0
-  resolution: "@rolldown/binding-linux-x64-gnu@npm:1.5.0"
+"@rolldown/binding-linux-x64-gnu@npm:1.5.1":
+  version: 1.5.1
+  resolution: "@rolldown/binding-linux-x64-gnu@npm:1.5.1"
   conditions: os=linux & cpu=x64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-x64-musl@npm:1.5.0":
-  version: 1.5.0
-  resolution: "@rolldown/binding-linux-x64-musl@npm:1.5.0"
+"@rolldown/binding-linux-x64-musl@npm:1.5.1":
+  version: 1.5.1
+  resolution: "@rolldown/binding-linux-x64-musl@npm:1.5.1"
   conditions: os=linux & cpu=x64 & libc=musl
   languageName: node
   linkType: hard
 
-"@rolldown/binding-openharmony-arm64@npm:1.5.0":
-  version: 1.5.0
-  resolution: "@rolldown/binding-openharmony-arm64@npm:1.5.0"
+"@rolldown/binding-openharmony-arm64@npm:1.5.1":
+  version: 1.5.1
+  resolution: "@rolldown/binding-openharmony-arm64@npm:1.5.1"
   conditions: os=openharmony & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-wasm32-wasi@npm:1.5.0":
-  version: 1.5.0
-  resolution: "@rolldown/binding-wasm32-wasi@npm:1.5.0"
+"@rolldown/binding-wasm32-wasi@npm:1.5.1":
+  version: 1.5.1
+  resolution: "@rolldown/binding-wasm32-wasi@npm:1.5.1"
   dependencies:
-    "@oxc-project/types": "npm:0.162.0"
+    "@oxc-project/types": "npm:0.163.0"
   conditions: cpu=wasm32
   languageName: node
   linkType: hard
 
-"@rolldown/binding-win32-arm64-msvc@npm:1.5.0":
-  version: 1.5.0
-  resolution: "@rolldown/binding-win32-arm64-msvc@npm:1.5.0"
+"@rolldown/binding-win32-arm64-msvc@npm:1.5.1":
+  version: 1.5.1
+  resolution: "@rolldown/binding-win32-arm64-msvc@npm:1.5.1"
   conditions: os=win32 & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-win32-x64-msvc@npm:1.5.0":
-  version: 1.5.0
-  resolution: "@rolldown/binding-win32-x64-msvc@npm:1.5.0"
+"@rolldown/binding-win32-x64-msvc@npm:1.5.1":
+  version: 1.5.1
+  resolution: "@rolldown/binding-win32-x64-msvc@npm:1.5.1"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
@@ -2822,12 +2822,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/core@npm:10.78.1":
-  version: 10.78.1
-  resolution: "@sentry/core@npm:10.78.1"
+"@sentry/core@npm:10.78.2":
+  version: 10.78.2
+  resolution: "@sentry/core@npm:10.78.2"
   dependencies:
     "@sentry/conventions": "npm:^0.16.0"
-  checksum: 10/0f158f412db0f3796d0c4a1b4b40030f75267c1c2170577b64b9ebb649353ec7ff2db9224ee9fda0169e33b6444ea5fe9912173fffc2fd45165d2f86eab1ca37
+  checksum: 10/1686456960f64d57b550700072fcc6118f136e918ae2c4fa6ae2f24ab093da68bb8cdc23d9b5a91bbb843577a78af45f935a44d1d4c1406709b833bce9149916
   languageName: node
   linkType: hard
 
@@ -2849,13 +2849,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/node-core@npm:10.78.1":
-  version: 10.78.1
-  resolution: "@sentry/node-core@npm:10.78.1"
+"@sentry/node-core@npm:10.78.2":
+  version: 10.78.2
+  resolution: "@sentry/node-core@npm:10.78.2"
   dependencies:
     "@sentry/conventions": "npm:^0.16.0"
-    "@sentry/core": "npm:10.78.1"
-    "@sentry/opentelemetry": "npm:10.78.1"
+    "@sentry/core": "npm:10.78.2"
+    "@sentry/opentelemetry": "npm:10.78.2"
     import-in-the-middle: "npm:^3.0.0"
   peerDependencies:
     "@opentelemetry/api": ">=1.9.0 <1.10.0"
@@ -2874,7 +2874,7 @@ __metadata:
       optional: true
     "@opentelemetry/sdk-trace-base":
       optional: true
-  checksum: 10/3cb299fd428dd26a0bff697dcfc7ce2d8cd0be9caf4282ea81fa119bd80b226c972b2dc505387a4453f08721ce69a77c903b498fb9123846f1e88712c5078d3d
+  checksum: 10/2fe3dcc709378b49c7cd04d35a3f0bfbfa6a2f42c7bfdc8922a5b42df6a5640cbba90336ee709669851249d4a7e0d29e3466b10b9f626d5beb35c85eb0a411c6
   languageName: node
   linkType: hard
 
@@ -2894,33 +2894,33 @@ __metadata:
   linkType: hard
 
 "@sentry/node@npm:^10.54.0":
-  version: 10.78.1
-  resolution: "@sentry/node@npm:10.78.1"
+  version: 10.78.2
+  resolution: "@sentry/node@npm:10.78.2"
   dependencies:
     "@opentelemetry/api": "npm:>=1.9.1 <1.10.0"
     "@opentelemetry/instrumentation": "npm:^0.220.0"
     "@opentelemetry/sdk-trace-base": "npm:^2.9.0"
     "@sentry/conventions": "npm:^0.16.0"
-    "@sentry/core": "npm:10.78.1"
-    "@sentry/node-core": "npm:10.78.1"
-    "@sentry/opentelemetry": "npm:10.78.1"
-    "@sentry/server-utils": "npm:10.78.1"
+    "@sentry/core": "npm:10.78.2"
+    "@sentry/node-core": "npm:10.78.2"
+    "@sentry/opentelemetry": "npm:10.78.2"
+    "@sentry/server-utils": "npm:10.78.2"
     import-in-the-middle: "npm:^3.0.0"
-  checksum: 10/7491ccdad651506680b50b6c4b4c4f2398f95eee0a2c1599d4097e9f21dcdc93e8fc3964cdddf7ef2299a866e6bc2094000bad8e1d8bf9bd0cf1a6df56cbb018
+  checksum: 10/5d929c48a13a639854e433363aef186975a69d931b00b8b579bf7969b3b26e36f40116eb143c809193d4401215a0c33807caa0bbfeb490c19260aab76e03b14e
   languageName: node
   linkType: hard
 
-"@sentry/opentelemetry@npm:10.78.1":
-  version: 10.78.1
-  resolution: "@sentry/opentelemetry@npm:10.78.1"
+"@sentry/opentelemetry@npm:10.78.2":
+  version: 10.78.2
+  resolution: "@sentry/opentelemetry@npm:10.78.2"
   dependencies:
     "@sentry/conventions": "npm:^0.16.0"
-    "@sentry/core": "npm:10.78.1"
+    "@sentry/core": "npm:10.78.2"
   peerDependencies:
     "@opentelemetry/api": ">=1.9.0 <1.10.0"
     "@opentelemetry/core": ^1.30.1 || ^2.1.0
     "@opentelemetry/sdk-trace-base": ^1.30.1 || ^2.1.0
-  checksum: 10/ccf5550c4319d9cc803829546fdb04a077433b214d90c0aa06c26ee380965af18b3b21a904d489f23785c2281960a5f9d79d1f0e2f459a17ca24673bee5f45f9
+  checksum: 10/456d0e08e4624d29f7d1d47855b78eb4ef0e1d356e0c43401a8613af56b98d9e74d9097bb164bb445074bd1d97600ec6eeea0f6d423eda3818e2b6dec305ccd7
   languageName: node
   linkType: hard
 
@@ -2967,13 +2967,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/server-utils@npm:10.78.1":
-  version: 10.78.1
-  resolution: "@sentry/server-utils@npm:10.78.1"
+"@sentry/server-utils@npm:10.78.2":
+  version: 10.78.2
+  resolution: "@sentry/server-utils@npm:10.78.2"
   dependencies:
     "@sentry/conventions": "npm:^0.16.0"
-    "@sentry/core": "npm:10.78.1"
-  checksum: 10/0e020b88aeabec9338a966ae9702e70f6fc64f19523dc2763a5a05524166b7882a6701af87ce7b291bb826631eac337333da15c6cc63141011f652dcc43cf7b6
+    "@sentry/core": "npm:10.78.2"
+  checksum: 10/75768d6b8bffa6c64c45f428d31104e2843d05c8204399d50746cdda9b48d43a1c24ffd987742daddd65ed6e8b0709e4e8937ad8ff0daf046047b07ce837cf62
   languageName: node
   linkType: hard
 
@@ -3744,10 +3744,32 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vercel/oidc@npm:3.2.0":
-  version: 3.2.0
-  resolution: "@vercel/oidc@npm:3.2.0"
-  checksum: 10/2a64ee806217d8e1cff79cc9d2925d6381883d24fa7b76ef07c9c1178534b624dc8da4d00d39f42e2a3be8c0ef35ab12bec2164dd978913db639c442fb93ccae
+"@vercel/cli-config@npm:0.6.1":
+  version: 0.6.1
+  resolution: "@vercel/cli-config@npm:0.6.1"
+  dependencies:
+    xdg-app-paths: "npm:5.1.0"
+    zod: "npm:^4.6.6"
+  checksum: 10/5c542486b2b7856c13bd5e45c8833d7d84372502b3dd57b34a17f3c67685d5ae6e3d163c4102c08c2e812b7689b77669ddf8ee5d1e73f0dfb80e8dedb92a3ea4
+  languageName: node
+  linkType: hard
+
+"@vercel/cli-exec@npm:2.0.2":
+  version: 2.0.2
+  resolution: "@vercel/cli-exec@npm:2.0.2"
+  dependencies:
+    execa: "npm:5.1.1"
+  checksum: 10/a585c46da344756d3ceae07aa0bd9905ca9f22430e7d1623e9d4cdf8eec2ace12e8338ad3a967b1d68b7eb9990d60c1f8bcc8d8ff9935f6374cea51f6561c7cf
+  languageName: node
+  linkType: hard
+
+"@vercel/oidc@npm:6.0.3":
+  version: 6.0.3
+  resolution: "@vercel/oidc@npm:6.0.3"
+  dependencies:
+    "@vercel/cli-config": "npm:0.6.1"
+    "@vercel/cli-exec": "npm:2.0.2"
+  checksum: 10/77989ec2e29b608ad070458c8da200952bb1ce4ee025153e4d19a163e4a2713f23b13945d3bef9d2db625d79b6c3e2072f4fddb953333d457995eb6dc84946c5
   languageName: node
   linkType: hard
 
@@ -3899,19 +3921,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vitest/istanbul-lib-coverage@npm:2.1.2, @vitest/istanbul-lib-coverage@npm:^2.1.1":
-  version: 2.1.2
-  resolution: "@vitest/istanbul-lib-coverage@npm:2.1.2"
-  checksum: 10/3001f8d330427fc974d56d60310330a1c90a039df0ac35036aa2418bf485770b4e683c3b4cdf8fd9903afa2ca5d6ae712916b151c6eeebc7eae1e16735d838a9
+"@vitest/istanbul-lib-coverage@npm:2.2.0, @vitest/istanbul-lib-coverage@npm:^2.1.1":
+  version: 2.2.0
+  resolution: "@vitest/istanbul-lib-coverage@npm:2.2.0"
+  checksum: 10/0b40b584874d14cdc1cd6d2a35fd5db6ff58de42d6cb458701b8511598632a3216dd076c4d3a0475b1780eeb04f6e000f78380d590a7473347f0bed49e19afab
   languageName: node
   linkType: hard
 
 "@vitest/istanbul-lib-report@npm:^2.1.1":
-  version: 2.1.2
-  resolution: "@vitest/istanbul-lib-report@npm:2.1.2"
+  version: 2.2.0
+  resolution: "@vitest/istanbul-lib-report@npm:2.2.0"
   dependencies:
-    "@vitest/istanbul-lib-coverage": "npm:2.1.2"
-  checksum: 10/9b3f5d14066a89b3f2ea8bfcbd75c1c1d8e3dc2b62ba5034576f780cc3ad8372b756527b058ad4c65b424f4030758b03b8387d42c0144448189763d717930a01
+    "@vitest/istanbul-lib-coverage": "npm:2.2.0"
+  checksum: 10/6ec9d8aedee4f7776c43a116c2025076e72dff047253f1edda71e34cfcbf4ecff8e457334cfb3b042d75cdf2ec0de14884e5d9b8d840080ecf57e16b385cda2b
   languageName: node
   linkType: hard
 
@@ -3990,16 +4012,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ai@npm:7.1.7":
-  version: 7.1.7
-  resolution: "ai@npm:7.1.7"
+"ai@npm:7.1.10":
+  version: 7.1.10
+  resolution: "ai@npm:7.1.10"
   dependencies:
-    "@ai-sdk/gateway": "npm:4.0.169"
-    "@ai-sdk/provider": "npm:4.0.41"
-    "@ai-sdk/provider-utils": "npm:5.0.93"
+    "@ai-sdk/gateway": "npm:4.0.172"
+    "@ai-sdk/provider": "npm:4.0.42"
+    "@ai-sdk/provider-utils": "npm:5.0.94"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10/ad96b82cc4ef8ae645da5b24e952c0592b0894453c19ac554a99379716afe34beb526da2b513a0f4bc0714006939bf27dfe04aa4913b675d6363162e913345e1
+  checksum: 10/b1c6ac598c718cc3cf4195f0c92c146d2bd69982a847fe70c073764133665b43f12416196869df747058985304787a9e244a7f6ca90c52b82f1ebca2ce6109b7
   languageName: node
   linkType: hard
 
@@ -4007,14 +4029,14 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "airbroke@workspace:."
   dependencies:
-    "@ai-sdk/openai": "npm:4.0.136"
-    "@ai-sdk/react": "npm:4.0.203"
+    "@ai-sdk/openai": "npm:4.0.138"
+    "@ai-sdk/react": "npm:4.0.206"
     "@airbrake/browser": "npm:2.1.9"
     "@airbrake/node": "npm:2.1.9"
     "@base-ui/react": "npm:^1.9.0"
     "@biomejs/biome": "npm:2.6.11"
     "@faker-js/faker": "npm:10.6.0"
-    "@microlink/react-json-view": "npm:1.31.59"
+    "@microlink/react-json-view": "npm:1.31.60"
     "@modelcontextprotocol/server": "npm:2.5.0"
     "@prisma/adapter-pg": "npm:7.10.1"
     "@prisma/client": "npm:7.10.1"
@@ -4030,7 +4052,7 @@ __metadata:
     "@types/react-dom": "npm:19.3.0"
     "@types/react-syntax-highlighter": "npm:15.5.13"
     "@vitest/coverage-v8": "npm:5.1.2"
-    ai: "npm:7.1.7"
+    ai: "npm:7.1.10"
     babel-plugin-react-compiler: "npm:1.0.0"
     better-auth: "npm:1.7.30"
     chart.js: "npm:4.6.3"
@@ -4039,10 +4061,10 @@ __metadata:
     cn: "npm:^0.5.2"
     date-fns: "npm:4.4.0"
     jsdom: "npm:31.3.0"
-    lucide-react: "npm:1.93.0"
+    lucide-react: "npm:1.94.0"
     mcp-handler: "npm:2.6.0"
     nanoid: "npm:6.0.2"
-    next: "npm:16.5.2"
+    next: "npm:16.5.3"
     numbro: "npm:2.5.0"
     postcss: "npm:8.5.35"
     prisma: "npm:7.10.1"
@@ -4403,11 +4425,11 @@ __metadata:
   linkType: hard
 
 "brace-expansion@npm:^5.0.12":
-  version: 5.1.4
-  resolution: "brace-expansion@npm:5.1.4"
+  version: 5.1.6
+  resolution: "brace-expansion@npm:5.1.6"
   dependencies:
     balanced-match: "npm:^4.0.2"
-  checksum: 10/798bab75e7fa25ca995e00cdc950a764e30f6343e42fd6c635442735a66220c34d5f7876f1fd0c574b34f159817c4d7d0aace03f80cf586bcbe29bacfe92f3c7
+  checksum: 10/866be7cd4fb312524ff1da81d618c05c69b71c91971482584e9957a9c6b935c1426e68aba845e486b61654122ed8e4284eb8783c9623355840c8d506049997d6
   languageName: node
   linkType: hard
 
@@ -4493,9 +4515,9 @@ __metadata:
   linkType: hard
 
 "caniuse-lite@npm:^1.0.30001579, caniuse-lite@npm:^1.0.30001826":
-  version: 1.0.30001834
-  resolution: "caniuse-lite@npm:1.0.30001834"
-  checksum: 10/32c2ab7a8f3a156b9a0e8e01becb4071bc9a1da096f87e1cddef45260c904a5a5b5fd5fef7c9d026901587db13e5f1cf6c189772d095a2cfe144e46d3845925d
+  version: 1.0.30001835
+  resolution: "caniuse-lite@npm:1.0.30001835"
+  checksum: 10/ed977261c5fb5b214544656f2eed853858912b3cbbe34bae65e39ea451f9e87593a4de8b2ae146331de80e04f385e08ad8b0bc306872b766b93e978b23de8d83
   languageName: node
   linkType: hard
 
@@ -5216,9 +5238,9 @@ __metadata:
   linkType: hard
 
 "electron-to-chromium@npm:^1.5.486":
-  version: 1.5.507
-  resolution: "electron-to-chromium@npm:1.5.507"
-  checksum: 10/b61cb40ceac835ebc2b9a5f8ff33767e59093bb0c2f38b5f9d567f04fda4b5b348c0a03c72c578e83085c5e090ac9de9b92d601d327a4a0f29c8489a4d5fc494
+  version: 1.5.511
+  resolution: "electron-to-chromium@npm:1.5.511"
+  checksum: 10/9bbb1f84f77f68de62bcb9bd9c76a9a4592dbf07a191aacc7a701becccc6386114ada1a9585532139f8dd9674d7b903ef158ecaaa03f5fb298b2f8690c8c815d
   languageName: node
   linkType: hard
 
@@ -5517,7 +5539,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"execa@npm:^5.1.1":
+"execa@npm:5.1.1, execa@npm:^5.1.1":
   version: 5.1.1
   resolution: "execa@npm:5.1.1"
   dependencies:
@@ -6119,9 +6141,9 @@ __metadata:
   linkType: hard
 
 "immer@npm:^11.1.8, immer@npm:^11.2.14":
-  version: 11.2.14
-  resolution: "immer@npm:11.2.14"
-  checksum: 10/9f6f47ddc16bff6b2e227525844a317642b792d41c561e841198e892d57d000efac96e9da143e4ae2eae2d9ac1acb86923e5faa91fb7b943c043857bd3e88098
+  version: 11.2.15
+  resolution: "immer@npm:11.2.15"
+  checksum: 10/62855f1d593f5d263e91a3344ab86a439ebd0209cdbeed60fc2fc89ea583444fe52e6bc27012d06453ee3715cffd20cbdc2bb38576bf07f2a282a8fd88da67af
   languageName: node
   linkType: hard
 
@@ -6529,9 +6551,9 @@ __metadata:
   linkType: hard
 
 "kysely@npm:^0.28.17 || ^0.29.0":
-  version: 0.29.9
-  resolution: "kysely@npm:0.29.9"
-  checksum: 10/e0d7de941e5f0cb2988626881973d8d0b3243d89ace4129e5f047225cc759eb2e5b867bc79ce3a2350e01612704c29b313d2dc4d6e8979abdca456c451708715
+  version: 0.29.10
+  resolution: "kysely@npm:0.29.10"
+  checksum: 10/8342f590aa2a7ba78c7450c21aa793cca61bd1dfab2438d60e1c799e3fe80130bf21c3059cdab5c66471adb2829893c390a1a370ee56681e8cf6a5ea7621284d
   languageName: node
   linkType: hard
 
@@ -6748,16 +6770,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lucide-react@npm:1.93.0":
-  version: 1.93.0
-  resolution: "lucide-react@npm:1.93.0"
+"lucide-react@npm:1.94.0":
+  version: 1.94.0
+  resolution: "lucide-react@npm:1.94.0"
   peerDependencies:
     "@types/react": "*"
     react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10/6e80d230ab624e33c652defdc7a0ce4b257b3e5280a0254755304c3f34899496cfd330dc4aefddfd68aec53b1c0fab12efc69adbaed0dc7864e255bdf487f850
+  checksum: 10/84febf4314d4c6e754a5960d5761e442c9bc5810b4e9950e45415e6f6dccf4453c560b28e8f1e41fb620f1c0fcea976432910b9048ec907be630801fd512ef49
   languageName: node
   linkType: hard
 
@@ -6771,11 +6793,11 @@ __metadata:
   linkType: hard
 
 "magic-string@npm:^1.1.0, magic-string@npm:^1.4.5, magic-string@npm:~0.30.8 || ^1.0.0":
-  version: 1.5.0
-  resolution: "magic-string@npm:1.5.0"
+  version: 1.5.1
+  resolution: "magic-string@npm:1.5.1"
   dependencies:
     "@jridgewell/sourcemap-codec": "npm:^1.6.0"
-  checksum: 10/f208ea968d3624e0151497699b65855514514ab4a894a20ded312606148dda75546c9829631951bd879e4cf46a9254cfa40d448c144b5079a402ce2907bfde96
+  checksum: 10/e3493b7503236a0a87445390a6895ddf4f2c5896c56dc7aaff0722f013db97eb60712051b53f4edee549754e3283d0af08c33e1461ce1d00fd9e5b2e0ebb3a6c
   languageName: node
   linkType: hard
 
@@ -6989,20 +7011,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"next@npm:16.5.2":
-  version: 16.5.2
-  resolution: "next@npm:16.5.2"
+"next@npm:16.5.3":
+  version: 16.5.3
+  resolution: "next@npm:16.5.3"
   dependencies:
-    "@next/env": "npm:16.5.2"
+    "@next/env": "npm:16.5.3"
     "@next/safe-image-optimization": "npm:0.0.5"
-    "@next/swc-darwin-arm64": "npm:16.5.2"
-    "@next/swc-darwin-x64": "npm:16.5.2"
-    "@next/swc-linux-arm64-gnu": "npm:16.5.2"
-    "@next/swc-linux-arm64-musl": "npm:16.5.2"
-    "@next/swc-linux-x64-gnu": "npm:16.5.2"
-    "@next/swc-linux-x64-musl": "npm:16.5.2"
-    "@next/swc-win32-arm64-msvc": "npm:16.5.2"
-    "@next/swc-win32-x64-msvc": "npm:16.5.2"
+    "@next/swc-darwin-arm64": "npm:16.5.3"
+    "@next/swc-darwin-x64": "npm:16.5.3"
+    "@next/swc-linux-arm64-gnu": "npm:16.5.3"
+    "@next/swc-linux-arm64-musl": "npm:16.5.3"
+    "@next/swc-linux-x64-gnu": "npm:16.5.3"
+    "@next/swc-linux-x64-musl": "npm:16.5.3"
+    "@next/swc-win32-arm64-msvc": "npm:16.5.3"
+    "@next/swc-win32-x64-msvc": "npm:16.5.3"
     "@swc/helpers": "npm:0.5.24"
     baseline-browser-mapping: "npm:^2.9.19"
     caniuse-lite: "npm:^1.0.30001579"
@@ -7046,7 +7068,7 @@ __metadata:
       optional: true
   bin:
     next: ./dist/bin/next
-  checksum: 10/77f792ec3755fa6c645da47e9fc4bca3881d1dff6baefe483e85e14fd047c7be9c8eff0b10d23c53013a91be9415e7478ca03e759334d1fe52c5b2cc54d4dc39
+  checksum: 10/b8b35bb8be777082dd4cdf39584f8562c1cb7c1601437869eff1473066aba0a37d81e3036ee36af6a29b704ea01623726565daf3d8a4938a9e2c20f0ebc95a12
   languageName: node
   linkType: hard
 
@@ -7222,6 +7244,13 @@ __metadata:
     string-width: "npm:^7.2.0"
     strip-ansi: "npm:^7.1.0"
   checksum: 10/cea932fdcb29549cd7b5af81f427760986429cadc752b1dd4bf31bc6821f5ba137e1ef9a18cde7bdfbe5b4e3d3201e76b048765c51a27b15d18c57ac0e0a909a
+  languageName: node
+  linkType: hard
+
+"os-paths@npm:^4.0.1":
+  version: 4.4.0
+  resolution: "os-paths@npm:4.4.0"
+  checksum: 10/696597dfc85b0ed565672956c388f76d004a0e963fcf59fca55e8f73c57bc61e7594e200076844007f5a97781f4adfee3d268d389a4be22cc2e299aa241e2746
   languageName: node
   linkType: hard
 
@@ -8305,26 +8334,26 @@ __metadata:
   linkType: hard
 
 "rolldown@npm:~1.5.0":
-  version: 1.5.0
-  resolution: "rolldown@npm:1.5.0"
+  version: 1.5.1
+  resolution: "rolldown@npm:1.5.1"
   dependencies:
-    "@oxc-project/types": "npm:=0.162.0"
-    "@rolldown/binding-android-arm-eabi": "npm:1.5.0"
-    "@rolldown/binding-android-arm64": "npm:1.5.0"
-    "@rolldown/binding-darwin-arm64": "npm:1.5.0"
-    "@rolldown/binding-darwin-x64": "npm:1.5.0"
-    "@rolldown/binding-freebsd-x64": "npm:1.5.0"
-    "@rolldown/binding-linux-arm-gnueabihf": "npm:1.5.0"
-    "@rolldown/binding-linux-arm64-gnu": "npm:1.5.0"
-    "@rolldown/binding-linux-arm64-musl": "npm:1.5.0"
-    "@rolldown/binding-linux-ppc64-gnu": "npm:1.5.0"
-    "@rolldown/binding-linux-s390x-gnu": "npm:1.5.0"
-    "@rolldown/binding-linux-x64-gnu": "npm:1.5.0"
-    "@rolldown/binding-linux-x64-musl": "npm:1.5.0"
-    "@rolldown/binding-openharmony-arm64": "npm:1.5.0"
-    "@rolldown/binding-wasm32-wasi": "npm:1.5.0"
-    "@rolldown/binding-win32-arm64-msvc": "npm:1.5.0"
-    "@rolldown/binding-win32-x64-msvc": "npm:1.5.0"
+    "@oxc-project/types": "npm:=0.163.0"
+    "@rolldown/binding-android-arm-eabi": "npm:1.5.1"
+    "@rolldown/binding-android-arm64": "npm:1.5.1"
+    "@rolldown/binding-darwin-arm64": "npm:1.5.1"
+    "@rolldown/binding-darwin-x64": "npm:1.5.1"
+    "@rolldown/binding-freebsd-x64": "npm:1.5.1"
+    "@rolldown/binding-linux-arm-gnueabihf": "npm:1.5.1"
+    "@rolldown/binding-linux-arm64-gnu": "npm:1.5.1"
+    "@rolldown/binding-linux-arm64-musl": "npm:1.5.1"
+    "@rolldown/binding-linux-ppc64-gnu": "npm:1.5.1"
+    "@rolldown/binding-linux-s390x-gnu": "npm:1.5.1"
+    "@rolldown/binding-linux-x64-gnu": "npm:1.5.1"
+    "@rolldown/binding-linux-x64-musl": "npm:1.5.1"
+    "@rolldown/binding-openharmony-arm64": "npm:1.5.1"
+    "@rolldown/binding-wasm32-wasi": "npm:1.5.1"
+    "@rolldown/binding-win32-arm64-msvc": "npm:1.5.1"
+    "@rolldown/binding-win32-x64-msvc": "npm:1.5.1"
     "@rolldown/pluginutils": "npm:^1.0.0"
   dependenciesMeta:
     "@rolldown/binding-android-arm-eabi":
@@ -8361,7 +8390,7 @@ __metadata:
       optional: true
   bin:
     rolldown: ./bin/cli.mjs
-  checksum: 10/6cca3feb3d4af827a07428e4eaf9813182d7bcc1cd3c3c13d637520857b50aa19fe8c3282da2d37f45436d8ea3c02e44a3e0eb6bd6eecc3cc34751be5ed85971
+  checksum: 10/77a0f3187e4864620792a199054aa4aaf363b0868ab5ee42a7e571e81e03a4e529e25cb6f0849affbc768d83e9ca8a24479b1d735f608c90a706b5127aae8c82
   languageName: node
   linkType: hard
 
@@ -9599,6 +9628,24 @@ __metadata:
     is-wsl: "npm:^3.1.0"
     powershell-utils: "npm:^0.2.0"
   checksum: 10/24b4b83795eca684948fdf093165ee34ee775eca33d6fc298cb9f89b6504233f7047b976d1b09bb15c31510d1b40d208ae6c542819f86eb355040fa6bdd7a31e
+  languageName: node
+  linkType: hard
+
+"xdg-app-paths@npm:5.1.0":
+  version: 5.1.0
+  resolution: "xdg-app-paths@npm:5.1.0"
+  dependencies:
+    xdg-portable: "npm:^7.0.0"
+  checksum: 10/f3efab6aece827e745e98bfad79a0c7bbe99730902b644f3dd392e27eeb279c227fd215f278f8f9bc5d1b5b3816d4326dc733e1734b996c8b93f0d9ab0309f8d
+  languageName: node
+  linkType: hard
+
+"xdg-portable@npm:^7.0.0":
+  version: 7.3.0
+  resolution: "xdg-portable@npm:7.3.0"
+  dependencies:
+    os-paths: "npm:^4.0.1"
+  checksum: 10/30a9cdae2e664598d1c1e0af849fb35c09db26b10337b7cfcc765435766e1ac82076db6b1120fea9b7ddb52c3d5f49ee76282560f4137d5fca1f5022129a3420
   languageName: node
   linkType: hard
 
