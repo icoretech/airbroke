@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.4.15](https://github.com/icoretech/airbroke/compare/v1.4.14...v1.4.15) (2026-12-19)
+
+
+### Dependencies
+
+* update dependency @modelcontextprotocol/server to v2.6.0 ([#2292](https://github.com/icoretech/airbroke/issues/2292)) ([80bdb6e](https://github.com/icoretech/airbroke/commit/80bdb6e5c2775bc7a029ecb87076468ebb9fd2bb))
+* update dependency minimatch to v11.0.18 ([#2291](https://github.com/icoretech/airbroke/issues/2291)) ([3a0b482](https://github.com/icoretech/airbroke/commit/3a0b4820e3aede3a9bd05cd396fb178fa3693ac7))
+* update vercel ai sdk ([#2285](https://github.com/icoretech/airbroke/issues/2285)) ([2b4a45c](https://github.com/icoretech/airbroke/commit/2b4a45c3d781c4eb7b47a4402aadcf68500a4b89))
+
 ## [1.4.14](https://github.com/icoretech/airbroke/compare/v1.4.13...v1.4.14) (2026-12-18)
 
 
