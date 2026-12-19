@@ -453,11 +453,11 @@ __metadata:
   linkType: hard
 
 "@base-ui/react@npm:^1.9.0":
-  version: 1.9.0
-  resolution: "@base-ui/react@npm:1.9.0"
+  version: 1.10.0
+  resolution: "@base-ui/react@npm:1.10.0"
   dependencies:
     "@babel/runtime": "npm:^7.29.7 || ^8.0.0"
-    "@base-ui/utils": "npm:0.5.0"
+    "@base-ui/utils": "npm:0.6.0"
     "@floating-ui/react-dom": "npm:^2.1.9"
     "@floating-ui/utils": "npm:^0.2.12"
     use-sync-external-store: "npm:^1.7.0"
@@ -474,13 +474,13 @@ __metadata:
       optional: true
     date-fns:
       optional: true
-  checksum: 10/f17ddb171cca513b29c1a893c7ab874cd18bfb784f93ef14ff5d113e5daf2dca4434ed123c198a911f20b9186ffc58991fe74f0549dac988a4c8d5bb9280b173
+  checksum: 10/da6239cd8a74c8ef7d3ba37dc5e42942f1f4f6c8140fe1f6df38618700c8788bc46d9740bb91e802dfa6d9914d2d5c668bd2d5fccd732157ba7863acb031f0ea
   languageName: node
   linkType: hard
 
-"@base-ui/utils@npm:0.5.0":
-  version: 0.5.0
-  resolution: "@base-ui/utils@npm:0.5.0"
+"@base-ui/utils@npm:0.6.0":
+  version: 0.6.0
+  resolution: "@base-ui/utils@npm:0.6.0"
   dependencies:
     "@babel/runtime": "npm:^7.29.7 || ^8.0.0"
     "@floating-ui/utils": "npm:^0.2.12"
@@ -493,7 +493,7 @@ __metadata:
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10/f015dc3bc6c47bbb9f20e186e6165d9318ea975955966a432a46c2549a6b0013bca03e98f8ca283432362ca74dd355111a043e50e8276a78675f74f3f106130c
+  checksum: 10/36d70c03dd96a6789fe6a14b7346d2c966e3fa7596ac57a74ce73d907bd2729ddbc7f81ad8729449db55b7f94fa29f0468846d3051d79445cdb9a6d0f1effba3
   languageName: node
   linkType: hard
 
