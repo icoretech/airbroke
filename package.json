@@ -23,8 +23,8 @@
     "shadcn:update:dry": "node bin/update-shadcn-components.mjs --dry"
   },
   "dependencies": {
-    "@ai-sdk/openai": "4.0.138",
-    "@ai-sdk/react": "4.0.206",
+    "@ai-sdk/openai": "4.0.140",
+    "@ai-sdk/react": "4.0.210",
     "@airbrake/browser": "2.1.9",
     "@airbrake/node": "2.1.9",
     "@base-ui/react": "^1.9.0",
@@ -35,7 +35,7 @@
     "@sentry/browser": "11.27.0",
     "@sentry/core": "11.27.0",
     "@sentry/node": "11.27.0",
-    "ai": "7.1.10",
+    "ai": "7.1.14",
     "better-auth": "1.7.30",
     "chart.js": "4.6.3",
     "class-variance-authority": "0.7.1",
