@@ -1,5 +1,35 @@
 # Changelog
 
+## [1.4.15](https://github.com/icoretech/airbroke/compare/v1.4.14...v1.4.15) (2026-12-23)
+
+
+### Bug Fixes
+
+* **replay:** restrict recorded HTTP requests to public destinations ([f4a7d18](https://github.com/icoretech/airbroke/commit/f4a7d18e059eb822e2ba33e543b291ec0dc0073d))
+* **test-zone:** send Node SDK events only to the configured app origin ([4234212](https://github.com/icoretech/airbroke/commit/4234212f6ff3fc92ad5fbb8bc8da0dc6dfe2c12a))
+
+
+### Dependencies
+
+* match the Zod peer extension to @ai-sdk/react 4.0.211 ([2e47dbb](https://github.com/icoretech/airbroke/commit/2e47dbb223f27b290a4cd2f826f3352e7f1b0e5d))
+* update dependency @base-ui/react to v1.10.0 ([#2296](https://github.com/icoretech/airbroke/issues/2296)) ([1025007](https://github.com/icoretech/airbroke/commit/10250076931d8aed3ac7a119ddff3af1f01ecebd))
+* update dependency @microlink/react-json-view to v1.31.61 ([#2282](https://github.com/icoretech/airbroke/issues/2282)) ([ecd6f31](https://github.com/icoretech/airbroke/commit/ecd6f31b39cb3aa56b4b095ce6873b219ec49cec))
+* update dependency @modelcontextprotocol/server to v2.6.0 ([#2292](https://github.com/icoretech/airbroke/issues/2292)) ([80bdb6e](https://github.com/icoretech/airbroke/commit/80bdb6e5c2775bc7a029ecb87076468ebb9fd2bb))
+* update dependency better-auth to v1.7.31 ([#2298](https://github.com/icoretech/airbroke/issues/2298)) ([cb012d7](https://github.com/icoretech/airbroke/commit/cb012d7a46def53037edc7694a9af49e6df73e72))
+* update dependency minimatch to v11.0.18 ([#2291](https://github.com/icoretech/airbroke/issues/2291)) ([3a0b482](https://github.com/icoretech/airbroke/commit/3a0b4820e3aede3a9bd05cd396fb178fa3693ac7))
+* update dependency minimatch to v11.0.19 ([#2299](https://github.com/icoretech/airbroke/issues/2299)) ([45ae6db](https://github.com/icoretech/airbroke/commit/45ae6db41022542fe3c0b6963e968d1e4580bc07))
+* update dependency minimatch to v11.0.20 ([#2300](https://github.com/icoretech/airbroke/issues/2300)) ([35d55ef](https://github.com/icoretech/airbroke/commit/35d55ef0f4d941bcf63e96e6734fbed7b78224de))
+* update dependency typescript to v7.1.2 ([#2293](https://github.com/icoretech/airbroke/issues/2293)) ([e6e44d9](https://github.com/icoretech/airbroke/commit/e6e44d99bceec13300841017bb440c677e3fc60f))
+* update mysql2 to 3.27.0, Sentry to 11.29.0 and the AI SDK ([3ea9d03](https://github.com/icoretech/airbroke/commit/3ea9d032818c4cd5fb13cc1de78f112f3c318866))
+* update sentry-javascript monorepo to v11.28.0 ([#2259](https://github.com/icoretech/airbroke/issues/2259)) ([da61143](https://github.com/icoretech/airbroke/commit/da6114337aaf267219b0da7931d2f7bda502f8d9))
+* update vercel ai sdk ([#2285](https://github.com/icoretech/airbroke/issues/2285)) ([2b4a45c](https://github.com/icoretech/airbroke/commit/2b4a45c3d781c4eb7b47a4402aadcf68500a4b89))
+* update vercel ai sdk ([#2297](https://github.com/icoretech/airbroke/issues/2297)) ([a1a0710](https://github.com/icoretech/airbroke/commit/a1a0710956b8f4b174326c1c866c618197ce9e01))
+
+
+### Documentation
+
+* explain replay restrictions and Test Zone configuration ([b97e15a](https://github.com/icoretech/airbroke/commit/b97e15abd9a30d775ca282832350999d0d998358))
+
 ## [1.4.14](https://github.com/icoretech/airbroke/compare/v1.4.13...v1.4.14) (2026-12-18)
 
 
