@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "prisma": "7.10.1"
+    "prisma": "8.0.1"
   },
   "resolutions": {
     "@prisma/config@npm:7.10.1/effect": "3.22.6",
