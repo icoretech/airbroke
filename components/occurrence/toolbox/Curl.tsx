@@ -14,31 +14,26 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import type { Context } from "@/types/airbroke";
+import type { RecordedRequest } from "@/lib/replay/recordedRequest";
 
-function ToolboxCurl({ context }: { context: Context }) {
-  const toCurl = (): string => {
-    const { headers = {}, httpMethod = "GET", url } = context;
-    if (!url) return "";
+type CurlRequest = Omit<RecordedRequest, "url"> & { url: string };
 
-    let cmd = `curl -v `;
+function quote(value: string) {
+  return `'${value.replaceAll("'", "'\\''")}'`;
+}
 
-    if (httpMethod.toUpperCase() !== "GET") {
-      cmd += `-X ${httpMethod} `;
-    }
-
-    cmd += `'${url}'`;
-
-    Object.entries(headers).forEach(([k, v]) => {
-      cmd += ` -H '${k}: ${v}'`;
-    });
-
-    return cmd;
-  };
-
+function ToolboxCurl({ request }: { request: CurlRequest | null }) {
   const [isCopied, setIsCopied] = useState(false);
-
-  const curlCommand = toCurl();
+  const curlCommand = request
+    ? [
+        "curl --disable --globoff --proto '=http,https' -v",
+        `-X ${quote(request.method)}`,
+        `--url ${quote(request.url)}`,
+        ...Object.entries(request.headers).map(
+          ([name, value]) => `-H ${quote(`${name}: ${value}`)}`,
+        ),
+      ].join(" ")
+    : "";
 
   const handleCopy = () => {
     navigator.clipboard.writeText(curlCommand);
@@ -63,7 +58,7 @@ function ToolboxCurl({ context }: { context: Context }) {
           readOnly
           aria-label="Generated cURL command"
           value={curlCommand}
-          placeholder="No request URL was recorded."
+          placeholder="No valid HTTP request was recorded."
           className="h-48 w-full resize-y font-mono"
         />
       </CardContent>

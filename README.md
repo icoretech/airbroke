@@ -32,11 +32,19 @@
 - :wrench: Maintains small database footprint even under heavy data ingestion
 - :robot: Ask AI about issues
 - :clipboard: Provide cURL command to reproduce HTTP exceptions
-- :arrow_forward: Replay HTTP exceptions
+- :arrow_forward: Replay recorded requests to public HTTP and HTTPS destinations
 - :key: Supports multiple OAuth providers for secure user authentication
 - :bar_chart: Occurrence charts
 - :bookmark: Save and manage bookmarks for important occurrences
 - :electric_plug: MCP API for LLM/agent integrations
+
+### Request replay and test events
+
+Replay sends the recorded method and URL, including its query string, with only `Accept`, `Accept-Language` and `Content-Type` headers. The generated cURL command uses the same fields. Review the destination and method before sending a request, especially if it can change data.
+
+Server-side replay rejects private and special-use addresses, stops at redirects, and returns only the HTTP status. It times out after 10 seconds. Use network egress rules to protect services that use public address space inside your network.
+
+The Node.js tests in Test Zone send events to the origin configured in `BETTER_AUTH_URL`. Make sure the application server can reach that origin.
 
 ## System Requirements
 

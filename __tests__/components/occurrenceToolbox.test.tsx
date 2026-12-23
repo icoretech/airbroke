@@ -21,8 +21,8 @@ describe("occurrence toolbox controls", () => {
   test("keeps missing request controls disabled with an explanation", () => {
     render(
       <>
-        <ToolboxCurl context={{}} />
-        <ToolboxReplay context={{}} />
+        <ToolboxCurl request={null} />
+        <ToolboxReplay occurrenceId="o1" available={false} />
       </>,
     );
     expect(
@@ -34,16 +34,16 @@ describe("occurrence toolbox controls", () => {
         .hasAttribute("disabled"),
     ).toBe(true);
     expect(
-      screen.getAllByPlaceholderText("No request URL was recorded."),
+      screen.getAllByPlaceholderText("No valid HTTP request was recorded."),
     ).toHaveLength(2);
   });
 
   test("shows the generated command in the real read-only textarea", () => {
     render(
       <ToolboxCurl
-        context={{
+        request={{
           url: "https://example.com/sample",
-          httpMethod: "POST",
+          method: "POST",
           headers: { Accept: "application/json" },
         }}
       />,
@@ -52,7 +52,7 @@ describe("occurrence toolbox controls", () => {
       name: "Generated cURL command",
     });
     expect(output.textContent).toBe(
-      "curl -v -X POST 'https://example.com/sample' -H 'Accept: application/json'",
+      "curl --disable --globoff --proto '=http,https' -v -X 'POST' --url 'https://example.com/sample' -H 'Accept: application/json'",
     );
     expect(output.hasAttribute("readonly")).toBe(true);
     expect(
@@ -60,10 +60,25 @@ describe("occurrence toolbox controls", () => {
     ).toBe(false);
   });
 
+  test("quotes apostrophes in recorded URL and header arguments", () => {
+    render(
+      <ToolboxCurl
+        request={{
+          url: "https://example.com/it's",
+          method: "GET",
+          headers: { accept: "a'b" },
+        }}
+      />,
+    );
+    expect(
+      screen.getByRole("textbox", { name: "Generated cURL command" })
+        .textContent,
+    ).toContain("--url 'https://example.com/it'\\''s' -H 'accept: a'\\''b'");
+  });
+
   test("the real replay button sends the recorded request and displays its result", async () => {
-    const context = { url: "https://example.com/sample", httpMethod: "GET" };
     vi.mocked(performReplay).mockResolvedValue({ ok: true, status: 204 });
-    render(<ToolboxReplay context={context} />);
+    render(<ToolboxReplay occurrenceId="o1" available />);
     fireEvent.click(screen.getByRole("button", { name: "Perform Request" }));
     await waitFor(() =>
       expect(
@@ -71,6 +86,6 @@ describe("occurrence toolbox controls", () => {
           .textContent,
       ).toBe("HTTP Status Code: 204\nBody hidden"),
     );
-    expect(performReplay).toHaveBeenCalledWith(context);
+    expect(performReplay).toHaveBeenCalledWith("o1");
   });
 });

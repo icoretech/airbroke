@@ -7,7 +7,8 @@ import {
   revalidateProjectsSidebarPaths,
 } from "@/lib/actions/revalidateProjectShellPaths";
 import { db } from "@/lib/db";
-import type { Context } from "@/types/airbroke";
+import { recordedRequest } from "@/lib/replay/recordedRequest";
+import { sendReplay } from "@/lib/replay/sendReplay";
 
 export type ReplayResult =
   | {
@@ -18,7 +19,6 @@ export type ReplayResult =
       readonly ok: false;
       readonly error: string;
       readonly status?: number;
-      readonly body?: string;
     };
 
 function revalidateOccurrenceMutationPaths(
@@ -36,42 +36,33 @@ function revalidateOccurrenceBookmarkPaths(occurrenceId: string) {
   revalidateProjectsSidebarPaths();
 }
 
-export async function performReplay(context: Context): Promise<ReplayResult> {
+export async function performReplay(
+  occurrenceId: string,
+): Promise<ReplayResult> {
   await requireAuth();
 
-  const { headers: contextHeaders, httpMethod, url } = context;
-  if (!url) {
-    return {
-      ok: false,
-      error: "Invalid HTTP request for replay. The URL property is missing.",
-    };
+  if (typeof occurrenceId !== "string" || !occurrenceId) {
+    return { ok: false, error: "Invalid occurrence." };
+  }
+  const occurrence = await db.occurrence.findUnique({
+    where: { id: occurrenceId },
+    select: { context: true },
+  });
+  const request = recordedRequest(occurrence?.context);
+  if (!request) {
+    return { ok: false, error: "No valid HTTP request was recorded." };
   }
 
-  const requestOptions: RequestInit = {
-    method: httpMethod ?? "GET",
-    cache: "no-store",
-    ...(contextHeaders ? { headers: contextHeaders } : {}),
-  };
-
   try {
-    const response = await fetch(url, requestOptions);
-
-    if (!response.ok) {
-      const responseBody = await response.text();
-      return {
-        ok: false,
-        status: response.status,
-        error: `HTTP request failed with status ${response.status}.`,
-        body: responseBody,
-      };
-    }
-
-    return { ok: true, status: response.status };
-  } catch (error) {
+    const status = await sendReplay(request);
+    if (status >= 200 && status < 300) return { ok: true, status };
     return {
       ok: false,
-      error: error instanceof Error ? error.message : String(error),
+      status,
+      error: `HTTP request failed with status ${status}.`,
     };
+  } catch {
+    return { ok: false, error: "Replay destination blocked or unavailable." };
   }
 }
 

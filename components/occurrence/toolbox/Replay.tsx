@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { BsArrowRepeat } from "react-icons/bs";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,21 +14,20 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { performReplay } from "@/lib/actions/occurrenceActions";
 import type { ReplayResult } from "@/lib/actions/occurrenceActions";
-import type { Context } from "@/types/airbroke";
 
 function formatReplayResult(result: ReplayResult): string {
-  if (result.ok) {
-    return `HTTP Status Code: ${result.status}\nBody hidden`;
-  }
-
-  if (result.status !== undefined) {
-    return `HTTP Status Code: ${result.status}\n${result.body ?? result.error}`;
-  }
-
-  return result.error;
+  if (!result.ok && result.status === undefined) return result.error;
+  return `HTTP Status Code: ${result.status}\nBody hidden`;
 }
 
-function ToolboxFetch({ context }: { context: Context }) {
+function ToolboxFetch({
+  occurrenceId,
+  available,
+}: {
+  occurrenceId: string;
+  available: boolean;
+}) {
+  const [pending, startTransition] = useTransition();
   const [responseText, setResponseText] = useState<string>("");
 
   return (
@@ -45,9 +44,9 @@ function ToolboxFetch({ context }: { context: Context }) {
           aria-label="Replay response output"
           value={responseText}
           placeholder={
-            context.url
+            available
               ? "The response status will appear here."
-              : "No request URL was recorded."
+              : "No valid HTTP request was recorded."
           }
           className="h-48 w-full resize-y font-mono"
         />
@@ -56,11 +55,13 @@ function ToolboxFetch({ context }: { context: Context }) {
         <Button
           type="button"
           variant="outline"
-          disabled={!context.url}
-          onClick={async () => {
-            const response = await performReplay(context);
-            setResponseText(formatReplayResult(response));
-          }}
+          disabled={!available || pending}
+          onClick={() =>
+            startTransition(async () => {
+              const response = await performReplay(occurrenceId);
+              setResponseText(formatReplayResult(response));
+            })
+          }
         >
           <BsArrowRepeat data-icon="inline-start" />
           Perform Request
