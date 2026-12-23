@@ -102,13 +102,13 @@ export default function TestZone({ project }: { project: Project }) {
         await sendAirbrakeBrowserException();
         return;
       case "airbrake-node":
-        await sendAirbrakeNodeException();
+        await sendAirbrakeNodeExceptionAction(project.id);
         return;
       case "sentry-browser":
         await sendSentryBrowserException();
         return;
       case "sentry-node":
-        await sendSentryNodeException();
+        await sendSentryNodeExceptionAction(project.id);
         return;
     }
   };
@@ -126,14 +126,6 @@ export default function TestZone({ project }: { project: Project }) {
 
     await airbrake.notify(
       new Error("[AirbrakeJs] This is a test exception from Airbroke"),
-    );
-  };
-
-  const sendAirbrakeNodeException = async () => {
-    await sendAirbrakeNodeExceptionAction(
-      project.id,
-      project.api_key,
-      window.location.origin,
     );
   };
 
@@ -186,14 +178,6 @@ export default function TestZone({ project }: { project: Project }) {
     );
 
     await flushSentry(5000);
-  };
-
-  const sendSentryNodeException = async () => {
-    await sendSentryNodeExceptionAction(
-      project.id,
-      project.api_key,
-      window.location.origin,
-    );
   };
 
   return (

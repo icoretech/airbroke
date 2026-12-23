@@ -3,21 +3,17 @@
 "use server";
 
 import { Notifier as AirbrakeNodeNotifier } from "@airbrake/node";
-import { requireAuth } from "@/lib/actions/requireAuth";
 import { revalidateProjectShellPaths } from "@/lib/actions/revalidateProjectShellPaths";
+import { getTestProject } from "@/lib/actions/testProject";
 
-export async function sendAirbrakeNodeException(
-  projectId: string,
-  apiKey: string,
-  host: string,
-) {
-  await requireAuth();
+export async function sendAirbrakeNodeException(projectId: string) {
+  const { origin, apiKey } = await getTestProject(projectId);
 
   const airbrake = new AirbrakeNodeNotifier({
     projectId: 1,
     projectKey: apiKey,
     environment: "test",
-    host: host,
+    host: origin,
     remoteConfig: false,
     performanceStats: false,
     queryStats: false,

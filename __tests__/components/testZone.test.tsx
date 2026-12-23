@@ -93,11 +93,7 @@ describe("TestZone", () => {
         .every((button) => button.hasAttribute("disabled")),
     ).toBe(true);
 
-    expect(sendAirbrakeNodeExceptionMock).toHaveBeenCalledWith(
-      project.id,
-      project.api_key,
-      expect.any(String),
-    );
+    expect(sendAirbrakeNodeExceptionMock).toHaveBeenCalledWith(project.id);
 
     resolveAction?.();
 

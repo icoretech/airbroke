@@ -1,6 +1,7 @@
 // @vitest-environment node
 
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createProject } from "@/__tests__/factories/prismaFactories";
 import { startCaptureServer } from "@/__tests__/helpers/captureServer";
 
 vi.mock("@/lib/actions/requireAuth", () => ({ requireAuth: vi.fn() }));
@@ -10,6 +11,7 @@ vi.mock("@/lib/actions/revalidateProjectShellPaths", () => ({
 
 describe("sentry import boundaries", () => {
   afterEach(() => {
+    vi.unstubAllEnvs();
     vi.resetModules();
     vi.doUnmock("@sentry/browser");
     vi.doUnmock("@sentry/node");
@@ -41,10 +43,12 @@ describe("sentry import boundaries", () => {
 
     const server = await startCaptureServer();
     try {
-      const eventId = await sendSentryNodeException("p1", "k1", server.baseUrl);
+      const project = await createProject();
+      vi.stubEnv("BETTER_AUTH_URL", `${server.baseUrl}/auth`);
+      const eventId = await sendSentryNodeException(project.id);
       expect(server.requests).toContainEqual(
         expect.objectContaining({
-          url: "/api/sentry/p1/envelope?sentry_key=k1",
+          url: `/api/sentry/${project.id}/envelope?sentry_key=${project.api_key}`,
           bodyText: expect.stringContaining(eventId),
         }),
       );
