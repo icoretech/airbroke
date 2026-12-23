@@ -21,6 +21,12 @@
   ],
   "packageRules": [
     {
+      "description": "Keep Prisma 7's config loader on the compatible Effect 3 API",
+      "matchPackageNames": ["effect"],
+      "matchDepTypes": ["resolutions"],
+      "allowedVersions": "<4"
+    },
+    {
       "description": "Keep Sentry 10's OpenTelemetry API resolution within its peer range",
       "matchPackageNames": ["@opentelemetry/api"],
       "matchDepTypes": ["resolutions"],
