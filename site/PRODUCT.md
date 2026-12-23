@@ -50,8 +50,9 @@ read the same errors through MCP.
   PostgreSQL 15+, 8+ free connection slots per instance.
 - MCP is read-only (`readOnlyHint`), authenticated by one static key.
 - Ask AI needs the operator's own OpenAI key and is optional.
-- Replay re-sends the recorded method, URL and headers from the Airbroke server
-  and reports the status; it does not resend a body.
+- Replay sends the recorded method and URL to public HTTP or HTTPS destinations
+  with only Accept, Accept-Language and Content-Type headers. It skips the
+  request body, stops at redirects and reports only the HTTP status.
 
 ## Brand Commitments
 

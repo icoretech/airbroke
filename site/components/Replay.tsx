@@ -8,7 +8,7 @@ export default function Replay() {
       id="replay"
       stock="coral"
       label="Replay"
-      route="curl -v -X POST"
+      route="POST /v1/checkouts"
       labelledBy="replay-title"
     >
       <div className="split split-wide">
@@ -17,24 +17,23 @@ export default function Replay() {
             Replay the request that broke.
           </h2>
           <p className="lede">
-            When an error report carries the request&apos;s URL, method and
-            headers, the occurrence&apos;s toolbox turns them into a cURL
-            command and can send the request again from your Airbroke server.
+            Open the occurrence to review the recorded request. Copy it to your
+            terminal or send it again from your Airbroke server.
           </p>
           <dl className="specs">
             <div>
               <dt>cURL</dt>
               <dd>
-                The recorded method, URL and headers, ready to paste into a
-                terminal.
+                Copy the method and URL with the recorded Accept,
+                Accept-Language and Content-Type headers, when available.
               </dd>
             </div>
             <div>
               <dt>Replay</dt>
               <dd>
-                Sends the same method, URL and headers and shows the status that
-                comes back, with the response body when it fails. Request bodies
-                are not resent.
+                Send the same fields to a public HTTP or HTTPS address and see
+                the status code. Replay skips the request body and stops at
+                redirects.
               </dd>
             </div>
             <div>
@@ -57,12 +56,12 @@ export default function Replay() {
               height={774}
               loading="lazy"
               decoding="async"
-              alt="The occurrence toolbox: a cURL command for POST /v1/checkouts/7c1e/confirm with its headers, and a replay that answered HTTP 504 with a gateway_timeout body."
+              alt="The occurrence toolbox shows a cURL command for POST /v1/checkouts/7c1e/confirm alongside the Perform Request button."
             />
           </div>
           <figcaption className="fine">
-            The toolbox of a <code>Net::ReadTimeout</code> occurrence: the
-            replay reproduces the timeout as a 504.
+            A checkout timed out. Check whether the payment went through before
+            sending the request again.
           </figcaption>
         </figure>
       </div>

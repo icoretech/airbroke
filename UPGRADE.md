@@ -5,6 +5,20 @@ Keep the newest entry first and focus on operator-facing changes: required env
 renames, database migrations, auth changes, removed behavior, and any manual
 validation needed after deploy.
 
+## Request replay and Test Zone in 1.4.15
+
+Replay now reads the request from the stored occurrence and accepts only public
+HTTP and HTTPS destinations. It stops at redirects and shows only the status
+code, including on errors. Replay and the generated cURL command keep the URL
+and query string but forward only the recorded `Accept`, `Accept-Language` and
+`Content-Type` headers. Review the URL and method before sending a request.
+
+Check that each replica can reach the application origin in `BETTER_AUTH_URL`.
+The Airbrake and Sentry Node.js tests use that origin and the project's stored
+key. After upgrading, send a sample event from Test Zone and confirm it appears
+in the intended project. No new environment variable or schema migration is
+required.
+
 ## PostgreSQL 19 in Docker Compose
 
 New Compose installations use PostgreSQL 19. Existing installations keep their
