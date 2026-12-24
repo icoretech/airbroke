@@ -5,7 +5,8 @@
 import { revalidatePath } from "next/cache";
 import { requireAuth } from "@/lib/actions/requireAuth";
 import { revalidateProjectShellPaths } from "@/lib/actions/revalidateProjectShellPaths";
-import { db } from "@/lib/db";
+import { setOccurrencesResolved } from "@/lib/actions/setOccurrencesResolved";
+import { Prisma } from "@/prisma/generated/client";
 
 function revalidateNoticeMutationPaths(projectId: string, noticeIds: string[]) {
   revalidateProjectShellPaths(projectId);
@@ -16,7 +17,7 @@ function revalidateNoticeMutationPaths(projectId: string, noticeIds: string[]) {
 
 /**
  * Resolves all unresolved occurrences under a notice.
- * The PostgreSQL trigger will auto-resolve the notice.
+ * The PostgreSQL triggers will auto-resolve the notice.
  */
 export async function resolveAllOccurrences(
   noticeId: string,
@@ -24,22 +25,14 @@ export async function resolveAllOccurrences(
 ) {
   await requireAuth();
 
-  await db.occurrence.updateMany({
-    where: {
-      notice_id: noticeId,
-      resolved_at: null,
-    },
-    data: {
-      resolved_at: new Date(),
-    },
-  });
+  await setOccurrencesResolved(true, Prisma.sql`id = ${noticeId}`);
 
   revalidateNoticeMutationPaths(projectId, [noticeId]);
 }
 
 /**
  * Reinstates all resolved occurrences under a notice.
- * The PostgreSQL trigger will auto-reinstate the notice.
+ * The PostgreSQL triggers will auto-reinstate the notice.
  */
 export async function reinstateAllOccurrences(
   noticeId: string,
@@ -47,15 +40,7 @@ export async function reinstateAllOccurrences(
 ) {
   await requireAuth();
 
-  await db.occurrence.updateMany({
-    where: {
-      notice_id: noticeId,
-      resolved_at: { not: null },
-    },
-    data: {
-      resolved_at: null,
-    },
-  });
+  await setOccurrencesResolved(false, Prisma.sql`id = ${noticeId}`);
 
   revalidateNoticeMutationPaths(projectId, [noticeId]);
 }
@@ -69,15 +54,7 @@ export async function resolveSelectedNotices(
 ) {
   await requireAuth();
 
-  await db.occurrence.updateMany({
-    where: {
-      notice_id: { in: noticeIds },
-      resolved_at: null,
-    },
-    data: {
-      resolved_at: new Date(),
-    },
-  });
+  await setOccurrencesResolved(true, Prisma.sql`id = ANY(${noticeIds})`);
 
   revalidateNoticeMutationPaths(projectId, noticeIds);
 }
@@ -89,27 +66,15 @@ export async function resolveSelectedNotices(
 export async function resolveAllByProjectEnv(projectId: string, env?: string) {
   await requireAuth();
 
-  const notices = await db.notice.findMany({
-    where: {
-      project_id: projectId,
-      ...(env ? { env } : {}),
-    },
-    select: { id: true },
-  });
+  await setOccurrencesResolved(
+    true,
+    env
+      ? Prisma.sql`project_id = ${projectId} AND env = ${env}`
+      : Prisma.sql`project_id = ${projectId}`,
+  );
 
-  if (notices.length === 0) return;
-
-  const noticeIds = notices.map((n) => n.id);
-
-  await db.occurrence.updateMany({
-    where: {
-      notice_id: { in: noticeIds },
-      resolved_at: null,
-    },
-    data: {
-      resolved_at: new Date(),
-    },
-  });
-
-  revalidateNoticeMutationPaths(projectId, noticeIds);
+  // One call for the whole route: revalidatePath per notice gets slow with
+  // thousands of notices.
+  revalidateProjectShellPaths(projectId);
+  revalidatePath("/notices/[notice_id]", "page");
 }

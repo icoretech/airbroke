@@ -1,4 +1,4 @@
-interface NoticeTrace {
+export interface NoticeTrace {
   file: string;
   line: number;
   function: string;
@@ -38,11 +38,11 @@ export interface NoticeData {
   params: Record<string, unknown>;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-function recordOrEmpty(value: unknown): Record<string, unknown> {
+export function recordOrEmpty(value: unknown): Record<string, unknown> {
   return isRecord(value) ? value : {};
 }
 

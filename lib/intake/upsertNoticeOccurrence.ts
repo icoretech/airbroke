@@ -4,28 +4,37 @@ import { Prisma } from "@/prisma/generated/client";
 import type { NoticeError } from "@/lib/intake/normalizeNoticeData";
 import type { Project } from "@/prisma/generated/client";
 
-async function retryKnownUniqueConflict<T>(
-  operation: () => Promise<T>,
-  label: string,
-  attemptsLeft = 3,
-): Promise<T> {
-  try {
-    return await operation();
-  } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002" &&
-      attemptsLeft > 1
-    ) {
-      console.debug(
-        `${label} failed due to P2002. Retrying... attempts left: ${
-          attemptsLeft - 1
-        }`,
-      );
-      return retryKnownUniqueConflict(operation, label, attemptsLeft - 1);
-    }
+// kind and env share a unique btree index with a row limit of 2,704 bytes. A
+// UTF-16 code unit takes at most 3 bytes in UTF-8.
+const MAX_KIND_LENGTH = 500;
+const MAX_ENV_LENGTH = 128;
 
-    throw error;
+const MAX_ATTEMPTS = 3;
+
+// Prisma's defaults (2s to get a connection, 5s to finish) would drop events
+// that only have to wait for a busy pool or a locked notice.
+const TRANSACTION_OPTIONS = { maxWait: 60_000, timeout: 60_000 };
+
+/**
+ * Runs the operation again after a unique violation (P2002) or after PostgreSQL
+ * aborted it because of a deadlock or serialization failure (P2034).
+ */
+async function retryConflicts<T>(operation: () => Promise<T>): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await operation();
+    } catch (error) {
+      if (
+        attempt === MAX_ATTEMPTS ||
+        !(error instanceof Prisma.PrismaClientKnownRequestError) ||
+        (error.code !== "P2002" && error.code !== "P2034")
+      ) {
+        throw error;
+      }
+      console.debug(
+        `Intake failed due to ${error.code}. Retrying... attempts left: ${MAX_ATTEMPTS - attempt}`,
+      );
+    }
   }
 }
 
@@ -38,13 +47,21 @@ export interface UpsertNoticeOccurrenceInput {
   readonly requestParams: Record<string, unknown>;
 }
 
+// PostgreSQL text cannot hold NUL, and jsonb also rejects lone surrogates.
+function sanitizeText(value: string): string {
+  return value.replaceAll("\0", "\uFFFD").toWellFormed();
+}
+
 function toPrismaJson(
   value: unknown,
 ): Prisma.InputJsonValue | null | undefined {
   if (value === null) {
     return null;
   }
-  if (typeof value === "string" || typeof value === "boolean") {
+  if (typeof value === "string") {
+    return sanitizeText(value);
+  }
+  if (typeof value === "boolean") {
     return value;
   }
   if (typeof value === "number") {
@@ -61,7 +78,7 @@ function toPrismaJson(
     for (const [key, item] of Object.entries(value)) {
       const jsonValue = toPrismaJson(item);
       if (jsonValue !== undefined) {
-        result[key] = jsonValue;
+        result[sanitizeText(key)] = jsonValue;
       }
     }
     return result;
@@ -77,66 +94,62 @@ export async function upsertNoticeOccurrence({
   session,
   requestParams,
 }: UpsertNoticeOccurrenceInput): Promise<void> {
-  const type = error.type;
-  const message = error.message;
-  const backtrace = error.backtrace;
-  const env =
-    typeof context.environment === "string" ? context.environment : "unknown";
-
-  const currentNotice = await retryKnownUniqueConflict(
-    () =>
-      db.notice.upsert({
-        where: {
-          project_id_env_kind: {
-            project_id: project.id,
-            env: env,
-            kind: type,
-          },
-        },
-        create: {
-          env: env,
-          kind: type,
-          project: {
-            connect: { id: project.id },
-          },
-        },
-        update: {
-          seen_count: { increment: 1 },
-        },
-        select: { id: true },
-      }),
-    "Notice upsert",
-  );
-
+  const type = sanitizeText(error.type);
+  const kind = type.slice(0, MAX_KIND_LENGTH).toWellFormed();
+  const message = sanitizeText(error.message);
+  const env = sanitizeText(
+    typeof context.environment === "string" ? context.environment : "unknown",
+  )
+    .slice(0, MAX_ENV_LENGTH)
+    .toWellFormed();
   const messageHash = crypto
     .createHash("sha256")
     .update(message, "utf8")
     .digest("hex");
+  const payload = {
+    backtrace: toPrismaJson(error.backtrace) ?? [],
+    context:
+      toPrismaJson(
+        kind === type ? context : { ...context, original_type: type },
+      ) ?? {},
+    environment: toPrismaJson(environment) ?? {},
+    session: toPrismaJson(session) ?? {},
+    params: toPrismaJson(requestParams) ?? {},
+  };
 
-  await retryKnownUniqueConflict(async () => {
-    await db.occurrence.upsert({
-      where: {
-        notice_id_message_hash: {
-          notice_id: currentNotice.id,
+  // Scalar foreign keys and a select without relations let Prisma use
+  // INSERT ... ON CONFLICT for both upserts.
+  await retryConflicts(() =>
+    db.$transaction(async (tx) => {
+      const notice = await tx.notice.upsert({
+        where: {
+          project_id_env_kind: { project_id: project.id, env, kind },
+        },
+        create: { project_id: project.id, env, kind },
+        update: { seen_count: { increment: 1 } },
+        select: { id: true },
+      });
+
+      await tx.occurrence.upsert({
+        where: {
+          notice_id_message_hash: {
+            notice_id: notice.id,
+            message_hash: messageHash,
+          },
+        },
+        create: {
+          notice_id: notice.id,
+          message,
           message_hash: messageHash,
+          ...payload,
         },
-      },
-      create: {
-        message: message,
-        message_hash: messageHash,
-        backtrace: toPrismaJson(backtrace) ?? [],
-        context: toPrismaJson(context) ?? {},
-        environment: toPrismaJson(environment) ?? {},
-        session: toPrismaJson(session) ?? {},
-        params: toPrismaJson(requestParams) ?? {},
-        notice: {
-          connect: { id: currentNotice.id },
+        update: {
+          resolved_at: null,
+          seen_count: { increment: 1 },
+          updated_at: new Date(),
         },
-      },
-      update: {
-        resolved_at: null,
-        seen_count: { increment: 1 },
-      },
-    });
-  }, "Occurrence upsert");
+        select: { id: true },
+      });
+    }, TRANSACTION_OPTIONS),
+  );
 }

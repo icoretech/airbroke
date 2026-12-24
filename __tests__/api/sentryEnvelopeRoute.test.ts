@@ -5,6 +5,12 @@ import { createEnvelope, serializeEnvelope } from "@sentry/core";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const revalidateTagMock = vi.fn();
+
+vi.mock("next/cache", () => ({
+  revalidateTag: revalidateTagMock,
+}));
+
 vi.mock("@/lib/db", () => ({
   db: {
     project: {
@@ -81,6 +87,10 @@ describe("POST /api/sentry/[project_id]/envelope", () => {
     expect(res.status).toBe(201);
     expect(json.id).toBe("abc123");
     expect(upsertNoticeOccurrence).toHaveBeenCalledTimes(1);
+    expect(revalidateTagMock).toHaveBeenCalledExactlyOnceWith(
+      "project-activity:p1",
+      "max",
+    );
     expect(vi.mocked(db.project.findFirst)).toHaveBeenCalledWith({
       where: { id: "p1", api_key: "k1", paused: false },
     });
@@ -96,6 +106,103 @@ describe("POST /api/sentry/[project_id]/envelope", () => {
       params: Promise.resolve({ project_id: "p1" }),
     });
     expect(res.status).toBe(404);
+    expect(revalidateTagMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["p1", "sentry_key=%00"],
+    ["p\0", "sentry_key=k1"],
+  ])(
+    "returns 404 without a lookup for a NUL character in %j ?%s",
+    async (project_id, query) => {
+      const req = new NextRequest(
+        new URL(`http://localhost/api/sentry/p1/envelope?${query}`),
+        { method: "POST", body: envelope },
+      );
+      const res = await POST(req, { params: Promise.resolve({ project_id }) });
+
+      expect(res.status).toBe(404);
+      expect(db.project.findFirst).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    ["an empty body", "", {}],
+    ["plain text", "not json", {}],
+    [
+      "a corrupt gzip body",
+      new Uint8Array([0x1f, 0x8b, 1, 2, 3]),
+      { "content-encoding": "gzip" },
+    ],
+    ["a broken event", '{}\n{"type":"event"}\n{"message":', {}],
+  ])("returns a shaped 400 response for %s", async (_name, body, headers) => {
+    const warnSpy = vi
+      .spyOn(console, "warn")
+      .mockImplementation(() => undefined);
+    vi.mocked(db.project.findFirst).mockResolvedValue({
+      id: "p1",
+    } as unknown as Awaited<ReturnType<typeof db.project.findFirst>>);
+
+    const res = await POST(
+      new NextRequest(
+        new URL("http://localhost/api/sentry/p1/envelope?sentry_key=k1"),
+        { method: "POST", body, headers },
+      ),
+      { params: Promise.resolve({ project_id: "p1" }) },
+    );
+    warnSpy.mockRestore();
+
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toEqual({ error: "invalid envelope" });
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect(upsertNoticeOccurrence).not.toHaveBeenCalled();
+    expect(revalidateTagMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["session", '{}\n{"type":"session"}\n{"sid":"a"}'],
+    ["client report", '{}\n{"type":"client_report"}\n{}'],
+    ["header only", "{}"],
+  ])(
+    "accepts and ignores an envelope without events: %s",
+    async (_name, body) => {
+      vi.mocked(db.project.findFirst).mockResolvedValue({
+        id: "p1",
+      } as unknown as Awaited<ReturnType<typeof db.project.findFirst>>);
+
+      const res = await POST(
+        new NextRequest(
+          new URL("http://localhost/api/sentry/p1/envelope?sentry_key=k1"),
+          { method: "POST", body },
+        ),
+        { params: Promise.resolve({ project_id: "p1" }) },
+      );
+
+      expect(res.status).toBe(200);
+      await expect(res.json()).resolves.toEqual({});
+      expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
+      expect(upsertNoticeOccurrence).not.toHaveBeenCalled();
+      expect(revalidateTagMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it("does not hide a database failure as an invalid envelope", async () => {
+    vi.mocked(db.project.findFirst).mockResolvedValue({
+      id: "p1",
+    } as unknown as Awaited<ReturnType<typeof db.project.findFirst>>);
+    vi.mocked(upsertNoticeOccurrence).mockRejectedValueOnce(
+      new Error("database down"),
+    );
+
+    await expect(
+      POST(
+        new NextRequest(
+          new URL("http://localhost/api/sentry/p1/envelope?sentry_key=k1"),
+          { method: "POST", body: envelope },
+        ),
+        { params: Promise.resolve({ project_id: "p1" }) },
+      ),
+    ).rejects.toThrow("database down");
   });
 
   it("returns 413 for oversized compressed payload", async () => {

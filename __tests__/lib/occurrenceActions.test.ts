@@ -2,9 +2,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const getSessionMock = vi.fn();
-const occurrenceBookmarkCreateMock = vi.fn();
-const occurrenceBookmarkDeleteMock = vi.fn();
-const occurrenceUpdateMock = vi.fn();
+const occurrenceBookmarkCreateManyMock = vi.fn();
+const occurrenceBookmarkDeleteManyMock = vi.fn();
+const occurrenceFindMock = vi.fn();
+const setOccurrencesResolvedMock = vi.fn();
 const revalidatePathMock = vi.fn();
 
 vi.mock("@/lib/auth", () => ({
@@ -23,14 +24,21 @@ vi.mock("next/cache", () => ({
   revalidatePath: revalidatePathMock,
 }));
 
+// The database effects are covered by occurrenceTracking.test.ts.
+vi.mock("@/lib/actions/setOccurrencesResolved", () => ({
+  setOccurrencesResolved: setOccurrencesResolvedMock,
+}));
+
 vi.mock("@/lib/db", () => ({
   db: {
     occurrence: {
-      update: (...args: unknown[]) => occurrenceUpdateMock(...args),
+      findUniqueOrThrow: (...args: unknown[]) => occurrenceFindMock(...args),
     },
     occurrenceBookmark: {
-      create: (...args: unknown[]) => occurrenceBookmarkCreateMock(...args),
-      delete: (...args: unknown[]) => occurrenceBookmarkDeleteMock(...args),
+      createMany: (...args: unknown[]) =>
+        occurrenceBookmarkCreateManyMock(...args),
+      deleteMany: (...args: unknown[]) =>
+        occurrenceBookmarkDeleteManyMock(...args),
     },
   },
 }));
@@ -39,11 +47,12 @@ describe("occurrence mutations", () => {
   beforeEach(() => {
     getSessionMock.mockReset();
     getSessionMock.mockResolvedValue({ user: { id: "user1" } });
-    occurrenceBookmarkCreateMock.mockReset();
-    occurrenceBookmarkCreateMock.mockResolvedValue({});
-    occurrenceBookmarkDeleteMock.mockReset();
-    occurrenceBookmarkDeleteMock.mockResolvedValue({});
-    occurrenceUpdateMock.mockReset();
+    occurrenceBookmarkCreateManyMock.mockReset();
+    occurrenceBookmarkCreateManyMock.mockResolvedValue({});
+    occurrenceBookmarkDeleteManyMock.mockReset();
+    occurrenceBookmarkDeleteManyMock.mockResolvedValue({});
+    occurrenceFindMock.mockReset();
+    setOccurrencesResolvedMock.mockReset();
     revalidatePathMock.mockReset();
   });
 
@@ -56,7 +65,7 @@ describe("occurrence mutations", () => {
     await expect(createOccurrenceBookmark("occurrence-1")).rejects.toThrow(
       "Unauthorized",
     );
-    expect(occurrenceBookmarkCreateMock).not.toHaveBeenCalled();
+    expect(occurrenceBookmarkCreateManyMock).not.toHaveBeenCalled();
     expect(revalidatePathMock).not.toHaveBeenCalled();
   });
 
@@ -67,11 +76,12 @@ describe("occurrence mutations", () => {
 
     await createOccurrenceBookmark("occurrence-1");
 
-    expect(occurrenceBookmarkCreateMock).toHaveBeenCalledWith({
+    expect(occurrenceBookmarkCreateManyMock).toHaveBeenCalledWith({
       data: {
         user_id: "user1",
         occurrence_id: "occurrence-1",
       },
+      skipDuplicates: true,
     });
     expect(revalidatePathMock).toHaveBeenCalledWith(
       "/occurrences/occurrence-1",
@@ -89,7 +99,7 @@ describe("occurrence mutations", () => {
     await expect(removeOccurrenceBookmark("occurrence-1")).rejects.toThrow(
       "Unauthorized",
     );
-    expect(occurrenceBookmarkDeleteMock).not.toHaveBeenCalled();
+    expect(occurrenceBookmarkDeleteManyMock).not.toHaveBeenCalled();
     expect(revalidatePathMock).not.toHaveBeenCalled();
   });
 
@@ -100,12 +110,10 @@ describe("occurrence mutations", () => {
 
     await removeOccurrenceBookmark("occurrence-1");
 
-    expect(occurrenceBookmarkDeleteMock).toHaveBeenCalledWith({
+    expect(occurrenceBookmarkDeleteManyMock).toHaveBeenCalledWith({
       where: {
-        user_id_occurrence_id: {
-          occurrence_id: "occurrence-1",
-          user_id: "user1",
-        },
+        occurrence_id: "occurrence-1",
+        user_id: "user1",
       },
     });
     expect(revalidatePathMock).toHaveBeenCalledWith(
@@ -124,12 +132,12 @@ describe("occurrence mutations", () => {
     await expect(resolveOccurrence("occurrence-1")).rejects.toThrow(
       "Unauthorized",
     );
-    expect(occurrenceUpdateMock).not.toHaveBeenCalled();
+    expect(setOccurrencesResolvedMock).not.toHaveBeenCalled();
     expect(revalidatePathMock).not.toHaveBeenCalled();
   });
 
   it("resolves an occurrence and revalidates occurrence, notice, and project shell paths", async () => {
-    occurrenceUpdateMock.mockResolvedValue({
+    occurrenceFindMock.mockResolvedValue({
       notice: {
         id: "notice-1",
         project_id: "project-1",
@@ -141,11 +149,10 @@ describe("occurrence mutations", () => {
 
     await resolveOccurrence("occurrence-1");
 
-    expect(occurrenceUpdateMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { id: "occurrence-1" },
-        data: { resolved_at: expect.any(Date) },
-      }),
+    expect(setOccurrencesResolvedMock).toHaveBeenCalledWith(
+      true,
+      expect.objectContaining({ values: ["notice-1"] }),
+      expect.objectContaining({ values: ["occurrence-1"] }),
     );
     expect(revalidatePathMock).toHaveBeenCalledWith(
       "/occurrences/occurrence-1",
@@ -170,12 +177,12 @@ describe("occurrence mutations", () => {
     await expect(reinstateOccurrence("occurrence-1")).rejects.toThrow(
       "Unauthorized",
     );
-    expect(occurrenceUpdateMock).not.toHaveBeenCalled();
+    expect(setOccurrencesResolvedMock).not.toHaveBeenCalled();
     expect(revalidatePathMock).not.toHaveBeenCalled();
   });
 
   it("reinstates an occurrence and revalidates occurrence, notice, and project shell paths", async () => {
-    occurrenceUpdateMock.mockResolvedValue({
+    occurrenceFindMock.mockResolvedValue({
       notice: {
         id: "notice-1",
         project_id: "project-1",
@@ -187,11 +194,10 @@ describe("occurrence mutations", () => {
 
     await reinstateOccurrence("occurrence-1");
 
-    expect(occurrenceUpdateMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { id: "occurrence-1" },
-        data: { resolved_at: null },
-      }),
+    expect(setOccurrencesResolvedMock).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ values: ["notice-1"] }),
+      expect.objectContaining({ values: ["occurrence-1"] }),
     );
     expect(revalidatePathMock).toHaveBeenCalledWith(
       "/occurrences/occurrence-1",

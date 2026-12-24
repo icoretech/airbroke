@@ -6,9 +6,11 @@ import {
   revalidateProjectShellPaths,
   revalidateProjectsSidebarPaths,
 } from "@/lib/actions/revalidateProjectShellPaths";
+import { setOccurrencesResolved } from "@/lib/actions/setOccurrencesResolved";
 import { db } from "@/lib/db";
 import { recordedRequest } from "@/lib/replay/recordedRequest";
 import { sendReplay } from "@/lib/replay/sendReplay";
+import { Prisma } from "@/prisma/generated/client";
 
 export type ReplayResult =
   | {
@@ -72,11 +74,13 @@ export async function performReplay(
 export async function createOccurrenceBookmark(occurrenceId: string) {
   const userId = await requireUserId();
 
-  await db.occurrenceBookmark.create({
+  // Another tab may have created it already.
+  await db.occurrenceBookmark.createMany({
     data: {
       user_id: userId,
       occurrence_id: occurrenceId,
     },
+    skipDuplicates: true,
   });
 
   revalidateOccurrenceBookmarkPaths(occurrenceId);
@@ -88,28 +92,20 @@ export async function createOccurrenceBookmark(occurrenceId: string) {
 export async function removeOccurrenceBookmark(occurrenceId: string) {
   const userId = await requireUserId();
 
-  await db.occurrenceBookmark.delete({
+  // deleteMany does not fail when another tab has removed it already.
+  await db.occurrenceBookmark.deleteMany({
     where: {
-      user_id_occurrence_id: {
-        user_id: userId,
-        occurrence_id: occurrenceId,
-      },
+      user_id: userId,
+      occurrence_id: occurrenceId,
     },
   });
 
   revalidateOccurrenceBookmarkPaths(occurrenceId);
 }
 
-/**
- * Sets the `resolved_at` timestamp for an occurrence.
- * The PostgreSQL trigger syncs the parent notice resolved_at.
- */
-export async function resolveOccurrence(occurrenceId: string) {
-  await requireAuth();
-
-  const occurrence = await db.occurrence.update({
+async function setOccurrenceResolved(occurrenceId: string, resolved: boolean) {
+  const { notice } = await db.occurrence.findUniqueOrThrow({
     where: { id: occurrenceId },
-    data: { resolved_at: new Date() },
     select: {
       notice: {
         select: { id: true, project_id: true },
@@ -117,33 +113,29 @@ export async function resolveOccurrence(occurrenceId: string) {
     },
   });
 
-  revalidateOccurrenceMutationPaths(
-    occurrenceId,
-    occurrence.notice.id,
-    occurrence.notice.project_id,
+  await setOccurrencesResolved(
+    resolved,
+    Prisma.sql`id = ${notice.id}`,
+    Prisma.sql`occurrences.id = ${occurrenceId}`,
   );
+
+  revalidateOccurrenceMutationPaths(occurrenceId, notice.id, notice.project_id);
+}
+
+/**
+ * Sets the `resolved_at` timestamp for an occurrence.
+ * The PostgreSQL triggers sync the parent notice resolved_at.
+ */
+export async function resolveOccurrence(occurrenceId: string) {
+  await requireAuth();
+  await setOccurrenceResolved(occurrenceId, true);
 }
 
 /**
  * Clears the `resolved_at` timestamp for an occurrence (reinstate).
- * The PostgreSQL trigger syncs the parent notice resolved_at.
+ * The PostgreSQL triggers sync the parent notice resolved_at.
  */
 export async function reinstateOccurrence(occurrenceId: string) {
   await requireAuth();
-
-  const occurrence = await db.occurrence.update({
-    where: { id: occurrenceId },
-    data: { resolved_at: null },
-    select: {
-      notice: {
-        select: { id: true, project_id: true },
-      },
-    },
-  });
-
-  revalidateOccurrenceMutationPaths(
-    occurrenceId,
-    occurrence.notice.id,
-    occurrence.notice.project_id,
-  );
+  await setOccurrenceResolved(occurrenceId, false);
 }

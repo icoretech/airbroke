@@ -183,6 +183,31 @@ describe("POST /api/v3/notices", () => {
     expect(res.headers.get("WWW-Authenticate")).toBe('Bearer realm="Airbroke"');
   });
 
+  it.each([
+    ["Bearer", "Authorization: Bearer", ""],
+    ["foo", "Authorization: foo", ""],
+    [undefined, "a NUL character in key", "?key=%00"],
+    [undefined, "no key", ""],
+  ])(
+    "returns 404 without a lookup for %s (%s)",
+    async (authorization, _name, query) => {
+      const res = await POST(
+        new NextRequest(new URL(`http://localhost/api/v3/notices${query}`), {
+          method: "POST",
+          body: JSON.stringify(noticePayload),
+          headers: authorization ? { Authorization: authorization } : {},
+        }),
+      );
+
+      expect(res.status).toBe(404);
+      expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
+      expect(res.headers.get("WWW-Authenticate")).toBe(
+        query ? null : 'Bearer realm="Airbroke"',
+      );
+      expect(db.project.findFirst).not.toHaveBeenCalled();
+    },
+  );
+
   it("handles OPTIONS preflight with CORS headers", async () => {
     const req = new NextRequest(new URL("http://localhost/api/v3/notices"), {
       method: "OPTIONS",

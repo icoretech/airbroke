@@ -1,146 +1,199 @@
-// lib/parseSentryEnvelope.ts
+// lib/intake/parseSentryEnvelope.ts
 
-import {
-  envelopeContainsItemType,
-  forEachEnvelopeItem,
-  parseEnvelope,
-} from "@sentry/core";
-import type { Envelope } from "@sentry/core";
-import type { NoticeData, NoticeError } from "@/lib/intake/normalizeNoticeData";
+import { isRecord, recordOrEmpty } from "@/lib/intake/normalizeNoticeData";
+import type {
+  NoticeData,
+  NoticeError,
+  NoticeTrace,
+} from "@/lib/intake/normalizeNoticeData";
 
-type EnvelopeHeader = {
-  sdk?: { name?: string; version?: string };
-  sent_at?: string;
-};
+type JsonRecord = Record<string, unknown>;
 
-type EventItemHeader = {
-  type: "event";
-  content_type?: string;
-};
+export class InvalidEnvelopeError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "InvalidEnvelopeError";
+  }
+}
 
-type SentryException = {
-  type?: string;
-  value?: string;
-  stacktrace?: {
-    frames?: Array<{
-      filename?: string;
-      function?: string;
-      lineno?: number;
-      colno?: number;
-    }>;
-  };
-};
-
-type SentryEvent = {
-  event_id?: string;
-  environment?: string;
-  release?: string;
-  platform?: string;
-  logger?: string;
-  level?: string;
-  transaction?: string;
-  user?: Record<string, unknown>;
-  request?: Record<string, unknown>;
-  extra?: Record<string, unknown>;
-  contexts?: Record<string, unknown>;
-  tags?: Record<string, unknown>;
-  exception?: { values?: SentryException[] };
-};
-
-/**
- * Best-effort parser for Sentry envelopes as serialized by `serializeEnvelope`.
- * Focuses on `event` items and normalizes them into NoticeData compatible with
- * the Airbrake-like processing pipeline.
- */
 export interface ParsedSentryNotice {
   notice: NoticeData;
   eventId?: string;
 }
 
+const NEWLINE = 0x0a;
+
+/**
+ * Parses a Sentry envelope and normalizes its `event` items into NoticeData
+ * compatible with the Airbrake-like processing pipeline. Other item types are
+ * skipped without looking at their payload.
+ *
+ * `parseEnvelope` from @sentry/core is not used because it decodes the payload
+ * of every item without a positive length as JSON, attachments included.
+ *
+ * @throws InvalidEnvelopeError when the envelope or an event is malformed.
+ */
 export function parseSentryEnvelope(envelopeInput: string | Uint8Array): {
-  header: EnvelopeHeader;
+  header: JsonRecord;
   notices: ParsedSentryNotice[];
 } {
-  const envelope = parseEnvelope(envelopeInput);
-  const header = (envelope[0] as EnvelopeHeader) ?? {};
-  const notices: ParsedSentryNotice[] = [];
+  // Item lengths count bytes, not characters.
+  const bytes = Buffer.from(envelopeInput);
+  let offset = 0;
 
-  if (!envelopeContainsItemType(envelope, ["event"])) {
-    return { header, notices };
+  function readLine(): Buffer {
+    const newline = bytes.indexOf(NEWLINE, offset);
+    const end = newline === -1 ? bytes.length : newline;
+    const line = bytes.subarray(offset, end);
+    offset = end + 1;
+    return line;
   }
 
-  forEachEnvelopeItem<Envelope>(envelope, (item) => {
-    const itemHeader = item[0] as EventItemHeader;
-    if (itemHeader.type !== "event") return;
-
-    const payload = item[1];
-
-    let event: SentryEvent | null = null;
-    if (typeof payload === "string") {
-      event = safeJson<SentryEvent>(payload);
-    } else if (payload instanceof Uint8Array) {
-      event = safeJson<SentryEvent>(Buffer.from(payload).toString("utf8"));
-    } else if (payload && typeof payload === "object") {
-      event = payload as SentryEvent;
+  function readPayload(length: unknown): Buffer {
+    if (typeof length !== "number" || !Number.isInteger(length) || length < 0) {
+      return readLine();
     }
+    const end = offset + length;
+    if (end > bytes.length) {
+      throw new InvalidEnvelopeError("Item is longer than the envelope");
+    }
+    const payload = bytes.subarray(offset, end);
+    offset = bytes[end] === NEWLINE ? end + 1 : end;
+    return payload;
+  }
 
-    if (!event) return;
+  const header = parseRecord(readLine());
+  const notices: ParsedSentryNotice[] = [];
 
-    const notice = sentryEventToNotice(event);
-    notices.push({ notice, eventId: event.event_id });
-  });
+  while (offset < bytes.length) {
+    const headerLine = readLine();
+    if (headerLine.toString("utf8").trim() === "") continue;
+
+    const itemHeader = parseRecord(headerLine);
+    const payload = readPayload(itemHeader.length);
+    if (itemHeader.type !== "event") continue;
+
+    const event = parseRecord(payload);
+    notices.push({
+      notice: sentryEventToNotice(event),
+      ...(typeof event.event_id === "string"
+        ? { eventId: event.event_id }
+        : {}),
+    });
+  }
 
   return { header, notices };
 }
 
-function sentryEventToNotice(event: SentryEvent): NoticeData {
-  const exceptions = event.exception?.values ?? [];
-  const first = exceptions[0];
+function parseRecord(json: Buffer): JsonRecord {
+  let value: unknown;
+  try {
+    value = JSON.parse(json.toString("utf8"));
+  } catch {
+    throw new InvalidEnvelopeError("Invalid JSON in envelope");
+  }
+  if (!isRecord(value)) {
+    throw new InvalidEnvelopeError("Expected a JSON object in envelope");
+  }
+  return value;
+}
 
-  const errors: NoticeError[] = [
-    {
-      type: first?.type || "Error",
-      message: first?.value || "Unknown Sentry error",
-      backtrace: (first?.stacktrace?.frames ?? []).map((frame) => ({
-        file: frame.filename || "",
-        line: frame.lineno ?? 0,
-        function: frame.function || "",
-      })),
-    },
-  ];
+function sentryEventToNotice(event: JsonRecord): NoticeData {
+  const exceptions = recordsIn(event.exception);
+  // The protocol lists the root cause first and the captured exception last.
+  const captured = exceptions.at(-1);
+  const causes = exceptions
+    .slice(0, -1)
+    .reverse()
+    .map(({ type, value }) => ({ type, value }));
 
-  const context: Record<string, unknown> = {
-    environment: event.environment || "unknown",
+  const logentry = recordOrEmpty(event.logentry);
+  const request = isRecord(event.request) ? event.request : undefined;
+  const extra = recordOrEmpty(event.extra);
+
+  const context: JsonRecord = {
+    environment: toText(event.environment) || "unknown",
     release: event.release,
     transaction: event.transaction,
     logger: event.logger,
     level: event.level,
     platform: event.platform,
     tags: event.tags,
+    ...(causes.length > 0 ? { causes } : {}),
+    ...(logentry.params ? { message_params: logentry.params } : {}),
+    // The names that Airbrake notifiers use, read by cURL and Replay.
+    ...(request
+      ? {
+          url: request.url,
+          httpMethod: request.method,
+          headers: request.headers,
+        }
+      : {}),
   };
 
-  const environment: Record<string, unknown> = event.contexts ?? {};
-
-  const session: Record<string, unknown> = event.user ?? {};
-
-  const params: Record<string, unknown> =
-    (event.request as Record<string, unknown>) ||
-    (event.extra as Record<string, unknown>) ||
-    {};
-
   return {
-    errors,
+    errors: [captured ? exceptionToError(captured) : messageToError(event)],
     context,
-    environment,
-    session,
-    params,
+    environment: recordOrEmpty(event.contexts),
+    session: recordOrEmpty(event.user),
+    params:
+      request && Object.keys(extra).length > 0
+        ? { ...request, extra }
+        : (request ?? extra),
   };
 }
 
-function safeJson<T>(value: string): T | null {
-  try {
-    return JSON.parse(value) as T;
-  } catch {
-    return null;
-  }
+function exceptionToError(exception: JsonRecord): NoticeError {
+  return {
+    type: toText(exception.type) || "Error",
+    message: toText(exception.value) || "Unknown Sentry error",
+    backtrace: toBacktrace(exception.stacktrace),
+  };
+}
+
+/** Events without an exception, such as captureMessage without a stack. */
+function messageToError(event: JsonRecord): NoticeError {
+  const logentry = recordOrEmpty(event.logentry);
+  const message = isRecord(event.message)
+    ? toText(event.message.formatted) || toText(event.message.message)
+    : toText(event.message);
+  // Without `formatted`, store the template as it is, which keeps similar events
+  // together. Its parameters are in the context.
+  const text =
+    toText(logentry.formatted) || toText(logentry.message) || message;
+  const thread = recordsIn(event.threads).find(({ stacktrace }) =>
+    isRecord(stacktrace),
+  );
+
+  return {
+    type: text ? "Message" : "Error",
+    message: text || "Unknown Sentry error",
+    backtrace: toBacktrace(event.stacktrace ?? thread?.stacktrace),
+  };
+}
+
+/** Sentry lists frames from caller to callee, Airbrake starts at the crash. */
+function toBacktrace(stacktrace: unknown): NoticeTrace[] {
+  const { frames } = recordOrEmpty(stacktrace);
+  if (!Array.isArray(frames)) return [];
+
+  return frames
+    .filter(isRecord)
+    .map((frame) => ({
+      file: toText(frame.filename),
+      line: typeof frame.lineno === "number" ? frame.lineno : 0,
+      function: toText(frame.function),
+    }))
+    .reverse();
+}
+
+/** Interfaces such as `exception` are sent as `{ values: [...] }` or as a list. */
+function recordsIn(value: unknown): JsonRecord[] {
+  const values = isRecord(value) ? value.values : value;
+  return Array.isArray(values) ? values.filter(isRecord) : [];
+}
+
+function toText(value: unknown): string {
+  if (typeof value === "string") return value;
+  return value === undefined || value === null ? "" : JSON.stringify(value);
 }

@@ -30,7 +30,7 @@ function extractProjectKeyFromRequest(request: NextRequest): ProjectKeyInfo {
   if (clientKey) {
     return { projectKey: clientKey, requestType: "params" };
   } else if (authorization) {
-    const [, token] = authorization.split(" ");
+    const [, token = ""] = authorization.split(" ");
     return { projectKey: token, requestType: "headers" };
   } else if (airbrakeToken) {
     return { projectKey: airbrakeToken, requestType: "headers" };
@@ -82,9 +82,11 @@ function getServerHostname(request: NextRequest) {
 async function POST(request: NextRequest) {
   const { projectKey, requestType } = extractProjectKeyFromRequest(request);
 
-  const project = await db.project.findFirst({
-    where: { api_key: projectKey },
-  });
+  // PostgreSQL rejects NUL characters in a parameter.
+  const project =
+    projectKey && !projectKey.includes("\0")
+      ? await db.project.findFirst({ where: { api_key: projectKey } })
+      : null;
   if (!project || project.paused) {
     const json_response = { error: "**Airbroke: Project not found or paused" };
     if (requestType === "params") {

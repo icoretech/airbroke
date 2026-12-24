@@ -61,7 +61,8 @@ model Occurrence {
   session            Json                 @default("{}")
   params             Json                 @default("{}")
   created_at         DateTime             @default(now()) @db.Timestamp(6)
-  updated_at         DateTime             @updatedAt @db.Timestamp(6)
+  /// Last seen. Written by intake only, so that resolving does not move it.
+  updated_at         DateTime             @default(now()) @db.Timestamp(6)
   resolved_at        DateTime?            @db.Timestamp(6)
   notice             Notice               @relation(fields: [notice_id], references: [id], onDelete: Cascade)
   hourly_occurrences HourlyOccurrence[]
@@ -71,6 +72,7 @@ model Occurrence {
   @@unique([notice_id, message_hash])
   @@index([seen_count])
   @@index([updated_at])
+  @@index([notice_id, updated_at])
   @@map("occurrences")
 }
 
@@ -158,6 +160,7 @@ model OccurrenceBookmark {
   occurrence    Occurrence @relation(fields: [occurrence_id], references: [id], onDelete: Cascade)
 
   @@unique([user_id, occurrence_id])
+  @@index([occurrence_id])
   @@map("occurrence_bookmarks")
 }
 

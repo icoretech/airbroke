@@ -26,6 +26,10 @@ ownership rules.
   behavior, not only the final schema shape.
 - Use `DIRECT_URL` for migrations or introspection when `DATABASE_URL` points
   through a pooler or proxy. Generation intentionally works without either URL.
+- The occurrence triggers and the partial index
+  `occurrences_unresolved_notice_id_idx` exist only in migration SQL, and
+  `prisma migrate diff` does not report them.
+- `Occurrence.updated_at` is the last-seen time. Only intake may set it.
 - Keep seed behavior development-only and idempotent. Do not turn seed data into
   a production migration substitute.
 - Run Prisma commands inside the `web` container. `db:migrate` uses

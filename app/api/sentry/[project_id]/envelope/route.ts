@@ -1,10 +1,15 @@
 // app/api/sentry/[project_id]/envelope/route.ts
 
 import { brotliDecompressSync, gunzipSync, inflateSync } from "node:zlib";
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
+import { getProjectActivityTag } from "@/lib/cache/projectActivity";
 import { corsHeaders } from "@/lib/cors";
 import { db } from "@/lib/db";
-import { parseSentryEnvelope } from "@/lib/intake/parseSentryEnvelope";
+import {
+  InvalidEnvelopeError,
+  parseSentryEnvelope,
+} from "@/lib/intake/parseSentryEnvelope";
 import { upsertNoticeOccurrence } from "@/lib/intake/upsertNoticeOccurrence";
 import type { NextRequest } from "next/server";
 
@@ -107,9 +112,12 @@ async function POST(
     );
   }
 
-  const project = await db.project.findFirst({
-    where: { id: project_id, api_key: projectKey, paused: false },
-  });
+  // PostgreSQL rejects NUL characters in a parameter.
+  const project = `${project_id}${projectKey}`.includes("\0")
+    ? null
+    : await db.project.findFirst({
+        where: { id: project_id, api_key: projectKey, paused: false },
+      });
 
   if (!project) {
     return NextResponse.json(
@@ -131,12 +139,24 @@ async function POST(
     throw err;
   }
 
-  const parsed = parseSentryEnvelope(bodyText);
+  let parsed: ReturnType<typeof parseSentryEnvelope>;
+  try {
+    parsed = parseSentryEnvelope(bodyText);
+  } catch (err) {
+    if (err instanceof InvalidEnvelopeError) {
+      return NextResponse.json(
+        { error: "invalid envelope" },
+        { status: 400, headers: corsHeaders(req.headers) },
+      );
+    }
+    throw err;
+  }
 
+  // Sessions, client reports and other item types are valid but not stored.
   if (parsed.notices.length === 0) {
     return NextResponse.json(
-      { error: "no event items in envelope" },
-      { status: 400, headers: corsHeaders(req.headers) },
+      {},
+      { status: 200, headers: corsHeaders(req.headers) },
     );
   }
 
@@ -156,10 +176,12 @@ async function POST(
     }),
   );
 
+  revalidateTag(getProjectActivityTag(project.id), "max");
+
   const firstEventId = parsed.notices.find((n) => n.eventId)?.eventId;
 
   return NextResponse.json(
-    { id: firstEventId ?? parsed.notices[0]?.eventId ?? null },
+    { id: firstEventId ?? null },
     { status: 201, headers: corsHeaders(req.headers) },
   );
 }
