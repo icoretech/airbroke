@@ -95,9 +95,11 @@ export default function IntegrationsGrid({
               <code className="break-all rounded bg-muted px-1 py-0.5">
                 /api/sentry/&lt;PROJECT_ID&gt;/envelope
               </code>{" "}
-              endpoint (shown as a <code>tunnel</code> in these snippets). Keep
-              it errors-only by disabling tracing, sessions/outcomes, and
-              default integrations.
+              endpoint, set as the <code>tunnel</code> option in these snippets.
+              Only Sentry SDKs with a <code>tunnel</code> option (the JavaScript
+              SDKs) are supported: a DSN alone does not work. Keep it
+              errors-only by disabling tracing, sessions/outcomes, and the
+              default integrations other than the error handlers shown.
             </p>
           )}
         </AlertDescription>

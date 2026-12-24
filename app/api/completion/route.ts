@@ -60,7 +60,12 @@ export async function POST(request: NextRequest) {
     return new Response("You are not logged in", { status: 401 });
   }
 
-  const body: unknown = await request.json();
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return new Response("Invalid JSON body", { status: 400 });
+  }
   const bodyRecord =
     typeof body === "object" && body !== null
       ? (body as Record<string, unknown>)

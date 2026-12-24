@@ -2,9 +2,9 @@
 
 "use client";
 
-import { useState } from "react";
 import { HiClipboard } from "react-icons/hi";
 import { Button } from "@/components/ui/button";
+import { useCopy } from "@/lib/clipboard";
 import type { Prisma } from "@/prisma/generated/client";
 
 export default function ClipboardButton({
@@ -14,24 +14,22 @@ export default function ClipboardButton({
   json: Prisma.JsonValue;
   text?: boolean;
 }) {
-  const [isCopied, setIsCopied] = useState(false);
+  const { status, copy } = useCopy();
+  const idleLabel = text ? "Copy Text" : "Copy JSON";
 
   const handleCopy = () => {
     const textToCopy = text ? (json as string) : JSON.stringify(json, null, 2);
-
-    navigator.clipboard.writeText(textToCopy);
-    setIsCopied(true);
-
-    // Reset copied status after 3 seconds
-    setTimeout(() => {
-      setIsCopied(false);
-    }, 3000);
+    void copy(textToCopy);
   };
 
   return (
     <Button type="button" onClick={handleCopy} variant="outline">
       <HiClipboard data-icon="inline-start" aria-hidden="true" />
-      {isCopied ? "Copied!" : text ? "Copy Text" : "Copy JSON"}
+      {status === "copied"
+        ? "Copied!"
+        : status === "failed"
+          ? "Copy failed"
+          : idleLabel}
     </Button>
   );
 }

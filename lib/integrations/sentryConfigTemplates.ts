@@ -4,7 +4,13 @@
 // JavaScript / TypeScript (Browser)
 //
 export const sentryBrowserTemplate = `
-import { captureException, flush, init } from "@sentry/browser";
+import {
+  captureException,
+  flush,
+  globalHandlersIntegration,
+  init,
+  linkedErrorsIntegration,
+} from "@sentry/browser";
 
 init({
   // Sentry requires a DSN string, even when using a tunnel.
@@ -36,9 +42,10 @@ init({
   },
   maxBreadcrumbs: 0,
 
-  // Disable default integrations to avoid extra envelope items.
+  // Disable default integrations to avoid extra envelope items, and keep only
+  // the ones that report uncaught errors, unhandled rejections and causes.
   defaultIntegrations: false,
-  integrations: [],
+  integrations: [globalHandlersIntegration(), linkedErrorsIntegration()],
 
   // Optional hardening: strip extra fields so Airbroke stores only the exception.
   beforeSend(event) {
@@ -60,7 +67,14 @@ flush(2000);
 // JavaScript / TypeScript (Node.js)
 //
 export const sentryNodeTemplate = `
-import { captureException, flush, init } from "@sentry/node";
+import {
+  captureException,
+  flush,
+  init,
+  linkedErrorsIntegration,
+  onUncaughtExceptionIntegration,
+  onUnhandledRejectionIntegration,
+} from "@sentry/node";
 
 init({
   // Sentry requires a DSN string, even when using a tunnel.
@@ -91,9 +105,15 @@ init({
   },
   maxBreadcrumbs: 0,
 
-  // Disable default integrations to avoid extra envelope items.
+  // Disable default integrations to avoid extra envelope items, and keep only
+  // the ones that report uncaught errors, unhandled rejections and causes.
   defaultIntegrations: false,
-  integrations: [],
+  integrations: [
+    onUncaughtExceptionIntegration(),
+    // "strict" keeps the Node.js default of exiting after an unhandled rejection.
+    onUnhandledRejectionIntegration({ mode: "strict" }),
+    linkedErrorsIntegration(),
+  ],
 
   // Optional hardening: strip extra fields so Airbroke stores only the exception.
   beforeSend(event) {

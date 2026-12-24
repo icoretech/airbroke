@@ -32,10 +32,11 @@ Airbrake.configure do |config|
 end
 
 Airbrake.add_filter do |notice|
-  ignored_exceptions = [ActiveRecord::ConcurrentMigrationError, Sidekiq::Shutdown, PG::ConnectionBad]
+  # Compared by name, so the app does not need Sidekiq or the pg gem.
+  ignored_exceptions = %w[ActiveRecord::ConcurrentMigrationError Sidekiq::Shutdown PG::ConnectionBad]
 
-  if notice.stash[:exception] && ignored_exceptions.any? { |klass| notice.stash[:exception].is_a?(klass) }
-    notice.ignore!
+  if notice.stash[:exception] && notice.stash[:exception].class.ancestors.any? { |klass| ignored_exceptions.include?(klass.name) }
+    next notice.ignore! # reading an ignored notice raises
   end
 
   if request = notice.stash[:rack_request]
@@ -112,6 +113,10 @@ export const iosSwiftTemplate = `
 
 import Airbrake_iOS
 
+// NOTE: Airbrake-iOS adds "api." to hostName and sends errors to
+// https://api.{REPLACE_AIRBROKE_HOST}, so that name must have a DNS record and
+// a TLS certificate and must point to your Airbroke instance.
+// Crash reports (the ios-reports endpoint) are not supported by Airbroke.
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
@@ -137,6 +142,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 export const iosObjectiveCTemplate = `
 #import "ABNotifier.h"
 
+// NOTE: Airbrake-iOS adds "api." to hostName and sends errors to
+// https://api.{REPLACE_AIRBROKE_HOST}, so that name must have a DNS record and
+// a TLS certificate and must point to your Airbroke instance.
+// Crash reports (the ios-reports endpoint) are not supported by Airbroke.
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
     [ABNotifier startNotifierWithAPIKey:@"{REPLACE_PROJECT_KEY}"
                               projectID:@"12345"

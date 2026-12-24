@@ -60,6 +60,20 @@ describe("occurrence toolbox controls", () => {
     ).toBe(false);
   });
 
+  test("asks for the headers only when the recorded method is HEAD", () => {
+    render(
+      <ToolboxCurl
+        request={{ url: "https://example.com/", method: "HEAD", headers: {} }}
+      />,
+    );
+    expect(
+      screen.getByRole("textbox", { name: "Generated cURL command" })
+        .textContent,
+    ).toBe(
+      "curl --disable --globoff --proto '=http,https' -v --head --url 'https://example.com/'",
+    );
+  });
+
   test("quotes apostrophes in recorded URL and header arguments", () => {
     render(
       <ToolboxCurl

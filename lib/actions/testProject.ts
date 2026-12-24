@@ -11,9 +11,11 @@ export async function getTestProject(projectId: string) {
     url.username ||
     url.password
   ) {
-    throw new Error(
-      "Set BETTER_AUTH_URL to the application URL before sending test events.",
-    );
+    return {
+      ok: false as const,
+      error:
+        "Set BETTER_AUTH_URL to the application URL before sending test events.",
+    };
   }
   if (typeof projectId !== "string" || !projectId)
     throw new Error("Invalid project.");
@@ -21,5 +23,10 @@ export async function getTestProject(projectId: string) {
     where: { id: projectId },
     select: { api_key: true },
   });
-  return { origin: url.origin, host: url.host, apiKey: project.api_key };
+  return {
+    ok: true as const,
+    origin: url.origin,
+    host: url.host,
+    apiKey: project.api_key,
+  };
 }

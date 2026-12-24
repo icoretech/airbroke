@@ -99,6 +99,34 @@ describe("POST /api/completion", () => {
     }
   });
 
+  it("answers 400 to a signed-in user whose body is not valid JSON", async () => {
+    for (const body of ["{not json", ""]) {
+      const res = await POST(
+        new Request("http://localhost/api/completion", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body,
+        }) as unknown as import("next/server").NextRequest,
+      );
+      expect(res.status).toBe(400);
+    }
+    expect(findFirstMock).not.toHaveBeenCalled();
+    expect(streamTextMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects a visitor without a session before reading the body", async () => {
+    getSessionMock.mockResolvedValue(null);
+    const res = await POST(
+      new Request("http://localhost/api/completion", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{not json",
+      }) as unknown as import("next/server").NextRequest,
+    );
+    expect(res.status).toBe(401);
+    expect(findFirstMock).not.toHaveBeenCalled();
+  });
+
   it("caps oversized completion prompts before calling OpenAI", async () => {
     const res = await POST(
       new Request("http://localhost/api/completion", {

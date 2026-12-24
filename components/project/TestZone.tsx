@@ -1,13 +1,9 @@
 "use client";
 
-import { Notifier as AirbrakeJsNotifier } from "@airbrake/browser";
-import {
-  captureException as captureSentryException,
-  flush as flushSentry,
-  init as initSentry,
-} from "@sentry/browser";
+import { BaseNotifier as AirbrakeJsNotifier } from "@airbrake/browser";
+import { init as initSentry } from "@sentry/browser";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { SlEnergy } from "react-icons/sl";
 import ClientMutationError from "@/components/common/ClientMutationError";
 import { Button } from "@/components/ui/button";
@@ -22,6 +18,11 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { sendAirbrakeNodeException as sendAirbrakeNodeExceptionAction } from "@/lib/actions/airbrakeActions";
 import { sendSentryNodeException as sendSentryNodeExceptionAction } from "@/lib/actions/sentryActions";
+import {
+  airbrakeTestResult,
+  sendSentryTestEvent,
+} from "@/lib/integrations/testEvent";
+import type { TestEventResult } from "@/lib/integrations/testEvent";
 import type { Project } from "@/prisma/generated/client";
 
 type TestActionKey =
@@ -72,20 +73,24 @@ function formatTestActionError(testAction: TestAction, error: unknown): string {
   return `${testAction.errorLabel} failed`;
 }
 
-export default function TestZone({ project }: { project: Project }) {
+export default function TestZone({
+  project,
+}: {
+  project: Pick<Project, "id" | "api_key">;
+}) {
   const [, startTransition] = useTransition();
   const [pendingAction, setPendingAction] = useState<TestActionKey | null>(
     null,
   );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { refresh } = useRouter();
-  const hasInitializedSentryBrowser = useRef(false);
 
   const runWithPending = (testAction: TestAction) => {
     setPendingAction(testAction.key);
     setErrorMessage(null);
     runTestAction(testAction.key)
-      .then(() => {
+      .then((result) => {
+        if (!result.ok) throw new Error(result.error);
         startTransition(() => refresh());
       })
       .catch((error: unknown) => {
@@ -96,24 +101,22 @@ export default function TestZone({ project }: { project: Project }) {
       });
   };
 
-  const runTestAction = async (key: TestActionKey) => {
+  const runTestAction = (key: TestActionKey): Promise<TestEventResult> => {
     switch (key) {
       case "airbrake-browser":
-        await sendAirbrakeBrowserException();
-        return;
+        return sendAirbrakeBrowserException();
       case "airbrake-node":
-        await sendAirbrakeNodeExceptionAction(project.id);
-        return;
+        return sendAirbrakeNodeExceptionAction(project.id);
       case "sentry-browser":
-        await sendSentryBrowserException();
-        return;
+        return sendSentryBrowserException();
       case "sentry-node":
-        await sendSentryNodeExceptionAction(project.id);
-        return;
+        return sendSentryNodeExceptionAction(project.id);
     }
   };
 
   const sendAirbrakeBrowserException = async () => {
+    // The full Notifier hooks the page and never removes its DOM listeners, so
+    // later dashboard errors would be sent to this project.
     const airbrake = new AirbrakeJsNotifier({
       projectId: 1,
       projectKey: project.api_key,
@@ -124,18 +127,21 @@ export default function TestZone({ project }: { project: Project }) {
       queryStats: false,
     });
 
-    await airbrake.notify(
-      new Error("[AirbrakeJs] This is a test exception from Airbroke"),
+    return airbrakeTestResult(
+      await airbrake.notify({
+        error: new Error("[AirbrakeJs] This is a test exception from Airbroke"),
+        context: {
+          url: window.location.href,
+          rootDirectory: window.location.origin,
+          userAgent: navigator.userAgent,
+        },
+      }),
     );
   };
 
-  const ensureSentryBrowserInitialized = () => {
-    if (hasInitializedSentryBrowser.current) {
-      return;
-    }
-
+  const sendSentryBrowserException = async () => {
     const hostUrl = new URL(window.location.origin);
-    initSentry({
+    const client = initSentry({
       // Sentry's DSN validation requires a numeric projectId in debug builds.
       // We use a placeholder DSN and route real ingestion via `tunnel`.
       dsn: `https://${project.api_key}@${hostUrl.host}/1`,
@@ -168,16 +174,11 @@ export default function TestZone({ project }: { project: Project }) {
         return event;
       },
     });
-    hasInitializedSentryBrowser.current = true;
-  };
 
-  const sendSentryBrowserException = async () => {
-    ensureSentryBrowserInitialized();
-    captureSentryException(
+    return sendSentryTestEvent(
+      client,
       new Error("[Sentry] This is a test exception from Airbroke"),
     );
-
-    await flushSentry(5000);
   };
 
   return (

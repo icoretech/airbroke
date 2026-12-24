@@ -2,7 +2,6 @@
 
 "use client";
 
-import { useState } from "react";
 import { SiCurl } from "react-icons/si";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { useCopy } from "@/lib/clipboard";
 import type { RecordedRequest } from "@/lib/replay/recordedRequest";
 
 type CurlRequest = Omit<RecordedRequest, "url"> & { url: string };
@@ -23,27 +23,18 @@ function quote(value: string) {
 }
 
 function ToolboxCurl({ request }: { request: CurlRequest | null }) {
-  const [isCopied, setIsCopied] = useState(false);
+  const { status, copy } = useCopy();
   const curlCommand = request
     ? [
         "curl --disable --globoff --proto '=http,https' -v",
-        `-X ${quote(request.method)}`,
+        // With -X HEAD, curl waits for a response body that never arrives.
+        request.method === "HEAD" ? "--head" : `-X ${quote(request.method)}`,
         `--url ${quote(request.url)}`,
         ...Object.entries(request.headers).map(
           ([name, value]) => `-H ${quote(`${name}: ${value}`)}`,
         ),
       ].join(" ")
     : "";
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(curlCommand);
-    setIsCopied(true);
-
-    // Reset copied status after 3 seconds
-    setTimeout(() => {
-      setIsCopied(false);
-    }, 3000);
-  };
 
   return (
     <Card className="h-full min-w-0">
@@ -67,10 +58,14 @@ function ToolboxCurl({ request }: { request: CurlRequest | null }) {
           type="button"
           variant="outline"
           disabled={!curlCommand}
-          onClick={handleCopy}
+          onClick={() => void copy(curlCommand)}
         >
           <SiCurl data-icon="inline-start" />
-          {isCopied ? "Copied!" : "Copy"}
+          {status === "copied"
+            ? "Copied!"
+            : status === "failed"
+              ? "Copy failed"
+              : "Copy"}
         </Button>
       </CardFooter>
     </Card>

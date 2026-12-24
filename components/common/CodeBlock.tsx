@@ -2,12 +2,13 @@
 
 "use client";
 
-import React from "react";
 import { FaCheck } from "react-icons/fa";
 import { HiClipboard } from "react-icons/hi";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { atomDark } from "react-syntax-highlighter/dist/cjs/styles/prism";
+import ClientMutationError from "@/components/common/ClientMutationError";
 import { Button } from "@/components/ui/button";
+import { useCopy } from "@/lib/clipboard";
 
 type CodeBlockProps = {
   language: string;
@@ -24,28 +25,31 @@ export const CodeBlock = ({
   filename,
   highlightLines = EMPTY_HIGHLIGHT_LINES,
 }: CodeBlockProps) => {
-  const [copied, setCopied] = React.useState(false);
-
-  const copyToClipboard = async () => {
-    await navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  const { status, copy } = useCopy();
 
   return (
     <div className="relative w-full min-w-0 rounded-lg border border-white/10 bg-black/20 p-3">
       <div className="mb-2 flex items-center justify-between gap-2 text-xs text-zinc-400">
         <span className="min-w-0 truncate">{filename ?? "\u00A0"}</span>
-        <Button
-          type="button"
-          onClick={copyToClipboard}
-          variant="ghost"
-          size="icon-sm"
-          className="shrink-0 text-zinc-400 hover:text-zinc-100"
-          aria-label="Copy code"
-        >
-          {copied ? <FaCheck size={18} /> : <HiClipboard size={18} />}
-        </Button>
+        <div className="flex shrink-0 items-center gap-2">
+          <ClientMutationError
+            message={status === "failed" ? "Copy failed" : null}
+          />
+          <Button
+            type="button"
+            onClick={() => void copy(code)}
+            variant="ghost"
+            size="icon-sm"
+            className="text-zinc-400 hover:text-zinc-100"
+            aria-label={status === "copied" ? "Copied!" : "Copy code"}
+          >
+            {status === "copied" ? (
+              <FaCheck size={18} />
+            ) : (
+              <HiClipboard size={18} />
+            )}
+          </Button>
+        </div>
       </div>
 
       <div className="overflow-x-auto">

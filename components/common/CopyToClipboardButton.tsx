@@ -1,7 +1,9 @@
 "use client";
 
-import { Copy } from "lucide-react";
+import { Check, Copy } from "lucide-react";
+import ClientMutationError from "@/components/common/ClientMutationError";
 import { Button } from "@/components/ui/button";
+import { useCopy } from "@/lib/clipboard";
 
 type Props = {
   value: string;
@@ -22,24 +24,28 @@ export default function CopyToClipboardButton({
   size = "sm",
   variant = "secondary",
 }: Props) {
+  const { status, copy } = useCopy();
+  const isCopied = status === "copied";
   const isIconOnly = (size as string).startsWith("icon");
   const showLabel = !!label && !isIconOnly;
   return (
-    <Button
-      type="button"
-      size={size}
-      variant={variant}
-      aria-label={label ?? "Copy"}
-      onClick={() => {
-        try {
-          navigator.clipboard.writeText(value);
-        } catch {
-          // noop
-        }
-      }}
-    >
-      <Copy />
-      {showLabel ? <span className="ml-1">{label}</span> : null}
-    </Button>
+    <>
+      <Button
+        type="button"
+        size={size}
+        variant={variant}
+        aria-label={isCopied ? "Copied!" : (label ?? "Copy")}
+        onClick={() => void copy(value)}
+      >
+        {isCopied ? <Check /> : <Copy />}
+        {showLabel ? (
+          <span className="ml-1">{isCopied ? "Copied!" : label}</span>
+        ) : null}
+      </Button>
+      <ClientMutationError
+        className="shrink-0"
+        message={status === "failed" ? "Copy failed" : null}
+      />
+    </>
   );
 }

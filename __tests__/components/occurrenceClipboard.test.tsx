@@ -16,13 +16,13 @@ describe("occurrence clipboard controls", () => {
     vi.useRealTimers();
   });
 
-  test("copies JSON through a real Base UI button and restores its label", () => {
+  test("copies JSON through a real Base UI button and restores its label", async () => {
     vi.useFakeTimers();
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", { clipboard: { writeText } });
     render(<ClipboardButton json={{ file: "sample.ts", line: 42 }} />);
     const button = screen.getByRole("button", { name: "Copy JSON" });
-    fireEvent.click(button);
+    await act(async () => fireEvent.click(button));
     expect(writeText).toHaveBeenCalledWith(
       '{\n  "file": "sample.ts",\n  "line": 42\n}',
     );
@@ -31,12 +31,14 @@ describe("occurrence clipboard controls", () => {
     expect(screen.getByRole("button", { name: "Copy JSON" })).toBe(button);
   });
 
-  test("preserves the plain text copy format", () => {
+  test("preserves the plain text copy format", async () => {
     vi.useFakeTimers();
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", { clipboard: { writeText } });
     render(<ClipboardButton json="sample.ts : 42 → run" text />);
-    fireEvent.click(screen.getByRole("button", { name: "Copy Text" }));
+    await act(async () =>
+      fireEvent.click(screen.getByRole("button", { name: "Copy Text" })),
+    );
     expect(writeText).toHaveBeenCalledWith("sample.ts : 42 → run");
   });
 });
