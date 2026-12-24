@@ -30,7 +30,14 @@ describe("occurrence action buttons", () => {
   test.each([false, true])(
     "bookmarks through the real button with iconOnly=%s",
     async (iconOnly) => {
-      render(
+      let finish = () => {};
+      vi.mocked(createOccurrenceBookmark).mockImplementationOnce(
+        () =>
+          new Promise<void>((resolve) => {
+            finish = resolve;
+          }),
+      );
+      const { rerender } = render(
         <BookmarkButton
           occurrenceId="sample-occurrence"
           isBookmarked={false}
@@ -48,6 +55,22 @@ describe("occurrence action buttons", () => {
           .getByRole("button", { name: "Bookmarked" })
           .getAttribute("aria-pressed"),
       ).toBe("true");
+
+      // Once the mutation is over, only the server state counts.
+      finish();
+      expect(
+        (await screen.findByRole("button", { name: "Bookmark" })).getAttribute(
+          "aria-pressed",
+        ),
+      ).toBe("false");
+      rerender(
+        <BookmarkButton
+          occurrenceId="sample-occurrence"
+          isBookmarked={true}
+          iconOnly={iconOnly}
+        />,
+      );
+      expect(screen.getByRole("button", { name: "Bookmarked" })).toBeTruthy();
     },
   );
 

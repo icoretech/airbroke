@@ -1,6 +1,11 @@
 // lib/autolink.tsx
 
 import { createElement } from "react";
+import {
+  parseGitURL,
+  toIssueTrackerUrl,
+  toRepositoryWebUrl,
+} from "@/lib/gitProvider";
 
 export type AutolinkContext = {
   repoUrl?: string | null;
@@ -9,26 +14,52 @@ export type AutolinkContext = {
 
 type AutolinkNode = string | React.ReactElement;
 
-const URL_RE = /https?:\/\/\S+/g;
+const URL_RE = /https?:\/\/[^\s<>"]+/g;
 const ISSUE_REF_RE = /(?:[A-Z][A-Z0-9]+-\d+|#(\d+))/g;
 
-function buildIssueHref(match: string, ctx: AutolinkContext): string | null {
-  if (!match.startsWith("#")) {
-    if (ctx.repoIssueTracker) {
-      return `${ctx.repoIssueTracker.replace(/\/$/, "")}/${match}`;
-    }
-    return null;
+const OPENING_BRACKETS: Record<string, string> = {
+  ")": "(",
+  "]": "[",
+  "}": "{",
+};
+
+/** Drops sentence punctuation and closing brackets that were never opened. */
+function trimUrl(url: string): string {
+  const unopened: Record<string, number> = {};
+  for (const [closing, opening] of Object.entries(OPENING_BRACKETS)) {
+    unopened[closing] = url.split(closing).length - url.split(opening).length;
   }
 
-  const num = match.slice(1);
-  if (ctx.repoUrl) {
-    const normalized = ctx.repoUrl.replace(/\/$/, "");
-    if (
-      normalized.includes("github.com") ||
-      normalized.includes("gitlab.com")
-    ) {
-      return `${normalized}/issues/${num}`;
-    }
+  let end = url.length;
+  while (end > 0) {
+    const last = url[end - 1];
+    if (unopened[last] > 0) unopened[last]--;
+    else if (!".,;:!?'".includes(last)) break;
+    end--;
+  }
+  return url.slice(0, end);
+}
+
+/**
+ * A code host has no KEY-123 pages, so linking there would turn terms such as
+ * UTF-8 into dead links.
+ */
+function hasTicketPages(tracker: string, repoUrl: string | null): boolean {
+  if (repoUrl && `${tracker}/`.startsWith(`${repoUrl}/`)) return false;
+  return (parseGitURL(tracker)?.provider ?? "unknown") === "unknown";
+}
+
+function buildIssueHref(
+  match: string,
+  repoUrl: string | null,
+  ticketUrl: string | null,
+): string | null {
+  if (!match.startsWith("#")) {
+    return ticketUrl ? `${ticketUrl}/${match}` : null;
+  }
+
+  if (repoUrl?.includes("github.com") || repoUrl?.includes("gitlab.com")) {
+    return `${repoUrl}/issues/${match.slice(1)}`;
   }
   return null;
 }
@@ -38,8 +69,12 @@ export function autolink(text: string, ctx: AutolinkContext): AutolinkNode[] {
     { re: URL_RE, type: "url" },
   ];
 
-  const hasIssueContext = ctx.repoIssueTracker || ctx.repoUrl;
-  if (hasIssueContext) {
+  const repoUrl = toRepositoryWebUrl(ctx.repoUrl);
+  const tracker =
+    toIssueTrackerUrl(ctx.repoIssueTracker)?.replace(/\/$/, "") ?? null;
+  const ticketUrl =
+    tracker && hasTicketPages(tracker, repoUrl) ? tracker : null;
+  if (repoUrl || ticketUrl) {
     patterns.push({ re: ISSUE_REF_RE, type: "issue" });
   }
 
@@ -55,12 +90,15 @@ export function autolink(text: string, ctx: AutolinkContext): AutolinkNode[] {
     re.lastIndex = 0;
     let m = re.exec(text);
     while (m !== null) {
-      matches.push({
-        index: m.index,
-        length: m[0].length,
-        text: m[0],
-        type,
-      });
+      const matched = type === "url" ? trimUrl(m[0]) : m[0];
+      if (type === "issue" || URL.canParse(matched)) {
+        matches.push({
+          index: m.index,
+          length: matched.length,
+          text: matched,
+          type,
+        });
+      }
       m = re.exec(text);
     }
   }
@@ -104,7 +142,7 @@ export function autolink(text: string, ctx: AutolinkContext): AutolinkNode[] {
         ),
       );
     } else {
-      const href = buildIssueHref(m.text, ctx);
+      const href = buildIssueHref(m.text, repoUrl, ticketUrl);
       if (href) {
         result.push(
           createElement(

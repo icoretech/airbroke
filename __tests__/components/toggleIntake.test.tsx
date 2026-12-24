@@ -9,9 +9,9 @@ import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import ToggleIntake from "@/components/project/cards/ToggleIntake";
 
-const { refreshMock, toggleProjectPausedStatusMock } = vi.hoisted(() => ({
+const { refreshMock, setProjectPausedMock } = vi.hoisted(() => ({
   refreshMock: vi.fn(),
-  toggleProjectPausedStatusMock: vi.fn(),
+  setProjectPausedMock: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -21,7 +21,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("@/lib/actions/projectActions", () => ({
-  toggleProjectPausedStatus: toggleProjectPausedStatusMock,
+  setProjectPaused: setProjectPausedMock,
 }));
 
 describe("ToggleIntake", () => {
@@ -36,7 +36,7 @@ describe("ToggleIntake", () => {
 
   test("updates the switch immediately while the server action is pending", async () => {
     let resolveToggle: (() => void) | undefined;
-    toggleProjectPausedStatusMock.mockImplementation(
+    setProjectPausedMock.mockImplementation(
       () =>
         new Promise<void>((resolve) => {
           resolveToggle = resolve;
@@ -62,8 +62,32 @@ describe("ToggleIntake", () => {
     });
   });
 
+  test("requests the shown state and then follows the refreshed prop", async () => {
+    setProjectPausedMock.mockResolvedValue(undefined);
+    // This tab still shows Active although another one already paused intake.
+    const { rerender } = render(
+      <ToggleIntake projectId="project-123" isPaused={false} />,
+    );
+    const toggle = screen.getByRole("switch", { name: /accept data/i });
+
+    fireEvent.click(toggle);
+    expect(setProjectPausedMock).toHaveBeenCalledWith("project-123", true);
+    await waitFor(() => {
+      expect(refreshMock).toHaveBeenCalledTimes(1);
+      expect(toggle.hasAttribute("data-disabled")).toBe(false);
+    });
+
+    rerender(<ToggleIntake projectId="project-123" isPaused={true} />);
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+
+    // A later change made elsewhere arrives with the next refresh.
+    rerender(<ToggleIntake projectId="project-123" isPaused={false} />);
+    expect(toggle.getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByText("(Active)")).toBeTruthy();
+  });
+
   test("does not warn when the optimistic state matches refreshed props", async () => {
-    toggleProjectPausedStatusMock.mockResolvedValue(undefined);
+    setProjectPausedMock.mockResolvedValue(undefined);
     const consoleErrorSpy = vi
       .spyOn(console, "error")
       .mockImplementation(() => undefined);
@@ -93,7 +117,7 @@ describe("ToggleIntake", () => {
   });
 
   test("rolls back and surfaces a local error when the mutation fails", async () => {
-    toggleProjectPausedStatusMock.mockRejectedValue(new Error("denied"));
+    setProjectPausedMock.mockRejectedValue(new Error("denied"));
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 
     render(<ToggleIntake projectId="project-123" isPaused={true} />);

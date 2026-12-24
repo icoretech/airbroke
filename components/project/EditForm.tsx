@@ -16,16 +16,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { updateProject } from "@/lib/actions/projectActions";
-import type { ProjectResponse } from "@/lib/actions/projectActions";
+import type {
+  ProjectResponse,
+  ProjectSettingsField,
+} from "@/lib/actions/projectActions";
 import type { Project } from "@/prisma/generated/client";
 
-type ProjectFieldName = keyof Pick<
-  Project,
-  "organization" | "name" | "repo_url" | "repo_branch" | "repo_issue_tracker"
->;
-
 type ProjectFieldDefinition = {
-  readonly name: ProjectFieldName;
+  readonly name: ProjectSettingsField;
   readonly label: string;
   readonly columns: "sm:col-span-2" | "sm:col-span-3";
   readonly placeholder?: string;
@@ -103,7 +101,7 @@ export default function EditForm({
   vertical = false,
   bare = false,
 }: {
-  project: Project;
+  project: Pick<Project, "id" | ProjectSettingsField>;
   vertical?: boolean;
   bare?: boolean;
 }) {
@@ -165,7 +163,7 @@ export default function EditForm({
               <ProjectField
                 key={field.name}
                 field={field}
-                value={project[field.name]}
+                value={state.values?.[field.name] ?? project[field.name]}
                 errors={state.errors?.[field.name]}
                 vertical={vertical}
               />

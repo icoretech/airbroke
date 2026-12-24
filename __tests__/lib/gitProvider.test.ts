@@ -1,10 +1,28 @@
 // __tests__/lib/gitProvider.test.ts
 // @vitest-environment node
 
-import { describe, expect, test } from "vitest";
-import { composeFileUrl, parseGitURL } from "@/lib/gitProvider";
-import { createProject } from "../factories/prismaFactories";
+import { afterAll, describe, expect, test } from "vitest";
+import { db } from "@/lib/db";
+import {
+  composeFileUrl,
+  parseGitURL,
+  toIssueTrackerUrl,
+  toRepositoryWebUrl,
+} from "@/lib/gitProvider";
+import { createProject as createProjectRow } from "../factories/prismaFactories";
 import type { GitInfo } from "@/lib/gitProvider";
+
+const projectIds: string[] = [];
+
+const createProject: typeof createProjectRow = async (overrides) => {
+  const project = await createProjectRow(overrides);
+  projectIds.push(project.id);
+  return project;
+};
+
+afterAll(async () => {
+  await db.project.deleteMany({ where: { id: { in: projectIds } } });
+});
 
 describe("composeFileUrl", () => {
   const BASE_FILE_PATH = "path/to/file";
@@ -138,7 +156,124 @@ describe("composeFileUrl", () => {
   });
 });
 
+describe("composeFileUrl path handling", () => {
+  test("keeps the case of the repository, branch and file", async () => {
+    const project = await createProject({
+      repo_provider: "GitHub",
+      repo_url: "https://github.com/UiOrg/Repo",
+      repo_branch: "release/V2",
+    });
+    expect(composeFileUrl(project, "app/Models/User.rb", 12)).toBe(
+      "https://github.com/UiOrg/Repo/blob/release/V2/app/Models/User.rb#L12",
+    );
+  });
+
+  test("encodes each branch and path segment", async () => {
+    const project = await createProject({
+      repo_url: "https://github.com/org/repo",
+      repo_branch: "fix/#7",
+    });
+    expect(composeFileUrl(project, "app/a b#c.rb")).toBe(
+      "https://github.com/org/repo/blob/fix/%237/app/a%20b%23c.rb",
+    );
+  });
+
+  test.each([
+    "git@github.com:Org/Repo.git",
+    "https://user:token@github.com/Org/Repo.git",
+    "https://github.com/Org/Repo/tree/main",
+  ])("links a stored clone URL %s", async (repo_url) => {
+    const project = await createProject({ repo_url });
+    expect(composeFileUrl(project, "a.rb")).toBe(
+      "https://github.com/Org/Repo/blob/main/a.rb",
+    );
+  });
+
+  test("never links an unsafe scheme", async () => {
+    const project = await createProject({ repo_url: "javascript:alert(1)//" });
+    expect(composeFileUrl(project, "a.rb")).toBe("");
+  });
+});
+
+describe("toRepositoryWebUrl", () => {
+  test.each([
+    ["https://github.com/Org/Repo", "https://github.com/Org/Repo"],
+    ["https://github.com/Org/Repo.git", "https://github.com/Org/Repo"],
+    [
+      "https://github.com/Org/Repo/?tab=x#readme",
+      "https://github.com/Org/Repo",
+    ],
+    ["https://github.com/Org/Repo/tree/main", "https://github.com/Org/Repo"],
+    ["https://user:token@github.com/Org/Repo", "https://github.com/Org/Repo"],
+    ["git@github.com:Org/Repo.git", "https://github.com/Org/Repo"],
+    ["ssh://git@github.com:22/Org/Repo.git", "https://github.com/Org/Repo"],
+    ["git://github.com/Org/Repo.git", "https://github.com/Org/Repo"],
+    ["http://git.local:8080/a/b.git", "http://git.local:8080/a/b"],
+    ["https://gitlab.com/g/sub/repo.git", "https://gitlab.com/g/sub/repo"],
+    ["https://gitlab.com/g/sub/repo/-/tree/x", "https://gitlab.com/g/sub/repo"],
+    [
+      "https://bitbucket.company.com/projects/X/repos/y/browse",
+      "https://bitbucket.company.com/projects/X/repos/y",
+    ],
+    ["https://example.com/repo", "https://example.com/repo"],
+    [
+      "https://gitea.example.com/git/org/repo.git",
+      "https://gitea.example.com/git/org/repo",
+    ],
+    [
+      "https://gitea.example.com/git/org/repo/src/branch/main",
+      "https://gitea.example.com/git/org/repo",
+    ],
+    [
+      "https://gitea.example.com/org/repo/src/branch/main/x",
+      "https://gitea.example.com/org/repo",
+    ],
+    [
+      "https://git.example.org/gitweb.cgi?p=foo.git",
+      "https://git.example.org/gitweb.cgi?p=foo.git",
+    ],
+  ])("turns %s into %s", (input, expected) => {
+    expect(toRepositoryWebUrl(input)).toBe(expected);
+    expect(toRepositoryWebUrl(expected)).toBe(expected);
+  });
+
+  test.each([null, "", "not a url", "github.com/o/r", "javascript:alert(1)"])(
+    "returns null for %j",
+    (input) => {
+      expect(toRepositoryWebUrl(input)).toBeNull();
+      expect(toIssueTrackerUrl(input)).toBeNull();
+    },
+  );
+});
+
+describe("toIssueTrackerUrl", () => {
+  test.each([
+    [
+      "https://github.com/o/r/issues?q=is%3Aopen",
+      "https://github.com/o/r/issues?q=is%3Aopen",
+    ],
+    ["https://u:p@jira.example.com/browse", "https://jira.example.com/browse"],
+    ["git@github.com:o/r.git", "https://github.com/o/r"],
+    ["https://github.com/o/r.git", "https://github.com/o/r"],
+  ])("turns %s into %s", (input, expected) => {
+    expect(toIssueTrackerUrl(input)).toBe(expected);
+  });
+});
+
 describe("parseGitURL", () => {
+  test.each([
+    "https://gitlab.com/group/subgroup/repo",
+    "https://gitlab.com/group/subgroup/repo/-/tree/main",
+    "https://gitlab.com/group/subgroup/repo/tree/main",
+    "git@gitlab.com:group/subgroup/repo.git",
+  ])("keeps the GitLab subgroup of %s", (url) => {
+    expect(parseGitURL(url)).toEqual({
+      provider: "gitlab",
+      organization: "group/subgroup",
+      repository: "repo",
+    });
+  });
+
   test("parses a GitHub URL correctly", () => {
     const url = "https://github.com/icoretech/airbroke";
     const expected: GitInfo = {

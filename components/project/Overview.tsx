@@ -33,6 +33,7 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
+import { toIssueTrackerUrl, toRepositoryWebUrl } from "@/lib/gitProvider";
 import {
   getLastNoticeDateByProjectId,
   getNoticesCountByProjectId,
@@ -90,6 +91,9 @@ export default async function Overview({
     inferAppOrigin(),
   ]);
 
+  const repoUrl = toRepositoryWebUrl(project.repo_url);
+  const issueTrackerUrl = toIssueTrackerUrl(project.repo_issue_tracker);
+
   const stats = [
     { name: "Notices", value: noticesCount },
     { name: "Occurrences", value: occurrencesCount },
@@ -128,7 +132,7 @@ export default async function Overview({
             <CardContent>
               {repositoryOverride ? (
                 repositoryOverride
-              ) : project.repo_url ? (
+              ) : repoUrl ? (
                 <ItemGroup>
                   <Item variant="default" size="sm">
                     <ItemMedia variant="icon">
@@ -149,12 +153,12 @@ export default async function Overview({
                       <ItemTitle>URL</ItemTitle>
                       <ItemDescription className="truncate">
                         <a
-                          href={project.repo_url}
+                          href={repoUrl}
                           target="_blank"
                           rel="noreferrer"
                           className="underline"
                         >
-                          {project.repo_url}
+                          {repoUrl}
                         </a>
                       </ItemDescription>
                     </ItemContent>
@@ -173,14 +177,14 @@ export default async function Overview({
                     <ItemContent>
                       <ItemTitle>Issue Tracker</ItemTitle>
                       <ItemDescription className="truncate">
-                        {project.repo_issue_tracker ? (
+                        {issueTrackerUrl ? (
                           <a
-                            href={project.repo_issue_tracker}
+                            href={issueTrackerUrl}
                             target="_blank"
                             rel="noreferrer"
                             className="underline"
                           >
-                            {project.repo_issue_tracker}
+                            {issueTrackerUrl}
                           </a>
                         ) : (
                           "Not set"
@@ -239,7 +243,9 @@ export default async function Overview({
                 </Item>
               </ItemGroup>
               <Separator className="my-3" />
-              <TestZone project={project} />
+              <TestZone
+                project={{ id: project.id, api_key: project.api_key }}
+              />
             </CardContent>
           </Card>
         </div>

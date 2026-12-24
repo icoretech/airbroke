@@ -8,6 +8,9 @@ const mockFindUnique = vi.fn();
 
 vi.mock("@/lib/db", () => ({
   db: {
+    occurrence: {
+      findUnique: vi.fn().mockResolvedValue({ id: "o1" }),
+    },
     remark: {
       create: (...args: unknown[]) => mockCreate(...args),
       update: (...args: unknown[]) => mockUpdate(...args),

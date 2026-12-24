@@ -7,7 +7,7 @@ const refreshMock = vi.fn();
 const updateTagMock = vi.fn();
 const cacheTagMock = vi.fn();
 const cacheLifeMock = vi.fn();
-const noticeDeleteManyMock = vi.fn();
+const executeRawMock = vi.fn();
 const projectDeleteMock = vi.fn();
 const redirectMock = vi.fn();
 const requireAuthMock = vi.fn();
@@ -27,9 +27,7 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/lib/db", () => ({
   db: {
-    notice: {
-      deleteMany: noticeDeleteManyMock,
-    },
+    $executeRaw: executeRawMock,
     project: {
       create: vi.fn(),
       findUnique: vi.fn(),
@@ -66,9 +64,10 @@ describe("deleteProjectNotices", () => {
     await deleteProjectNotices(projectId);
 
     expect(requireAuthMock).toHaveBeenCalled();
-    expect(noticeDeleteManyMock).toHaveBeenCalledWith({
-      where: { project_id: projectId },
-    });
+    expect(executeRawMock).toHaveBeenCalledExactlyOnceWith(
+      expect.anything(),
+      projectId,
+    );
     expect(revalidatePathMock).toHaveBeenCalledWith("/projects");
     expect(revalidatePathMock).toHaveBeenCalledWith("/bookmarks");
     expect(revalidatePathMock).toHaveBeenCalledWith(

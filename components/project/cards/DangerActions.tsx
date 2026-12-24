@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import ClientMutationError from "@/components/common/ClientMutationError";
 import {
   AlertDialog,
@@ -27,13 +27,23 @@ export default function DangerActions({
   projectId: string;
   projectName: string;
 }) {
-  const router = useRouter();
-  const { errorMessage, isBusy, runMutation } = useClientMutation();
+  const { clearError, errorMessage, isBusy, runMutation } = useClientMutation();
+  const [openDialog, setOpenDialog] = useState<"errors" | "project" | null>(
+    null,
+  );
+
+  function handleOpenChange(dialog: "errors" | "project", open: boolean) {
+    // Stay open while working, so that a failure is reported in the dialog.
+    if (isBusy) return;
+    clearError();
+    setOpenDialog(open ? dialog : null);
+  }
 
   function handleDeleteAllErrors() {
     runMutation({
       action: () => deleteProjectNotices(projectId),
       errorMessage: "Could not delete project errors",
+      onSuccess: () => setOpenDialog(null),
     });
   }
 
@@ -41,8 +51,6 @@ export default function DangerActions({
     runMutation({
       action: () => deleteProject(projectId),
       errorMessage: "Could not delete project",
-      onSuccess: () => router.push("/projects"),
-      refreshOnSuccess: false,
     });
   }
 
@@ -52,7 +60,10 @@ export default function DangerActions({
         Irreversible operations. Proceed with caution.
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <AlertDialog>
+        <AlertDialog
+          open={openDialog === "errors"}
+          onOpenChange={(open) => handleOpenChange("errors", open)}
+        >
           <AlertDialogTrigger
             render={
               <Button
@@ -73,6 +84,7 @@ export default function DangerActions({
                 cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
+            <ClientMutationError message={errorMessage} />
             <AlertDialogFooter>
               <AlertDialogCancel disabled={isBusy}>Cancel</AlertDialogCancel>
               <AlertDialogAction
@@ -88,7 +100,10 @@ export default function DangerActions({
           </AlertDialogContent>
         </AlertDialog>
 
-        <AlertDialog>
+        <AlertDialog
+          open={openDialog === "project"}
+          onOpenChange={(open) => handleOpenChange("project", open)}
+        >
           <AlertDialogTrigger
             render={
               <Button
@@ -109,6 +124,7 @@ export default function DangerActions({
                 cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
+            <ClientMutationError message={errorMessage} />
             <AlertDialogFooter>
               <AlertDialogCancel disabled={isBusy}>Cancel</AlertDialogCancel>
               <AlertDialogAction
@@ -124,7 +140,6 @@ export default function DangerActions({
           </AlertDialogContent>
         </AlertDialog>
       </div>
-      <ClientMutationError message={errorMessage} />
     </div>
   );
 }

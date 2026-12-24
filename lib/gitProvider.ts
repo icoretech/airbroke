@@ -7,7 +7,7 @@ import type { Project } from "@/prisma/generated/client";
  */
 export type GitInfo = {
   provider: string; // e.g. "github", "gitlab", "bitbucket", or "unknown"
-  organization: string; // e.g. "icoretech"
+  organization: string; // e.g. "icoretech", or "group/subgroup" on GitLab
   repository: string; // e.g. "airbroke"
 };
 
@@ -21,61 +21,124 @@ export type GitInfo = {
  *   git://bitbucket.org/icoretech/airbroke
  *   ssh://git@github.com:1234/org/repo
  *   git@github.com:org/repo.git
+ *   https://gitlab.com/group/subgroup/repo
  */
 export function parseGitURL(url: string): GitInfo | null {
-  // 1) Check short SSH form, e.g. "git@github.com:org/repo.git"
-  // Explanation:
-  //   ^git@        => starts with "git@"
-  //   ([^:]+)      => capture domain up to the next colon (e.g. "github.com")
-  //   :            => literal colon
-  //   ([^/]+)      => capture the organization (anything up to the next '/')
-  //   \/           => a slash
-  //   ([^/]+?)     => capture the repo name (minimal match before optional .git)
-  //   (?:\.git)?   => optionally match ".git"
-  //   (?:\/|$)     => end with a slash or end of string
-  const shortSshRegex = /^git@([^:]+):([^/]+)\/([^/]+?)(?:\.git)?(?:\/|$)/i;
+  const remote = parseRemote(url);
+  if (!remote) return null;
 
-  // 2) Check for a more general URL form:
-  //    https://  or  http://  or  git:// or ssh://
-  //    then optional user@ (like "git@" or "ubuntu@") plus optional port
-  //    domain => ([^/:]+)  up to next slash or colon
-  //    slash or colon => "/org/repo" or possible "org/repo"
-  //
-  // Explanation of capturing groups in the second part:
-  //   ([^/]+) => organization
-  //   ([^/]+?) => repository name (non-greedy)
-  //   (?:\.git)? => optional ".git"
-  //   (?:\/|$) => end with slash or string end
-  //
-  // This tries to handle "ssh://git@github.com/org/repo.git"
-  // plus "https://github.com/org/repo" or "git://bitbucket.org/org/repo"
-  const generalUrlRegex =
-    /^(?:https?|git|ssh):\/\/(?:[^@]+@)?([^/:]+)(?::\d+)?\/([^/]+)\/([^/]+?)(?:\.git)?(?:\/|$)/i;
+  const segments = repositorySegments(remote);
+  const repository = segments.pop();
+  if (!repository || segments.length === 0) return null;
 
-  // First, try short SSH form: "git@domain:org/repo"
-  let matches = url.match(shortSshRegex);
-  if (matches) {
-    const [, domain, org, repo] = matches;
-    return {
-      provider: guessProvider(domain.toLowerCase()),
-      organization: org,
-      repository: repo,
-    };
+  return {
+    provider: guessProvider(remote.hostname.toLowerCase()),
+    organization: segments.join("/"),
+    repository,
+  };
+}
+
+/**
+ * Turns any Git URL into the web page of its repository, without credentials,
+ * `.git`, query or path inside the repository. Stored rows can predate this
+ * cleanup, so apply it before rendering a link as well as before writing.
+ * Returns `null` when no http(s) page can be derived.
+ */
+export function toRepositoryWebUrl(
+  url: string | null | undefined,
+): string | null {
+  const remote = parseRemote(url);
+  if (!remote) return null;
+
+  const origin = isWebUrl(remote)
+    ? remote.origin
+    : `https://${remote.hostname.toLowerCase()}`;
+  const page = [origin, ...repositorySegments(remote)].join("/");
+  // gitweb names the repository in the query, e.g. "/gitweb.cgi?p=repo.git".
+  return isWebUrl(remote) &&
+    remote.searchParams.has("p") &&
+    guessProvider(remote.hostname.toLowerCase()) === "unknown"
+    ? `${page}${remote.search}`
+    : page;
+}
+
+/**
+ * Returns a renderable issue tracker URL without credentials, or `null`.
+ * Clone URLs stored as a tracker resolve to their repository page.
+ */
+export function toIssueTrackerUrl(
+  url: string | null | undefined,
+): string | null {
+  const remote = parseRemote(url);
+  if (!remote) return null;
+  if (!isWebUrl(remote) || remote.pathname.endsWith(".git")) {
+    return toRepositoryWebUrl(url);
   }
 
-  // Next, try the more general URL pattern
-  matches = url.match(generalUrlRegex);
-  if (matches) {
-    const [, domain, org, repo] = matches;
-    return {
-      provider: guessProvider(domain.toLowerCase()),
-      organization: org,
-      repository: repo,
-    };
+  remote.username = "";
+  remote.password = "";
+  return remote.href;
+}
+
+function isWebUrl(url: URL): boolean {
+  return url.protocol === "https:" || url.protocol === "http:";
+}
+
+function parseRemote(value: string | null | undefined): URL | null {
+  const input = value?.trim() ?? "";
+  // Short SSH form, e.g. "git@github.com:org/repo.git"
+  const shortSsh = input.match(/^git@([^:/\s]+):(.+)$/i);
+  const href = shortSsh ? `ssh://${shortSsh[1]}/${shortSsh[2]}` : input;
+  // Remarks run this in the browser, where Next.js supports versions without
+  // URL.parse and only adds canParse.
+  const url = URL.canParse(href) ? new URL(href) : null;
+  return url?.hostname && /^(?:https?|git|ssh):$/.test(url.protocol)
+    ? url
+    : null;
+}
+
+// First path segment of a page inside a repository. GitLab reserves most of
+// these names, so a subgroup or project is rarely mistaken for one.
+const REPOSITORY_PAGES = new Set([
+  "-",
+  "blame",
+  "blob",
+  "browse",
+  "commit",
+  "commits",
+  "issues",
+  "merge_requests",
+  "raw",
+  "tree",
+  "wikis",
+]);
+
+// Gitea has no subgroups, so its other pages cannot be part of the path.
+const GITEA_PAGES = new Set(["src", "pulls", "releases", "wiki"]);
+
+/** Path segments that identify the repository, ending with its name. */
+function repositorySegments(remote: URL): string[] {
+  const segments = remote.pathname.split("/").filter(Boolean);
+  const host = remote.hostname.toLowerCase();
+
+  // GitHub and Bitbucket Cloud are always org/repo. GitLab nests subgroups, and
+  // Gitea or an unrecognized host may serve from a subpath.
+  let end = 2;
+  const provider = guessProvider(host);
+  if (provider !== "github" && host !== "bitbucket.org") {
+    const page = segments.findIndex(
+      (segment, index) =>
+        index >= 2 &&
+        (REPOSITORY_PAGES.has(segment) ||
+          (provider === "gitea" && GITEA_PAGES.has(segment))),
+    );
+    end = page === -1 ? segments.length : page;
   }
 
-  // If neither regex matched, return null
-  return null;
+  const repository = segments.slice(0, end);
+  const last = repository.length - 1;
+  if (last >= 0) repository[last] = repository[last].replace(/\.git$/i, "");
+  return repository;
 }
 
 export function composeFileUrl(
@@ -83,14 +146,13 @@ export function composeFileUrl(
   filePath: string,
   lineNumber?: number,
 ): string {
-  // Convert provider/branch/URL/file path to lowercase (or handle them safely).
+  // Only the provider key is case-insensitive.
   const repoProvider = project.repo_provider?.toLowerCase();
-  const repoUrl = project.repo_url?.toLowerCase() || "";
-  const repoBranch = project.repo_branch?.toLowerCase() || "";
-  const filePathLower = filePath.toLowerCase();
+  const repoUrl = toRepositoryWebUrl(project.repo_url);
+  const repoBranch = project.repo_branch;
 
   // Bail out if we don’t have the minimum info needed.
-  if (!repoUrl || !repoBranch || !filePathLower || !repoProvider) {
+  if (!repoUrl || !repoBranch || !filePath || !repoProvider) {
     return "";
   }
 
@@ -118,7 +180,7 @@ export function composeFileUrl(
   }
 
   // Construct the base URL with provider-specific path.
-  let url = `${repoUrl}${basePath}/${repoBranch}/${filePathLower}`;
+  let url = `${repoUrl}${basePath}/${encodePath(repoBranch)}/${encodePath(filePath)}`;
 
   // Append line-number reference if provided.
   if (lineNumber) {
@@ -128,6 +190,10 @@ export function composeFileUrl(
   }
 
   return url;
+}
+
+function encodePath(path: string): string {
+  return path.split("/").map(encodeURIComponent).join("/");
 }
 
 /**

@@ -32,9 +32,9 @@ export default function BookmarkButton({
     bookmarked: boolean;
   } | null>(null);
 
+  // isBusy covers the action and the refresh; afterwards the prop is canonical.
   const bookmarked =
-    optimistic?.occurrenceId === occurrenceId &&
-    optimistic.bookmarked !== isBookmarked
+    isBusy && optimistic?.occurrenceId === occurrenceId
       ? optimistic.bookmarked
       : isBookmarked;
 
@@ -64,7 +64,6 @@ export default function BookmarkButton({
                   errorMessage: next
                     ? "Could not bookmark occurrence"
                     : "Could not remove bookmark",
-                  onFailure: () => setOptimistic(null),
                 });
               }}
             />

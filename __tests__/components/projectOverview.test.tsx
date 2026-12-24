@@ -8,6 +8,7 @@ type IntegrationsGridProps = {
   readonly replacements: Readonly<Record<string, string>>;
 };
 
+const testZoneMock = vi.hoisted(() => vi.fn((_props: unknown) => null));
 const headersMock = vi.hoisted(() => vi.fn());
 const integrationsGridMock = vi.hoisted(() =>
   vi.fn((_props: IntegrationsGridProps) => null),
@@ -29,7 +30,7 @@ vi.mock("@/components/common/SourceRepoProviderIcon", () => ({
 vi.mock("@/components/project/IntegrationsGrid", () => ({
   default: integrationsGridMock,
 }));
-vi.mock("@/components/project/TestZone", () => ({ default: () => null }));
+vi.mock("@/components/project/TestZone", () => ({ default: testZoneMock }));
 vi.mock("@/components/project/cards/DangerZone", () => ({
   default: () => null,
 }));
@@ -90,6 +91,8 @@ const originalBetterAuthUrl = process.env.BETTER_AUTH_URL;
 describe("project Overview", () => {
   beforeEach(() => {
     integrationsGridMock.mockClear();
+    testZoneMock.mockClear();
+    headersMock.mockResolvedValue(new Headers({ host: "localhost" }));
     getNoticesCountByProjectIdMock.mockResolvedValue(0);
     getLastNoticeDateByProjectIdMock.mockResolvedValue(null);
     getOccurrencesCountByProjectIdMock.mockResolvedValue(0);
@@ -121,6 +124,50 @@ describe("project Overview", () => {
     expect(integrationsGridMock.mock.calls[0]?.[0].replacements).toMatchObject({
       REPLACE_AIRBROKE_HOST: "errors.example.com",
       REPLACE_AIRBROKE_URL: "https://errors.example.com",
+    });
+  });
+
+  it("links stored clone URLs without their credentials", async () => {
+    const { default: Overview } = await import("@/components/project/Overview");
+
+    const html = renderToStaticMarkup(
+      await Overview({
+        project: {
+          ...project,
+          repo_url: "git@github.com:Sample-Org/App.git",
+          repo_issue_tracker:
+            "https://user:token@github.com/Sample-Org/App/issues",
+        },
+      }),
+    );
+
+    expect(html).toContain('href="https://github.com/Sample-Org/App"');
+    expect(html).toContain('href="https://github.com/Sample-Org/App/issues"');
+    expect(html).not.toContain("token");
+  });
+
+  it("never links a stored URL with an unsafe scheme", async () => {
+    const { default: Overview } = await import("@/components/project/Overview");
+
+    const html = renderToStaticMarkup(
+      await Overview({
+        project: {
+          ...project,
+          repo_url: "https://github.com/sample-org/app",
+          repo_issue_tracker: "javascript:alert(1)",
+        },
+      }),
+    );
+
+    expect(html).not.toContain("javascript:");
+  });
+
+  it("sends the test zone only the fields it needs", async () => {
+    const { default: Overview } = await import("@/components/project/Overview");
+    renderToStaticMarkup(await Overview({ project }));
+
+    expect(testZoneMock.mock.calls[0]?.[0]).toEqual({
+      project: { id: project.id, api_key: project.api_key },
     });
   });
 });

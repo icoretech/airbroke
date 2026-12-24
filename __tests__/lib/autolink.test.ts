@@ -1,6 +1,24 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { autolink } from "@/lib/autolink";
+
+type Nodes = ReturnType<typeof autolink>;
+
+function hrefs(nodes: Nodes) {
+  return nodes.flatMap((node) =>
+    typeof node === "string" ? [] : [(node.props as { href: string }).href],
+  );
+}
+
+function plainText(nodes: Nodes) {
+  return nodes
+    .map((node) =>
+      typeof node === "string"
+        ? node
+        : (node.props as { children: string }).children,
+    )
+    .join("");
+}
 
 describe("autolink", () => {
   describe("URLs", () => {
@@ -34,7 +52,63 @@ describe("autolink", () => {
     });
   });
 
+  describe("URL boundaries", () => {
+    it.each([
+      ["(see https://ex.com/a).", "https://ex.com/a"],
+      ["https://ex.com/b, then", "https://ex.com/b"],
+      ["<https://ex.com/c>", "https://ex.com/c"],
+      ["[https://ex.com/d]!", "https://ex.com/d"],
+      ["https://ex.com/e?x=1.", "https://ex.com/e?x=1"],
+      [
+        "(https://en.wikipedia.org/wiki/A_(b))",
+        "https://en.wikipedia.org/wiki/A_(b)",
+      ],
+    ])("links only the URL in %j", (text, href) => {
+      const result = autolink(text, {});
+      expect(hrefs(result)).toEqual([href]);
+      expect(plainText(result)).toBe(text);
+    });
+
+    it("leaves a scheme without a host as text", () => {
+      expect(autolink("https://...", {})).toEqual(["https://..."]);
+    });
+  });
+
   describe("issue tracker references", () => {
+    it.each([
+      "https://github.com/o/r",
+      "https://github.com/o/r/issues",
+      "git@github.com:o/r.git",
+      "https://gitlab.com/group/sub/r/-/issues",
+    ])("does not link KEY-123 terms to the code host %s", (tracker) => {
+      const result = autolink("not UTF-8, digest SHA-256, see #42", {
+        repoUrl: "https://github.com/o/r.git",
+        repoIssueTracker: tracker,
+      });
+      expect(hrefs(result)).toEqual(["https://github.com/o/r/issues/42"]);
+    });
+
+    it("does not link KEY-123 terms to a self-hosted repository", () => {
+      const result = autolink("not UTF-8", {
+        repoUrl: "https://git.company.com/o/r",
+        repoIssueTracker: "https://git.company.com/o/r/issues",
+      });
+      expect(hrefs(result)).toEqual([]);
+    });
+
+    it("does not link to an unsafe tracker or leak its credentials", () => {
+      expect(
+        hrefs(autolink("JIRA-1", { repoIssueTracker: "javascript:alert(1)" })),
+      ).toEqual([]);
+      expect(
+        hrefs(
+          autolink("JIRA-1", {
+            repoIssueTracker: "https://user:token@jira.example.com/browse/",
+          }),
+        ),
+      ).toEqual(["https://jira.example.com/browse/JIRA-1"]);
+    });
+
     it("links PROJ-123 when repo_issue_tracker is set", () => {
       const result = autolink("see JIRA-456 for context", {
         repoIssueTracker: "https://jira.example.com/browse",
@@ -94,5 +168,31 @@ describe("autolink", () => {
       );
       expect(links).toHaveLength(2);
     });
+  });
+});
+
+describe("autolink in browsers without URL.parse", () => {
+  it("still renders remarks", () => {
+    vi.stubGlobal(
+      "URL",
+      class extends URL {
+        static parse = undefined as unknown as typeof URL.parse;
+      },
+    );
+    try {
+      expect(autolink("x", { repoUrl: null, repoIssueTracker: null })).toEqual([
+        "x",
+      ]);
+      expect(
+        hrefs(
+          autolink("see #1", {
+            repoUrl: "https://github.com/o/r",
+            repoIssueTracker: null,
+          }),
+        ),
+      ).toEqual(["https://github.com/o/r/issues/1"]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

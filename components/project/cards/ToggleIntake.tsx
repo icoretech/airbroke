@@ -5,7 +5,7 @@ import ClientMutationError from "@/components/common/ClientMutationError";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useClientMutation } from "@/hooks/useClientMutation";
-import { toggleProjectPausedStatus } from "@/lib/actions/projectActions";
+import { setProjectPaused } from "@/lib/actions/projectActions";
 
 export default function ToggleIntake({
   projectId,
@@ -20,19 +20,17 @@ export default function ToggleIntake({
     enabled: boolean;
   } | null>(null);
   const toggleId = `toggle-intake-${projectId}`;
-  const canonicalEnabled = !isPaused;
+  // isBusy covers the action and the refresh; afterwards the prop is canonical.
   const enabled =
-    optimistic?.projectId === projectId &&
-    optimistic.enabled !== canonicalEnabled
+    isBusy && optimistic?.projectId === projectId
       ? optimistic.enabled
-      : canonicalEnabled;
+      : !isPaused;
 
   function handleToggle(nextEnabled: boolean) {
     setOptimistic({ projectId, enabled: nextEnabled });
     runMutation({
-      action: () => toggleProjectPausedStatus(projectId),
+      action: () => setProjectPaused(projectId, !nextEnabled),
       errorMessage: "Could not update intake status",
-      onFailure: () => setOptimistic(null),
     });
   }
 

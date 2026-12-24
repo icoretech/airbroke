@@ -6,9 +6,7 @@ import { useState, useTransition } from "react";
 type ClientMutationOptions = {
   action: () => Promise<void>;
   errorMessage: string;
-  onFailure?: () => void;
   onSuccess?: () => void;
-  refreshOnSuccess?: boolean;
 };
 
 function formatMutationError(error: unknown, fallback: string): string {
@@ -17,6 +15,15 @@ function formatMutationError(error: unknown, fallback: string): string {
   }
 
   return fallback;
+}
+
+/** Next rejects the action promise once it has followed the redirect. */
+function isRedirect(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    "digest" in error &&
+    String(error.digest).startsWith("NEXT_REDIRECT")
+  );
 }
 
 export function useClientMutation() {
@@ -28,16 +35,14 @@ export function useClientMutation() {
   function runMutation({
     action,
     errorMessage: fallbackErrorMessage,
-    onFailure,
     onSuccess,
-    refreshOnSuccess = true,
   }: ClientMutationOptions) {
     setIsWorking(true);
     setErrorMessage(null);
 
     const handleFailure = (error: unknown) => {
+      if (isRedirect(error)) return;
       console.error(`${fallbackErrorMessage}:`, error);
-      onFailure?.();
       setErrorMessage(formatMutationError(error, fallbackErrorMessage));
     };
 
@@ -53,9 +58,7 @@ export function useClientMutation() {
     void actionResult
       .then(() => {
         onSuccess?.();
-        if (refreshOnSuccess) {
-          startTransition(() => router.refresh());
-        }
+        startTransition(() => router.refresh());
       })
       .catch(handleFailure)
       .finally(() => {
@@ -64,6 +67,7 @@ export function useClientMutation() {
   }
 
   return {
+    clearError: () => setErrorMessage(null),
     errorMessage,
     isBusy: isRefreshing || isWorking,
     runMutation,
