@@ -38,8 +38,9 @@ WHERE repo_url LIKE '%@%' OR repo_issue_tracker LIKE '%@%';
 The first migration builds three indexes and replaces the occurrence triggers.
 Until it commits, incoming errors wait, and so do pages and MCP calls that read
 occurrences. It took less than two seconds with 100,000 occurrences; plan a
-quiet moment for much larger tables, and do not delete projects or errors
-meanwhile. If it fails, nothing is changed. Run
+quiet moment for much larger tables. Do not delete projects or errors or add
+bookmarks meanwhile: PostgreSQL can cancel that action, or the migration, to
+resolve a deadlock. If the migration fails, nothing is changed. Run
 `prisma migrate resolve --rolled-back 20261224050000_count_events_and_sync_notices_per_statement`
 and deploy the migrations again.
 
