@@ -21,6 +21,11 @@
   ],
   "packageRules": [
     {
+      "description": "Stay on Prisma 7: version 8 replaces the client and migration system, and Better Auth's adapter does not support it",
+      "matchPackageNames": ["prisma", "@prisma/client", "@prisma/adapter-pg"],
+      "allowedVersions": "<8"
+    },
+    {
       "description": "Keep Prisma 7's config loader on the compatible Effect 3 API",
       "matchPackageNames": ["effect"],
       "matchDepTypes": ["resolutions"],
