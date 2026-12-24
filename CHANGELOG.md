@@ -1,5 +1,39 @@
 # Changelog
 
+## [1.5.0](https://github.com/icoretech/airbroke/compare/v1.4.15...v1.5.0) (2026-12-24)
+
+
+### Features
+
+* **ui:** paginate notices and occurrences and count unresolved errors ([e251158](https://github.com/icoretech/airbroke/commit/e25115879f67b699669fd1ce1ac396e79bfefb99))
+
+
+### Bug Fixes
+
+* **auth:** enforce provider restrictions and repair blocked sign-ins ([013e01c](https://github.com/icoretech/airbroke/commit/013e01c07649bf421c15d4efbd9f450e93c527d5))
+* **auth:** validate the session before reading any protected data ([58114d5](https://github.com/icoretech/airbroke/commit/58114d515ad0d97266bca68d91c3edf81ffd6c92))
+* **deploy:** apply pool settings and repair the deployment templates ([c11031d](https://github.com/icoretech/airbroke/commit/c11031de09cf6f1651df5cb580307e58602be6c5))
+* **intake:** store every valid event and count it once ([310f801](https://github.com/icoretech/airbroke/commit/310f80100b427302035616f275e03b26232efde0))
+* **integrations:** make setup snippets and Test Zone report real results ([1db2d43](https://github.com/icoretech/airbroke/commit/1db2d4379c21b0f50f2deeb98daf0e6a58f0f087))
+* **mcp:** return stable pages, exact projects and safe errors ([5fd9ca0](https://github.com/icoretech/airbroke/commit/5fd9ca0767812aeb303d033efb465cb395999687))
+* **projects:** keep repository links and settings correct ([e370540](https://github.com/icoretech/airbroke/commit/e370540a97257a6ca028e1f68b80579fb18988b8))
+
+
+### Dependencies
+
+* update dependency minimatch to v11.0.22 ([#2303](https://github.com/icoretech/airbroke/issues/2303)) ([21dacff](https://github.com/icoretech/airbroke/commit/21dacff3dd3d3937b7b545ee42c9faebb58dff7f))
+* update the AI SDK, Lucide, Biome, minimatch and React JSON View ([9fa6128](https://github.com/icoretech/airbroke/commit/9fa61289f28acc409c04b91dd56be48feba70bf3))
+
+
+### Documentation
+
+* describe the 1.5.0 upgrade and the supported clients ([371474e](https://github.com/icoretech/airbroke/commit/371474e7b2a9616d738992e3cfa73ebe89e6b889))
+
+
+### Miscellaneous Chores
+
+* release 1.5.0 ([deb0ec4](https://github.com/icoretech/airbroke/commit/deb0ec4e9d2662372e36db68a5cee30c801320bb))
+
 ## [1.4.15](https://github.com/icoretech/airbroke/compare/v1.4.14...v1.4.15) (2026-12-23)
 
 
