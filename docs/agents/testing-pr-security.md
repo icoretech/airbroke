@@ -48,3 +48,6 @@ docker compose exec web yarn biome:lint
 - Keep `README.md`, `.env.dist`, deploy manifests, and `UPGRADE.md` in sync when
   changing env vars, runtime commands, auth requirements, or deployment steps
 - Use release-please compatible commit semantics
+- Releases bump the patch version. To choose another one, add a
+  `Release-As: x.y.z` footer to a commit that changes a file outside `site/`.
+  release-please drops empty commits because `site/` is in `exclude-paths`.
