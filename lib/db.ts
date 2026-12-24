@@ -2,6 +2,7 @@
 
 import { PrismaPg } from "@prisma/adapter-pg";
 import { logPrismaEvent } from "@/lib/auth/logging";
+import { poolOptionsFromUrl } from "@/lib/dbPoolOptions";
 import { PrismaClient } from "@/prisma/generated/client";
 
 let prisma: PrismaClient | undefined;
@@ -14,7 +15,16 @@ function createPrisma(): PrismaClient {
     );
   }
 
-  const adapter = new PrismaPg({ connectionString: databaseUrl });
+  if (/^prisma(\+postgres)?:/.test(databaseUrl)) {
+    throw new Error(
+      "DATABASE_URL must be a postgresql:// or postgres:// URL. Prisma Accelerate and Data Proxy URLs are not supported.",
+    );
+  }
+
+  const adapter = new PrismaPg({
+    connectionString: databaseUrl,
+    ...poolOptionsFromUrl(databaseUrl),
+  });
 
   const client = new PrismaClient({
     adapter,

@@ -4,9 +4,6 @@
   "repository": "https://github.com/icoretech/airbroke",
   "keywords": ["nextjs", "postgres", "airbrake", "sentry", "error-tracking"],
   "website": "https://github.com/icoretech/airbroke",
-  "scripts": {
-    "postdeploy": "yarn db:migrate"
-  },
   "env": {
     "BETTER_AUTH_SECRET": {
       "description": "Better Auth secret used to sign cookies and tokens.",
@@ -17,9 +14,16 @@
       "required": true
     },
     "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": {
-      "description": "Optional: set this if you run multiple dynos/instances so Server Actions encryption is consistent across servers.",
-      "generator": "secret",
+      "description": "Optional: set this to the output of `openssl rand -base64 32` if you run multiple dynos/instances so Server Actions encryption is consistent across servers.",
       "required": false
+    },
+    "PGSSLMODE": {
+      "description": "Heroku Postgres requires TLS and uses a self-signed certificate, so the connection is encrypted but the certificate is not checked.",
+      "value": "no-verify"
+    },
+    "YARN2_SKIP_PRUNING": {
+      "description": "Keeps the Prisma CLI, a development dependency, so the release phase can run migrations.",
+      "value": "true"
     },
     "AIRBROKE_CORS_ORIGINS": {
       "description": "Comma-separated list of allowed origins for /api/v3/notices and /api/sentry/*/envelope CORS (or '*' for quick starts).",

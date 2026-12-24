@@ -33,6 +33,9 @@ RUN yarn build
 
 FROM base AS runner
 WORKDIR /app
+# Docker sets HOSTNAME to the container ID and server.js binds to it, which
+# leaves localhost inside the container unreachable.
+ENV HOSTNAME=0.0.0.0
 COPY --from=builder --chown=1001:1001 /app/.next/standalone ./
 COPY --from=builder --chown=1001:1001 /app/.next/static ./.next/static
 COPY --from=builder --chown=1001:1001 /app/public ./public

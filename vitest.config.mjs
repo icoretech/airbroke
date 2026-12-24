@@ -17,6 +17,8 @@ export default defineConfig({
   },
   test: {
     testTimeout: 300000,
+    // Hooks load real dependencies too, which is slow on a cold bind mount.
+    hookTimeout: 300000,
     fileParallelism: false,
     environment: "jsdom",
     // site/ is the separate website project, not part of the app suite.
