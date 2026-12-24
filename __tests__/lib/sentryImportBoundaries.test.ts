@@ -45,17 +45,15 @@ describe("sentry import boundaries", () => {
     try {
       const project = await createProject();
       vi.stubEnv("BETTER_AUTH_URL", `${server.baseUrl}/auth`);
-      const eventId = await sendSentryNodeException(project.id);
+      expect(await sendSentryNodeException(project.id)).toEqual({ ok: true });
       expect(server.requests).toContainEqual(
         expect.objectContaining({
           url: `/api/sentry/${project.id}/envelope?sentry_key=${project.api_key}`,
-          bodyText: expect.stringContaining(eventId),
+          bodyText: expect.stringContaining("[Sentry Node]"),
         }),
       );
     } finally {
       await server.close();
-      const sdk: typeof import("@sentry/node") = require("@sentry/node");
-      await sdk.close();
     }
   });
 });

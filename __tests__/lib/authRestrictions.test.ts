@@ -141,6 +141,18 @@ describe("assertEmailDomain", () => {
     ).not.toThrow();
   });
 
+  it("ignores case in the email and in the configured domain", () => {
+    expect(() =>
+      assertEmailDomain("User@Example.COM", true, ["eXample.com"], "test"),
+    ).not.toThrow();
+  });
+
+  it("uses the part after the last @ sign", () => {
+    expect(() =>
+      assertEmailDomain("a@example.com@evil.com", true, ["example.com"], "t"),
+    ).toThrow("email domain not allowed");
+  });
+
   it("includes provider label in error message", () => {
     expect(() =>
       assertEmailDomain("user@bad.com", true, ["good.com"], "google"),

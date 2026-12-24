@@ -74,13 +74,13 @@ type ProviderInfo = {
 interface SignInPageClientProps {
   providers: ProviderInfo[];
   callbackUrl: string;
-  showError: boolean;
+  errorMessage: string | null;
 }
 
 export default function SignInPageClient({
   providers,
   callbackUrl,
-  showError,
+  errorMessage,
 }: SignInPageClientProps) {
   const [signingInProvider, setSigningInProvider] = useState<string | null>(
     null,
@@ -151,12 +151,12 @@ export default function SignInPageClient({
                 )}
               </CardHeader>
               <CardContent className="flex flex-col gap-4">
-                {(showError || signInError) && (
+                {(signInError || errorMessage) && (
                   <Alert variant="destructive">
                     <TbAlertTriangle aria-hidden="true" />
                     <AlertTitle>Sign-in failed</AlertTitle>
                     <AlertDescription>
-                      {signInError ?? "An error occurred during sign-in."}
+                      {signInError ?? errorMessage}
                     </AlertDescription>
                   </Alert>
                 )}

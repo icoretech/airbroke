@@ -42,7 +42,7 @@ describe("SignInPageClient", () => {
       <SignInPageClient
         providers={[]}
         callbackUrl="/projects"
-        showError={false}
+        errorMessage={null}
       />,
     );
 
@@ -63,11 +63,12 @@ describe("SignInPageClient", () => {
       <SignInPageClient
         providers={[{ id: "github", name: "GitHub", type: "social" }]}
         callbackUrl="/projects"
-        showError
+        errorMessage="Your account is not allowed to sign in here."
       />,
     );
 
     expect(screen.getByRole("alert").textContent).toContain("Sign-in failed");
+    screen.getByText("Your account is not allowed to sign in here.");
     expect(
       screen
         .getByRole("button", { name: /sign in with github/i })
@@ -83,7 +84,7 @@ describe("SignInPageClient", () => {
           { id: "cognito", name: "Cognito", type: "oauth2" as const },
         ]}
         callbackUrl="/projects"
-        showError={false}
+        errorMessage={null}
       />,
     );
 
@@ -110,7 +111,7 @@ describe("SignInPageClient", () => {
           { id: "cognito", name: "Cognito", type: "oauth2" as const },
         ]}
         callbackUrl="/projects"
-        showError={false}
+        errorMessage={null}
       />,
     );
     // Generic OAuth providers also use Better Auth's standard social API.

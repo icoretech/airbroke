@@ -4,7 +4,10 @@
 // Safe to import at build time (e.g. the signin page) without triggering
 // betterAuth() construction or requiring BETTER_AUTH_URL / BETTER_AUTH_SECRET.
 
-import type { GenericOAuthConfig } from "better-auth/plugins/generic-oauth";
+import type {
+  GenericOAuthConfig,
+  GenericOAuthUserInfo,
+} from "better-auth/plugins/generic-oauth";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -58,6 +61,34 @@ function resolveIssuer(envKey: string): string | null {
   if (!raw) return null;
   const cleaned = raw.replace(/\/+$/, "");
   return isValidUrl(cleaned) ? cleaned : null;
+}
+
+export const GITLAB_COM_URL = "https://gitlab.com";
+
+/**
+ * GitLab instance used for sign-in and for the group check. A malformed value is
+ * kept as is, so sign-in fails visibly instead of silently using gitlab.com.
+ */
+export function gitlabBaseUrl(): string {
+  return (process.env.AIRBROKE_GITLAB_URL?.trim() || GITLAB_COM_URL).replace(
+    /\/+$/,
+    "",
+  );
+}
+
+/** Build a display name for providers that do not send the `name` claim. */
+function mapProfileName(profile: GenericOAuthUserInfo) {
+  const text = (value: unknown) =>
+    typeof value === "string" ? value.trim() : "";
+  const fullName = [
+    text(profile.given_name) || text(profile.firstName),
+    text(profile.family_name) || text(profile.lastName),
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return {
+    name: text(profile.name) || text(profile.preferred_username) || fullName,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -198,6 +229,7 @@ export function buildSocialProviders(): Record<string, SocialProviderConfig> {
       clientId: process.env.AIRBROKE_GITLAB_ID,
       clientSecret: process.env.AIRBROKE_GITLAB_SECRET,
       scope: ["read_user", "read_api"],
+      issuer: gitlabBaseUrl(),
     };
   }
 
@@ -262,6 +294,9 @@ function buildDiscoveryOAuthConfig(
     clientId,
     clientSecret,
     discoveryUrl: `${issuer}/.well-known/openid-configuration`,
+    // Providers release the email and name claims only for these scopes.
+    scopes: ["openid", "profile", "email"],
+    mapProfileToUser: mapProfileName,
     ...(authorizationUrlParams ? { authorizationUrlParams } : {}),
   };
 }
@@ -329,15 +364,34 @@ export function buildGenericOAuthConfig(): GenericOAuthConfig[] {
         extraParams.product = process.env.AIRBROKE_BOXYHQ_SAML_PRODUCT;
       }
 
+      const userInfoUrl = `${issuer}/api/oauth/userinfo`;
       configs.push({
         providerId: "boxyhq-saml",
         clientId: process.env.AIRBROKE_BOXYHQ_SAML_ID,
         clientSecret: process.env.AIRBROKE_BOXYHQ_SAML_SECRET,
         authorizationUrl: `${issuer}/api/oauth/authorize`,
         tokenUrl: `${issuer}/api/oauth/token`,
-        userInfoUrl: `${issuer}/api/oauth/userinfo`,
+        userInfoUrl,
+        mapProfileToUser: mapProfileName,
         ...(Object.keys(extraParams).length > 0 && {
           authorizationUrlParams: extraParams,
+          // The visitor's browser opens the authorization URL and can name
+          // another tenant in it, so check which one answered.
+          async getUserInfo(tokens) {
+            const response = await fetch(userInfoUrl, {
+              headers: { Authorization: `Bearer ${tokens.accessToken}` },
+            });
+            if (!response.ok) return null;
+            const profile = (await response.json()) as GenericOAuthUserInfo & {
+              requested?: Record<string, unknown>;
+            };
+            const isConfiguredTenant = Object.entries(extraParams).every(
+              ([key, value]) => profile.requested?.[key] === value,
+            );
+            return isConfiguredTenant
+              ? { ...profile, emailVerified: false }
+              : null;
+          },
         }),
       });
     }
@@ -361,8 +415,12 @@ export function buildGenericOAuthConfig(): GenericOAuthConfig[] {
           fetch("https://api.bitbucket.org/2.0/user", { headers }),
           fetch("https://api.bitbucket.org/2.0/user/emails", { headers }),
         ]);
+        if (!userRes.ok || !emailsRes.ok) {
+          return null;
+        }
         const user = (await userRes.json()) as {
           uuid: string;
+          account_id?: string;
           display_name: string;
           links?: { avatar?: { href?: string } };
         };
@@ -376,6 +434,7 @@ export function buildGenericOAuthConfig(): GenericOAuthConfig[] {
         const primary = emails.values.find((e) => e.is_primary);
         return {
           id: user.uuid,
+          atlassianAccountId: user.account_id,
           name: user.display_name,
           email: primary?.email,
           image: user.links?.avatar?.href,
