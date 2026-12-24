@@ -35,7 +35,9 @@ docker compose -f docker-compose.yml --profile test run --rm test yarn test --ru
 
 - `DATABASE_URL` is required at runtime.
 - `DIRECT_URL` is required for migrations when the main URL points through a
-  pooler or proxy.
+  pooler.
+- `lib/db.ts` applies `connection_limit` and `pool_timeout` from `DATABASE_URL`
+  through `lib/dbPoolOptions.ts`; node-postgres ignores them in the URL itself.
 - The compose stack wires `web` to `db` and the `test` profile to `testdb`.
   Keep app commands on `web` and run test commands through the profile so
   development data and test data stay separate without a persistent watcher.

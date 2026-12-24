@@ -26,7 +26,7 @@
 
 > Airbroke is currently in active development! Using it in production environments is at your own discretion. We appreciate your feedback and support as we work towards a stable release.
 - :floppy_disk: Based on PostgreSQL
-- :globe_with_meridians: Airbrake(tm)/Sentry(tm)-compatible HTTP collector endpoints
+- :globe_with_meridians: Airbrake(tm)/Sentry(tm)-compatible HTTP collector endpoints ([Sentry JavaScript SDKs only](#sentry-sdk-support))
 - :computer: Modern, React-based frontend for error management
 - :rocket: Designed with simplicity at its core
 - :wrench: Maintains small database footprint even under heavy data ingestion
@@ -52,7 +52,7 @@ The Node.js tests in Test Zone send events to the origin configured in `BETTER_A
 - Minimum of 300MB RAM
 - At least 1000 millicores, equivalent to 1 CPU core
 - PostgreSQL 15+ database
-- 8+ free database connections slots per instance
+- 10 free database connection slots per instance by default, see [`connection_limit`](#setup)
 
 ## Deployment Options
 
@@ -91,15 +91,32 @@ You can build the Docker image with:
 docker build --no-cache -t icoretech/airbroke:latest .
 ```
 
-You can then run the image locally with:
+The image does not migrate the database when it starts. Apply the migrations before the first start and again on every upgrade, with the image version you are about to run:
 
 ```sh
-docker run -p 3000:3000 icoretech/airbroke:latest
+docker run --rm \
+  -e DATABASE_URL="postgresql://__USER__:__PASSWORD__@__HOST__:5432/__DATABASE__" \
+  ghcr.io/icoretech/airbroke:latest \
+  sh -c 'cd /app/migrations-runtime && node_modules/.bin/prisma migrate deploy'
 ```
+
+`yarn db:migrate` does not work inside the image. If `DIRECT_URL` is set, migrations use it instead of `DATABASE_URL`, so leave it unset rather than empty when you don't need it.
+
+Then start Airbroke:
+
+```sh
+docker run -p 3000:3000 \
+  -e DATABASE_URL="postgresql://__USER__:__PASSWORD__@__HOST__:5432/__DATABASE__" \
+  -e BETTER_AUTH_SECRET="__RANDOM_SECRET__" \
+  -e BETTER_AUTH_URL="http://localhost:3000" \
+  ghcr.io/icoretech/airbroke:latest
+```
+
+Generate `BETTER_AUTH_SECRET` with `openssl rand -base64 32` and keep it across upgrades. `BETTER_AUTH_URL` is the public URL of your installation. To sign in you also need the variables of at least one [authentication provider](#authentication-layer).
 
 ### Vercel
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Ficoretech%2Fairbroke&project-name=airbroke&repository-name=airbroke&env=DATABASE_URL%2CDIRECT_URL%2CBETTER_AUTH_SECRET%2CAIRBROKE_CORS_ORIGINS&envDescription=Required+env+vars+for+Airbroke+%28Prisma+%2B+Better+Auth%29.+Generate+a+random+BETTER_AUTH_SECRET.+Set+AIRBROKE_CORS_ORIGINS+to+your+app+origin%28s%29.&envLink=https%3A%2F%2Fgithub.com%2Ficoretech%2Fairbroke%2Fblob%2Fmain%2F.env.dist&envDefaults=%7B%22AIRBROKE_CORS_ORIGINS%22%3A%22*%22%7D&build-command=if+%5B+%22%24VERCEL_ENV%22+%3D+%22production%22+%5D%3B+then+corepack+yarn+db%3Amigrate%3B+fi+%26%26+corepack+yarn+build)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Ficoretech%2Fairbroke&project-name=airbroke&repository-name=airbroke&env=DATABASE_URL%2CDIRECT_URL%2CBETTER_AUTH_SECRET%2CBETTER_AUTH_URL%2CAIRBROKE_CORS_ORIGINS&envDescription=Required+env+vars+for+Airbroke+%28Prisma+%2B+Better+Auth%29.+Generate+a+random+BETTER_AUTH_SECRET.+Set+BETTER_AUTH_URL+to+the+public+URL+of+the+app.+Set+AIRBROKE_CORS_ORIGINS+to+your+app+origin%28s%29.&envLink=https%3A%2F%2Fgithub.com%2Ficoretech%2Fairbroke%2Fblob%2Fmain%2F.env.dist&envDefaults=%7B%22AIRBROKE_CORS_ORIGINS%22%3A%22*%22%7D&build-command=if+%5B+%22%24VERCEL_ENV%22+%3D+%22production%22+%5D%3B+then+corepack+yarn+db%3Amigrate%3B+fi+%26%26+corepack+yarn+build)
 
 While [testing on Vercel](https://nextjs.org/docs/app/getting-started/deploying) has not been conducted, Airbroke should be fully compatible.
 
@@ -107,8 +124,9 @@ It's important to keep the following points in mind:
 
 - For optimal performance, ensure your database is located in the same region.
 - The endpoints under `/api/*` will be converted into serverless functions, which may introduce potential cold boot time.
-- If you connect directly to Postgres, use a pooler (or Prisma Accelerate / Data Proxy) to avoid exhausting DB connections.
+- If you connect directly to Postgres, use a pooler such as PgBouncer to avoid exhausting DB connections, and set a low [`connection_limit`](#setup).
 - Migrations must be executed as part of deployment. The Deploy Button above sets a `build-command` that runs DB migrations only for `VERCEL_ENV=production` before building (adjust this in your Vercel project settings if you need a different workflow).
+- `BETTER_AUTH_URL` must be the public URL of the app (for example `https://<project>.vercel.app`). If the final URL differs from the one you entered, update the variable and redeploy.
 - The Deploy Button defaults `AIRBROKE_CORS_ORIGINS` to `*` for quick starts. After your first deploy, set it to your deployed origin (for example `https://<project>.vercel.app`) and any custom domains.
 
 Detailed instructions for this process can also be found in the [Prisma deployment guide for Vercel](https://www.prisma.io/docs/orm/prisma-client/deployment/serverless/deploy-to-vercel).
@@ -139,7 +157,16 @@ Because you don't know your final `*.netlify.app` URL before the first deploy, y
 
 [![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://www.heroku.com/deploy?template=https://github.com/icoretech/airbroke)
 
-The Deploy to Heroku button uses `app.json` to provision add-ons and prompt for required environment variables.
+The Deploy to Heroku button uses `app.json` to provision add-ons and prompt for required environment variables. The `Procfile` runs the database migrations in the release phase of every deploy, so a failed migration stops the release.
+
+The template sets two config vars that an existing Heroku app needs too:
+
+- `YARN2_SKIP_PRUNING=true` keeps the Prisma CLI, a development dependency, available to the release phase.
+- `PGSSLMODE=no-verify` turns on the TLS that Heroku Postgres requires. The connection is encrypted, but the server certificate is not checked.
+
+```sh
+heroku config:set YARN2_SKIP_PRUNING=true PGSSLMODE=no-verify
+```
 
 Because you don't know your final `*.herokuapp.com` URL before the app is created, you can start with `AIRBROKE_CORS_ORIGINS=*` and then tighten it to your deployed origin (for example `https://<app>.herokuapp.com`) and any custom domains.
 
@@ -170,16 +197,19 @@ You can override the default values in the `docker-compose.yml` file by creating
 
 Please view all the available configuration variables in the [`.env.dist`](https://github.com/icoretech/airbroke/blob/main/.env.dist) file.
 
-Airbroke requires `DATABASE_URL` at runtime. `DIRECT_URL` is required when you need a _direct_ database connection for migrations (for example, when `DATABASE_URL` goes through PgBouncer or a data proxy). Some examples:
+Airbroke requires `DATABASE_URL` at runtime. `DIRECT_URL` is required when you need a _direct_ database connection for migrations (for example, when `DATABASE_URL` goes through PgBouncer). `DATABASE_URL` must be a `postgresql://` or `postgres://` URL: Prisma Accelerate and Data Proxy URLs (`prisma://`) are not supported. Some examples:
 
 ```sh
-# Example Connection to Prisma Data Proxy
-DATABASE_URL="prisma://__HOST__/?api_key=__KEY__"
 # Example Connection to PostgreSQL
 DATABASE_URL="postgresql://__USER__:__PASSWORD__@__HOST__:__PORT__/__DATABASE__?connection_limit=20&pool_timeout=10&application_name=airbroke"
 # Direct connection to the database, used for migrations
 DIRECT_URL="postgresql://__USER__:__PASSWORD__@__HOST__:__PORT__/__DATABASE__"
 ```
+
+Airbroke reads these pool settings from the query string of `DATABASE_URL`:
+
+- `connection_limit`: the most connections one application instance opens. The default is 10.
+- `pool_timeout`: how many seconds a query waits for a connection, including the time to open one, before it fails. Without it, or with `0`, queries wait without a limit. `connect_timeout` does the same when `pool_timeout` is absent.
 
 The optimal connection pool size without pgBouncer (`connection_limit`) can be calculated using the following formula:
 
@@ -198,8 +228,6 @@ connection_limit ≈ 5.67
 
 Since `connection_limit` must be an integer, it should be rounded down to the nearest whole number. In this scenario, each of the 3 application instances should have a `connection_limit` of `5`.
 
-This limit can be set in your connection strings.
-
 After deployment, you should be able to access your ingress (preferably secured with HTTPS) and start adding projects.
 This process will generate an API key that you can use with your Airbrake-compatible clients.
 This key, along with other essential information, will be provided to you.
@@ -211,7 +239,7 @@ We recommend not setting `pgbouncer=true` in the database connection string if y
 
 ### About DIRECT_URL
 
-The `DIRECT_URL` environment variable should be configured to establish a direct connection to the database. This is particularly crucial when using PgBouncer, as it enables migrations that cannot be executed through a data proxy. You can find more detailed information about this subject in the [Prisma's guide on configuring pgBouncer](https://www.prisma.io/docs/orm/prisma-client/setup-and-configuration/databases-connections/pgbouncer).
+The `DIRECT_URL` environment variable should be configured to establish a direct connection to the database. This is particularly crucial when using PgBouncer, as it enables migrations that cannot be executed through a transaction-mode pooler. You can find more detailed information about this subject in the [Prisma's guide on configuring pgBouncer](https://www.prisma.io/docs/orm/prisma-client/setup-and-configuration/databases-connections/pgbouncer).
 
 ## Architecture
 
@@ -227,6 +255,10 @@ The Data Collection API is a core component of Airbroke responsible for handling
 
 To ensure simplicity and performance, the Data Collection API sidesteps the use of queue systems and performs parsing and transactions in-band. This means that parsing and processing of error reports happen synchronously within the API request cycle. Despite this approach, the Data Collection API demonstrates robust request-per-minute (RPM) performance even under high traffic volumes.
 
+#### Sentry SDK support
+
+Only Sentry SDKs with a `tunnel` option can report to Airbroke, which means the JavaScript SDKs. Set `tunnel` as shown in the project's setup snippets: events go to `/api/sentry/<PROJECT_ID>/envelope`. SDKs that accept only a DSN, such as those for Python and Ruby, build a different URL and cannot deliver events. Use an Airbrake-compatible client for those languages.
+
 ### MCP API (LLM/Agent Integrations)
 
 Airbroke exposes an MCP-compatible JSON-RPC API for read-only error triage workflows:
@@ -241,7 +273,8 @@ Authentication is static-header based (no OAuth in v1). Set `AIRBROKE_MCP_API_KE
 Origin policy for browser clients:
 
 - Optional `AIRBROKE_MCP_ALLOWED_ORIGINS` (comma-separated) explicitly allows specific `Origin` values.
-- If `AIRBROKE_MCP_ALLOWED_ORIGINS` is unset, Airbroke allows same-origin browser requests by default.
+- If `AIRBROKE_MCP_ALLOWED_ORIGINS` is unset, Airbroke allows same-origin browser requests by default: requests from the origin of `BETTER_AUTH_URL`.
+- Allowed origins, and only those, receive CORS headers. `AIRBROKE_CORS_ORIGINS` applies to the collector endpoints and has no effect here.
 - Non-browser clients that do not send an `Origin` header are unaffected by this check.
 
 Available tools:
@@ -265,8 +298,9 @@ Notes on richer MCP outputs:
   already knowing the internal project id.
 - `airbroke_get_project`, `airbroke_list_notices`, `airbroke_search`, and
   `airbroke_get_setup_guide` accept exact project ids, but also resolve common LLM-style
-  project references such as partial project names when the match is unambiguous. If a
-  reference is ambiguous, they return candidate projects instead of a silent false negative.
+  project references: an exact project name, `organization/name`, or a partial project name
+  when the match is unambiguous. If a reference is ambiguous or matches more than 10
+  projects only partially, they return candidate projects instead of a silent false negative.
 - `airbroke_list_notices` supports `include_project=true` to embed minimal project data
   and `include_resolved=false` to hide resolved notices (default: `true`, show all).
   Notice payloads include `resolved_at` (null when unresolved).
@@ -291,8 +325,10 @@ Notes on richer MCP outputs:
   and rich snippets via `include_details` + `backtrace_frames`.
   Notice data in search results includes `resolved_at`.
 - `airbroke_get_setup_guide` returns integration code snippets for connecting applications
-  to Airbroke. Supports Airbrake-compatible SDKs and Sentry SDKs. Optional `project_id`
-  returns ready-to-use code with real credentials; without it, templates contain placeholders.
+  to Airbroke. Supports Airbrake-compatible SDKs and the Sentry JavaScript SDKs. Optional
+  `project_id` returns ready-to-use code with real credentials; without it, templates contain
+  placeholders. The host in the snippets comes from `BETTER_AUTH_URL`; when that is not set,
+  the host is a placeholder and `has_real_credentials` is `false`.
   Filter by `sdk` (`airbrake` or `sentry`) and/or `framework` (e.g. `ruby`, `node`, `python`).
   Each snippet explicitly disables non-error SDK features (APM, tracing, remote config, etc.)
   since Airbroke is an error-only collector.

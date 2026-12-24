@@ -5,6 +5,151 @@ Keep the newest entry first and focus on operator-facing changes: required env
 renames, database migrations, auth changes, removed behavior, and any manual
 validation needed after deploy.
 
+## Session checks, error tracking and sign-in in 1.5.0
+
+This release has two database migrations. Apply them before the new version
+starts, as for every upgrade.
+
+### Security: rotate keys if untrusted visitors could reach the UI
+
+Up to 1.4.15, project, notice and occurrence pages could return data to a
+visitor who sent any made-up session cookie and knew the ID in the URL. The
+response included error messages and the project API key. Project IDs are not
+secret: browser applications send them in the Sentry tunnel URL. Every
+protected page, layout and page title now validates the session before it reads
+from the database.
+
+If your instance was reachable by people you do not trust, assume they could
+read the errors of projects whose ID they knew, and replace those projects'
+API keys.
+
+Repository URLs that contained credentials were also shown in the UI and sent
+to MCP clients. They are now cleaned when they are displayed and when the
+project settings are saved. Until then the stored value keeps the credentials.
+Find the affected projects, save their settings once, and revoke the tokens:
+
+```sql
+SELECT id, name FROM projects
+WHERE repo_url LIKE '%@%' OR repo_issue_tracker LIKE '%@%';
+```
+
+### Database migrations
+
+The first migration builds three indexes and replaces the occurrence triggers.
+Until it commits, incoming errors wait, and so do pages and MCP calls that read
+occurrences. It took less than two seconds with 100,000 occurrences; plan a
+quiet moment for much larger tables, and do not delete projects or errors
+meanwhile. If it fails, nothing is changed. Run
+`prisma migrate resolve --rolled-back 20261224050000_count_events_and_sync_notices_per_statement`
+and deploy the migrations again.
+
+It also repairs notices whose resolved state did not match their occurrences,
+and deletes notices older than one hour that have no occurrences and no
+remarks. Failed requests used to leave those behind.
+
+The second migration renames Microsoft Entra ID accounts created through
+NextAuth, so that those users can sign in again.
+
+### Counts and dates
+
+- Resolving or reinstating an error no longer counts as a new occurrence and no
+  longer changes "Last seen". Charts and dates that were already distorted
+  cannot be restored.
+- The status dot and the counts in the project list, sidebar and project header
+  now include unresolved notices only. The project settings page and the MCP
+  `notices_count` field still count all notices.
+- Notice and occurrence lists show 100 rows per page.
+- Searches treat `%`, `_` and `\` as ordinary characters, in the UI and in MCP.
+
+### Sentry clients
+
+Applications configured with the generated Sentry snippets do not report
+uncaught errors or unhandled rejections. Copy the new snippet from the project
+page, or add these integrations to the existing `init` call:
+
+- Browser: `globalHandlersIntegration()` and `linkedErrorsIntegration()`
+- Node.js: `onUncaughtExceptionIntegration()`,
+  `onUnhandledRejectionIntegration({ mode: "strict" })` and
+  `linkedErrorsIntegration()`
+
+Changes to stored Sentry events:
+
+- An error with a cause is stored under the captured error instead of its root
+  cause, so it appears as a new notice after the upgrade. The causes are in the
+  occurrence context.
+- Backtraces start at the frame that threw. Existing occurrences keep the old
+  order, also when the error happens again.
+- Events with only a message are stored separately with the type `Message`
+  instead of being merged into "Unknown Sentry error".
+- Envelopes without an error return `200`, and malformed ones `400`.
+
+### Airbrake clients
+
+Ruby applications that use the generated snippet without both Sidekiq and the
+`pg` gem must replace the `Airbrake.add_filter` block. The old block raises
+`NameError` for every error, so nothing reaches Airbroke.
+
+The iOS notifier sends to `https://api.<your Airbroke host>`. That name needs
+DNS and a certificate that point to Airbroke. iOS crash reports are not
+supported.
+
+### Database connection settings
+
+`connection_limit`, `pool_timeout` and `connect_timeout` in `DATABASE_URL` now
+take effect. Until now every instance used up to 10 connections and queries
+waited for one without a limit. Check these values before you upgrade:
+
+- A `connection_limit` above 10 opens more connections than before.
+- With `pool_timeout`, a query fails when it gets no connection within that many
+  seconds. Without it, `connect_timeout` has the same effect. Incoming errors
+  that wait longer are rejected. Add `pool_timeout=0` to keep waiting without a
+  limit.
+
+`connection_timeout` was never a valid name. `prisma://` URLs are rejected with a
+clear message.
+
+### Sign-in
+
+- OpenID Connect providers are now asked for the scopes `openid`, `profile` and
+  `email`. The client registration at the provider must allow all three.
+- `AIRBROKE_GITLAB_URL` now applies to the whole GitLab sign-in, not only to the
+  group check. The client ID and secret must belong to an application on that
+  instance, and the value must include the scheme. Earlier versions always
+  signed users in through gitlab.com, so existing GitLab users have a different
+  user ID on your instance and are refused. To keep a user, change the stored
+  account:
+
+  ```sql
+  UPDATE accounts
+  SET account_id = '<user ID on your instance>',
+      issuer = '<AIRBROKE_GITLAB_URL without a trailing slash>'
+  WHERE provider_id = 'gitlab' AND user_id = '<Airbroke user ID>';
+  ```
+
+- Restrictions by organization, group, workspace, site or tenant now refuse the
+  sign-in when the provider's answer is missing or incomplete. The Bitbucket,
+  Salesforce and SAML domain restrictions work again; they used to reject
+  everyone.
+- With `AIRBROKE_BOXYHQ_SAML_TENANT` or `AIRBROKE_BOXYHQ_SAML_PRODUCT`, only
+  that tenant and product can sign in. Set both when your BoxyHQ instance serves
+  more than one tenant: the domain restriction alone trusts every tenant.
+- The callback path for Microsoft Entra ID is `/api/auth/callback/microsoft`.
+- A failed sign-in returns to `/signin` with an explanation.
+
+### Deployment
+
+- MCP browser clients: `/api/mcp` accepts the origins in
+  `AIRBROKE_MCP_ALLOWED_ORIGINS`, or the origin of `BETTER_AUTH_URL` when that
+  is unset. `AIRBROKE_CORS_ORIGINS` no longer affects it.
+- The image listens on `0.0.0.0` by default, which is IPv4 only. On an IPv6-only
+  network, set `HOSTNAME=::` before you upgrade. The server then accepts both.
+- Existing Heroku apps must run
+  `heroku config:set YARN2_SKIP_PRUNING=true PGSSLMODE=no-verify` before
+  deploying, because migrations now run in the release phase. `no-verify`
+  encrypts the connection without checking the certificate. If
+  `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` was generated by the Heroku button,
+  replace it with the output of `openssl rand -base64 32`.
+
 ## Request replay and Test Zone in 1.4.15
 
 Replay now reads the request from the stored occurrence and accepts only public
