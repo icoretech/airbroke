@@ -5,48 +5,48 @@ __metadata:
   version: 10
   cacheKey: 10
 
-"@ai-sdk/gateway@npm:4.0.179":
-  version: 4.0.179
-  resolution: "@ai-sdk/gateway@npm:4.0.179"
+"@ai-sdk/gateway@npm:4.0.180":
+  version: 4.0.180
+  resolution: "@ai-sdk/gateway@npm:4.0.180"
   dependencies:
     "@ai-sdk/provider": "npm:4.0.43"
-    "@ai-sdk/provider-utils": "npm:5.0.98"
+    "@ai-sdk/provider-utils": "npm:5.0.99"
     "@vercel/oidc": "npm:6.0.4"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10/3aa69712a471e1b0f3bd3d511041a54efeac2951bcf9026b37faba505fd4de72178d7fa553d088c68d511b7fc461b46d5c6512d88d35c0b0584a568deea65a42
+  checksum: 10/5cc094db7f31ce9ae781b1c0da27490f431377987b2c12efce19c71401fa4ff4c277e5489d2ee6f9b830e27a6959910546d5ad62c3156abc51dd337f7e4ad380
   languageName: node
   linkType: hard
 
-"@ai-sdk/mcp@npm:2.0.121":
-  version: 2.0.121
-  resolution: "@ai-sdk/mcp@npm:2.0.121"
+"@ai-sdk/mcp@npm:2.0.122":
+  version: 2.0.122
+  resolution: "@ai-sdk/mcp@npm:2.0.122"
   dependencies:
     "@ai-sdk/provider": "npm:4.0.43"
-    "@ai-sdk/provider-utils": "npm:5.0.98"
-    cross-spawn: "npm:^7.0.6"
+    "@ai-sdk/provider-utils": "npm:5.0.99"
+    cross-spawn: "npm:^7.1.1"
     pkce-challenge: "npm:^5.0.1"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10/54b4832eac7a1161f58f64569f1f13faad00743d3970da71869cb21d1a74c47a430a811902d12110f35d14d59a66ffcd1125c2e7314a8f16d5f8416f45d1e06c
+  checksum: 10/65a1e7b1cd5f0e8ce5fba1f5daf230d682cf7a0e2736a11cb063833ba491b21ea402e87345999f16f361422c42a01f8e781194e212b35bf2992cef5d69448b0b
   languageName: node
   linkType: hard
 
-"@ai-sdk/openai@npm:4.0.143":
-  version: 4.0.143
-  resolution: "@ai-sdk/openai@npm:4.0.143"
+"@ai-sdk/openai@npm:4.0.144":
+  version: 4.0.144
+  resolution: "@ai-sdk/openai@npm:4.0.144"
   dependencies:
     "@ai-sdk/provider": "npm:4.0.43"
-    "@ai-sdk/provider-utils": "npm:5.0.98"
+    "@ai-sdk/provider-utils": "npm:5.0.99"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10/eec3e68cd06a049e1b49a8af27dbe61c9e070df80095a5b25419ae00b97b87b52f7e8482e6ddc53cce4613567f790e97f2403195c87a19392e75c42ca9e7a68e
+  checksum: 10/bb28dd7d5ef5d9887510de0dbe4226597680e8ffbf5f488bb6e3bfb19fff807a20086e3809544cfd00128348ea478e8da9c6360ab86760d4b7548d75c4a226f3
   languageName: node
   linkType: hard
 
-"@ai-sdk/provider-utils@npm:5.0.98":
-  version: 5.0.98
-  resolution: "@ai-sdk/provider-utils@npm:5.0.98"
+"@ai-sdk/provider-utils@npm:5.0.99":
+  version: 5.0.99
+  resolution: "@ai-sdk/provider-utils@npm:5.0.99"
   dependencies:
     "@ai-sdk/provider": "npm:4.0.43"
     "@standard-schema/spec": "npm:^1.1.0"
@@ -54,7 +54,7 @@ __metadata:
     eventsource-parser: "npm:^3.1.1"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10/057a621f33b793c88a23024ce823bd77544c0774ccd73030433422a13cd819ba3bea2eb05f89366990d551c8692e0348b9d4bf98891dc4b7847f64d2406cbb5c
+  checksum: 10/5517d465052413ffff41979987a678b608f2b72c4b08c58f6bf15853f389094ff786f87397c944bd73503f5b74a1b9f8fe65a1b9dd7dbd1f99ad255d5c808c1c
   languageName: node
   linkType: hard
 
@@ -67,19 +67,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ai-sdk/react@npm:4.0.214":
-  version: 4.0.214
-  resolution: "@ai-sdk/react@npm:4.0.214"
+"@ai-sdk/react@npm:4.0.216":
+  version: 4.0.216
+  resolution: "@ai-sdk/react@npm:4.0.216"
   dependencies:
-    "@ai-sdk/mcp": "npm:2.0.121"
+    "@ai-sdk/mcp": "npm:2.0.122"
     "@ai-sdk/provider": "npm:4.0.43"
-    "@ai-sdk/provider-utils": "npm:5.0.98"
-    ai: "npm:7.1.18"
+    "@ai-sdk/provider-utils": "npm:5.0.99"
+    ai: "npm:7.1.20"
     swr: "npm:^2.4.1"
     throttleit: "npm:2.1.0"
   peerDependencies:
     react: ^18 || ~19.0.1 || ~19.1.2 || ^19.2.1
-  checksum: 10/f3042eecd92b6caec14bd7ec428e03edb888226dc3d00944f157fd8018e0c5f3f834a63773aceb95f13da3d5156d9e721549091057770c4986c20db32cb885ab
+  checksum: 10/c111f59d299803218f636e66e0a505a7f728120a96ccd173b2b6536ee30e5680816f9d11d452bc5ee6c11afa679c8081d0032069847da3177e25fe50a603814f
   languageName: node
   linkType: hard
 
@@ -504,9 +504,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@better-auth/core@npm:1.7.31":
-  version: 1.7.31
-  resolution: "@better-auth/core@npm:1.7.31"
+"@better-auth/core@npm:1.7.32":
+  version: 1.7.32
+  resolution: "@better-auth/core@npm:1.7.32"
   dependencies:
     "@standard-schema/spec": "npm:^1.1.0"
     zod: "npm:^4.6.6"
@@ -521,67 +521,67 @@ __metadata:
   peerDependenciesMeta:
     "@opentelemetry/api":
       optional: true
-  checksum: 10/c0bb2b53510d1d7fcc92b3b986fd079a083da99f6d18806f74f39696b9862cd2f66e353e130cb197469c1b30d6d83246348ad89031c0dd83958ae6d00f64524e
+  checksum: 10/2daffccac3a88d8c33397f2374eba3d674ab316cf9ca8ad7c840d6dc7b9562761f7caef27c8c9487ac827fc9bab7b6545f67fbdefcd231623d8cccc2e8158b58
   languageName: node
   linkType: hard
 
-"@better-auth/drizzle-adapter@npm:1.7.31":
-  version: 1.7.31
-  resolution: "@better-auth/drizzle-adapter@npm:1.7.31"
+"@better-auth/drizzle-adapter@npm:1.7.32":
+  version: 1.7.32
+  resolution: "@better-auth/drizzle-adapter@npm:1.7.32"
   peerDependencies:
-    "@better-auth/core": ^1.7.31
+    "@better-auth/core": ^1.7.32
     "@better-auth/utils": ^0.4.2 || ^0.5.0
     drizzle-orm: ^0.45.2 || >=1.0.0-rc.1 <2.0.0
   peerDependenciesMeta:
     drizzle-orm:
       optional: true
-  checksum: 10/de808975f4d4ff118a2799b306f1638078c90d16e127438cf56b52253f6fdfc3881b2eb021367ee8471c974a44776634a1b0444f0d699ec258802e69a7a07d74
+  checksum: 10/174450c96a7786fda3403b0424b9e25f77cb0a1875cae607d67e5aaff7d0767e5e6b45fe05356355193570582cf883d5111b0ec73bba881dfdb5cb04c4f2d738
   languageName: node
   linkType: hard
 
-"@better-auth/kysely-adapter@npm:1.7.31":
-  version: 1.7.31
-  resolution: "@better-auth/kysely-adapter@npm:1.7.31"
+"@better-auth/kysely-adapter@npm:1.7.32":
+  version: 1.7.32
+  resolution: "@better-auth/kysely-adapter@npm:1.7.32"
   peerDependencies:
-    "@better-auth/core": ^1.7.31
+    "@better-auth/core": ^1.7.32
     "@better-auth/utils": ^0.4.2 || ^0.5.0
     kysely: ^0.28.17 || ^0.29.0
   peerDependenciesMeta:
     kysely:
       optional: true
-  checksum: 10/5d35e653b9af7bdd202812325d7d74e1dc74d63ea622d333043aa79f3e95beb13477db18b0cca866a4083dd7236ec300bf86373442b0fb79ed2bd067c59b4d5d
+  checksum: 10/ed69fc2f1d6704d3d20e8eec919edbbac50871620b0dce63f36c47ef8fcfcae31c278dd111a2be1fb695746bb0404853203a1272f2d6316f0368a49383fb2430
   languageName: node
   linkType: hard
 
-"@better-auth/memory-adapter@npm:1.7.31":
-  version: 1.7.31
-  resolution: "@better-auth/memory-adapter@npm:1.7.31"
+"@better-auth/memory-adapter@npm:1.7.32":
+  version: 1.7.32
+  resolution: "@better-auth/memory-adapter@npm:1.7.32"
   peerDependencies:
-    "@better-auth/core": ^1.7.31
+    "@better-auth/core": ^1.7.32
     "@better-auth/utils": ^0.4.2 || ^0.5.0
-  checksum: 10/2b58f5ff51ae81015a98e1c753cdf5bd671818eaa70a5ff37df12f39d83879b7c54a61e898a39874c31c6c143cb393e90f16a4c5203bf7f2c6655c4c9c94558f
+  checksum: 10/5a3b958d6c337ee1e037fd3cf341b5270d0c108672787db73d12f370168daf7b16ba7445bd1d26055b8307293ab7b77b399f0ac9fd91e2405113995c67c5fad2
   languageName: node
   linkType: hard
 
-"@better-auth/mongo-adapter@npm:1.7.31":
-  version: 1.7.31
-  resolution: "@better-auth/mongo-adapter@npm:1.7.31"
+"@better-auth/mongo-adapter@npm:1.7.32":
+  version: 1.7.32
+  resolution: "@better-auth/mongo-adapter@npm:1.7.32"
   peerDependencies:
-    "@better-auth/core": ^1.7.31
+    "@better-auth/core": ^1.7.32
     "@better-auth/utils": ^0.4.2 || ^0.5.0
     mongodb: ^6.0.0 || ^7.0.0
   peerDependenciesMeta:
     mongodb:
       optional: true
-  checksum: 10/fe682fe50ec3a311c579c0079c79eec7efea8539726dc1da2b078ae22a6fd9a7b6482be291323153e908e16667268a04eea863f06a9170e969d0a297e01986e0
+  checksum: 10/029c366e56a850ca8a316f1682799c60e8fd7c09722d3249185a54daaa18112efebca72653e5507832c01c426448dcf5609a535a09756fb591daa2a3ce8ae19b
   languageName: node
   linkType: hard
 
-"@better-auth/prisma-adapter@npm:1.7.31":
-  version: 1.7.31
-  resolution: "@better-auth/prisma-adapter@npm:1.7.31"
+"@better-auth/prisma-adapter@npm:1.7.32":
+  version: 1.7.32
+  resolution: "@better-auth/prisma-adapter@npm:1.7.32"
   peerDependencies:
-    "@better-auth/core": ^1.7.31
+    "@better-auth/core": ^1.7.32
     "@better-auth/utils": ^0.4.2 || ^0.5.0
     "@prisma/client": ^5.0.0 || ^6.0.0 || ^7.0.0
     prisma: ^5.0.0 || ^6.0.0 || ^7.0.0
@@ -590,18 +590,18 @@ __metadata:
       optional: true
     prisma:
       optional: true
-  checksum: 10/d41ff480aa4996237b7be19f4ae26ed1366a52d8e9b62bdc41ed54648359b2110ae76fcff486b62aab2b50f44fdaa77e3539da31b1d697913eaf1fde764d47c0
+  checksum: 10/bfdf9b3c8891f0a7776754f060aa7b8595d83a8d2f8b9131d7194f39574fb1974ad6052d48b88164a6458d37512beb35951c7b6187e16664214514394a968421
   languageName: node
   linkType: hard
 
-"@better-auth/telemetry@npm:1.7.31":
-  version: 1.7.31
-  resolution: "@better-auth/telemetry@npm:1.7.31"
+"@better-auth/telemetry@npm:1.7.32":
+  version: 1.7.32
+  resolution: "@better-auth/telemetry@npm:1.7.32"
   peerDependencies:
-    "@better-auth/core": ^1.7.31
+    "@better-auth/core": ^1.7.32
     "@better-auth/utils": ^0.4.2 || ^0.5.0
     "@better-fetch/fetch": 1.3.3
-  checksum: 10/d2495b5fd13cdb11d9a6e3f7f3dcec7c672e3d92dad8fe42db668d6bc900d3a8d9a8f3c1dd5a55a91ee1be40fc7a73bfdc2b776e67a69eed2bf418ed68dae232
+  checksum: 10/343e19a8f839507556cbe61c68ce73aa1461604d6e5aab6fc522fd52de5c40c677b0a572d8b9ebadad1cef29a6161f11287dc3b9ab2e16440f258ee2d4ee05f0
   languageName: node
   linkType: hard
 
@@ -2188,10 +2188,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@oxc-project/types@npm:0.163.0, @oxc-project/types@npm:=0.163.0":
-  version: 0.163.0
-  resolution: "@oxc-project/types@npm:0.163.0"
-  checksum: 10/f9580afccd38b049faa015023da0d9136e886e9883e5d3912fcd8189d92930df94e3bfece5eae4f48919f86b27f1740b09007f73fa12440ca136120e88013bc1
+"@oxc-project/types@npm:0.164.0, @oxc-project/types@npm:=0.164.0":
+  version: 0.164.0
+  resolution: "@oxc-project/types@npm:0.164.0"
+  checksum: 10/9a9b4c8812899a38080a6bfa0d61522c1960f24437001f6b98f64338a07d5d5e6d34f0ce0132c7c7470df80e9a063b3337f21ce85ae1886257e69f7801625dbd
   languageName: node
   linkType: hard
 
@@ -2807,116 +2807,116 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rolldown/binding-android-arm-eabi@npm:1.5.1":
-  version: 1.5.1
-  resolution: "@rolldown/binding-android-arm-eabi@npm:1.5.1"
+"@rolldown/binding-android-arm-eabi@npm:1.6.0":
+  version: 1.6.0
+  resolution: "@rolldown/binding-android-arm-eabi@npm:1.6.0"
   conditions: os=android & cpu=arm
   languageName: node
   linkType: hard
 
-"@rolldown/binding-android-arm64@npm:1.5.1":
-  version: 1.5.1
-  resolution: "@rolldown/binding-android-arm64@npm:1.5.1"
+"@rolldown/binding-android-arm64@npm:1.6.0":
+  version: 1.6.0
+  resolution: "@rolldown/binding-android-arm64@npm:1.6.0"
   conditions: os=android & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-darwin-arm64@npm:1.5.1":
-  version: 1.5.1
-  resolution: "@rolldown/binding-darwin-arm64@npm:1.5.1"
+"@rolldown/binding-darwin-arm64@npm:1.6.0":
+  version: 1.6.0
+  resolution: "@rolldown/binding-darwin-arm64@npm:1.6.0"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-darwin-x64@npm:1.5.1":
-  version: 1.5.1
-  resolution: "@rolldown/binding-darwin-x64@npm:1.5.1"
+"@rolldown/binding-darwin-x64@npm:1.6.0":
+  version: 1.6.0
+  resolution: "@rolldown/binding-darwin-x64@npm:1.6.0"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-freebsd-x64@npm:1.5.1":
-  version: 1.5.1
-  resolution: "@rolldown/binding-freebsd-x64@npm:1.5.1"
+"@rolldown/binding-freebsd-x64@npm:1.6.0":
+  version: 1.6.0
+  resolution: "@rolldown/binding-freebsd-x64@npm:1.6.0"
   conditions: os=freebsd & cpu=x64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-arm-gnueabihf@npm:1.5.1":
-  version: 1.5.1
-  resolution: "@rolldown/binding-linux-arm-gnueabihf@npm:1.5.1"
+"@rolldown/binding-linux-arm-gnueabihf@npm:1.6.0":
+  version: 1.6.0
+  resolution: "@rolldown/binding-linux-arm-gnueabihf@npm:1.6.0"
   conditions: os=linux & cpu=arm
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-arm64-gnu@npm:1.5.1":
-  version: 1.5.1
-  resolution: "@rolldown/binding-linux-arm64-gnu@npm:1.5.1"
+"@rolldown/binding-linux-arm64-gnu@npm:1.6.0":
+  version: 1.6.0
+  resolution: "@rolldown/binding-linux-arm64-gnu@npm:1.6.0"
   conditions: os=linux & cpu=arm64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-arm64-musl@npm:1.5.1":
-  version: 1.5.1
-  resolution: "@rolldown/binding-linux-arm64-musl@npm:1.5.1"
+"@rolldown/binding-linux-arm64-musl@npm:1.6.0":
+  version: 1.6.0
+  resolution: "@rolldown/binding-linux-arm64-musl@npm:1.6.0"
   conditions: os=linux & cpu=arm64 & libc=musl
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-ppc64-gnu@npm:1.5.1":
-  version: 1.5.1
-  resolution: "@rolldown/binding-linux-ppc64-gnu@npm:1.5.1"
+"@rolldown/binding-linux-ppc64-gnu@npm:1.6.0":
+  version: 1.6.0
+  resolution: "@rolldown/binding-linux-ppc64-gnu@npm:1.6.0"
   conditions: os=linux & cpu=ppc64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-s390x-gnu@npm:1.5.1":
-  version: 1.5.1
-  resolution: "@rolldown/binding-linux-s390x-gnu@npm:1.5.1"
+"@rolldown/binding-linux-s390x-gnu@npm:1.6.0":
+  version: 1.6.0
+  resolution: "@rolldown/binding-linux-s390x-gnu@npm:1.6.0"
   conditions: os=linux & cpu=s390x & libc=glibc
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-x64-gnu@npm:1.5.1":
-  version: 1.5.1
-  resolution: "@rolldown/binding-linux-x64-gnu@npm:1.5.1"
+"@rolldown/binding-linux-x64-gnu@npm:1.6.0":
+  version: 1.6.0
+  resolution: "@rolldown/binding-linux-x64-gnu@npm:1.6.0"
   conditions: os=linux & cpu=x64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@rolldown/binding-linux-x64-musl@npm:1.5.1":
-  version: 1.5.1
-  resolution: "@rolldown/binding-linux-x64-musl@npm:1.5.1"
+"@rolldown/binding-linux-x64-musl@npm:1.6.0":
+  version: 1.6.0
+  resolution: "@rolldown/binding-linux-x64-musl@npm:1.6.0"
   conditions: os=linux & cpu=x64 & libc=musl
   languageName: node
   linkType: hard
 
-"@rolldown/binding-openharmony-arm64@npm:1.5.1":
-  version: 1.5.1
-  resolution: "@rolldown/binding-openharmony-arm64@npm:1.5.1"
+"@rolldown/binding-openharmony-arm64@npm:1.6.0":
+  version: 1.6.0
+  resolution: "@rolldown/binding-openharmony-arm64@npm:1.6.0"
   conditions: os=openharmony & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-wasm32-wasi@npm:1.5.1":
-  version: 1.5.1
-  resolution: "@rolldown/binding-wasm32-wasi@npm:1.5.1"
+"@rolldown/binding-wasm32-wasi@npm:1.6.0":
+  version: 1.6.0
+  resolution: "@rolldown/binding-wasm32-wasi@npm:1.6.0"
   dependencies:
-    "@oxc-project/types": "npm:0.163.0"
+    "@oxc-project/types": "npm:0.164.0"
   conditions: cpu=wasm32
   languageName: node
   linkType: hard
 
-"@rolldown/binding-win32-arm64-msvc@npm:1.5.1":
-  version: 1.5.1
-  resolution: "@rolldown/binding-win32-arm64-msvc@npm:1.5.1"
+"@rolldown/binding-win32-arm64-msvc@npm:1.6.0":
+  version: 1.6.0
+  resolution: "@rolldown/binding-win32-arm64-msvc@npm:1.6.0"
   conditions: os=win32 & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rolldown/binding-win32-x64-msvc@npm:1.5.1":
-  version: 1.5.1
-  resolution: "@rolldown/binding-win32-x64-msvc@npm:1.5.1"
+"@rolldown/binding-win32-x64-msvc@npm:1.6.0":
+  version: 1.6.0
+  resolution: "@rolldown/binding-win32-x64-msvc@npm:1.6.0"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
@@ -4192,16 +4192,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ai@npm:7.1.18":
-  version: 7.1.18
-  resolution: "ai@npm:7.1.18"
+"ai@npm:7.1.20":
+  version: 7.1.20
+  resolution: "ai@npm:7.1.20"
   dependencies:
-    "@ai-sdk/gateway": "npm:4.0.179"
+    "@ai-sdk/gateway": "npm:4.0.180"
     "@ai-sdk/provider": "npm:4.0.43"
-    "@ai-sdk/provider-utils": "npm:5.0.98"
+    "@ai-sdk/provider-utils": "npm:5.0.99"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10/1e521e80ebae9b325de4373ed66a25fcbff35b45da8f28df32678fea1c51d7c2ffde667ac802c3e2362be709974220aca3c5bea0e1eb0da45361b83b958fba00
+  checksum: 10/61fb4523098ac089e30398e3fe7136795f829a4d4bf22ebdf96deb6d2f58a66daffe7959aa6e2f21063345cf680799e317fec1b2ef78f48054c01098181a31a4
   languageName: node
   linkType: hard
 
@@ -4209,8 +4209,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "airbroke@workspace:."
   dependencies:
-    "@ai-sdk/openai": "npm:4.0.143"
-    "@ai-sdk/react": "npm:4.0.214"
+    "@ai-sdk/openai": "npm:4.0.144"
+    "@ai-sdk/react": "npm:4.0.216"
     "@airbrake/browser": "npm:2.1.9"
     "@airbrake/node": "npm:2.1.9"
     "@base-ui/react": "npm:^1.10.0"
@@ -4232,10 +4232,10 @@ __metadata:
     "@types/react-dom": "npm:19.3.0"
     "@types/react-syntax-highlighter": "npm:15.5.13"
     "@vitest/coverage-v8": "npm:5.1.2"
-    ai: "npm:7.1.18"
+    ai: "npm:7.1.20"
     babel-plugin-react-compiler: "npm:1.0.0"
-    better-auth: "npm:1.7.31"
-    chart.js: "npm:4.6.3"
+    better-auth: "npm:1.7.32"
+    chart.js: "npm:4.6.4"
     class-variance-authority: "npm:0.7.1"
     clsx: "npm:2.1.1"
     cn: "npm:^0.5.2"
@@ -4262,7 +4262,7 @@ __metadata:
     tsx: "npm:4.23.16"
     tw-animate-css: "npm:1.5.0"
     typescript: "npm:7.1.2"
-    vite: "npm:8.4.5"
+    vite: "npm:8.4.6"
     vitest: "npm:5.1.2"
     zod: "npm:4.6.7"
   dependenciesMeta:
@@ -4477,17 +4477,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"better-auth@npm:1.7.31":
-  version: 1.7.31
-  resolution: "better-auth@npm:1.7.31"
+"better-auth@npm:1.7.32":
+  version: 1.7.32
+  resolution: "better-auth@npm:1.7.32"
   dependencies:
-    "@better-auth/core": "npm:1.7.31"
-    "@better-auth/drizzle-adapter": "npm:1.7.31"
-    "@better-auth/kysely-adapter": "npm:1.7.31"
-    "@better-auth/memory-adapter": "npm:1.7.31"
-    "@better-auth/mongo-adapter": "npm:1.7.31"
-    "@better-auth/prisma-adapter": "npm:1.7.31"
-    "@better-auth/telemetry": "npm:1.7.31"
+    "@better-auth/core": "npm:1.7.32"
+    "@better-auth/drizzle-adapter": "npm:1.7.32"
+    "@better-auth/kysely-adapter": "npm:1.7.32"
+    "@better-auth/memory-adapter": "npm:1.7.32"
+    "@better-auth/mongo-adapter": "npm:1.7.32"
+    "@better-auth/prisma-adapter": "npm:1.7.32"
+    "@better-auth/telemetry": "npm:1.7.32"
     "@better-auth/utils": "npm:0.5.3"
     "@better-fetch/fetch": "npm:1.3.3"
     "@noble/ciphers": "npm:^2.2.0"
@@ -4504,6 +4504,7 @@ __metadata:
     "@sveltejs/kit": ^2.0.0 || ^3.0.0
     "@tanstack/react-start": ^1.0.0
     "@tanstack/solid-start": ^1.0.0
+    "@types/react": ^18.0.0 || ^19.0.0
     drizzle-kit: ">=0.31.4 || >=1.0.0-beta.1"
     drizzle-orm: ^0.45.2 || >=1.0.0-rc.1 <2.0.0
     mongodb: ^6.0.0 || ^7.0.0
@@ -4527,6 +4528,8 @@ __metadata:
     "@tanstack/react-start":
       optional: true
     "@tanstack/solid-start":
+      optional: true
+    "@types/react":
       optional: true
     drizzle-kit:
       optional: true
@@ -4554,7 +4557,7 @@ __metadata:
       optional: true
     vue:
       optional: true
-  checksum: 10/86f99b7404ebc1f1c8b3bdf9826cffb2a6547d127ba6583c5a685005bd46a47f20d3961ca37b50f1035e3eca9f2b06d46a39c315821d51fe5d4f81352e33925b
+  checksum: 10/054d54e065f540a4d101432946b0dffb6bf5dcd247394362e26a230bcffb16e75a1bc662795ee7e17cead3b06b97d8b3c072a7b444a3a012a4970be67a72486d
   languageName: node
   linkType: hard
 
@@ -4737,12 +4740,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"chart.js@npm:4.6.3":
-  version: 4.6.3
-  resolution: "chart.js@npm:4.6.3"
+"chart.js@npm:4.6.4":
+  version: 4.6.4
+  resolution: "chart.js@npm:4.6.4"
   dependencies:
     "@kurkle/color": "npm:^0.6.6"
-  checksum: 10/10b3fb083a326a902ca25c5187c76dd2a3e78f368c86de50f3fed483de1acecd7e8d02b8f04a32cebd4048fbe15328592c724bfdc102fc16cb36ee7567e263f2
+  checksum: 10/26907611313740a6541fef863bead4fba2b6fbf8ee42b7d6e6b6b852ecb16222551ecf534698c8069ec986421b4caa7030a02b9d92e9ad4e907060530b61c61a
   languageName: node
   linkType: hard
 
@@ -4963,7 +4966,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cross-spawn@npm:^7.0.3, cross-spawn@npm:^7.0.6":
+"cross-spawn@npm:^7.0.3, cross-spawn@npm:^7.0.6, cross-spawn@npm:^7.1.1":
   version: 7.1.2
   resolution: "cross-spawn@npm:7.1.2"
   dependencies:
@@ -8599,27 +8602,27 @@ __metadata:
   languageName: node
   linkType: hard
 
-"rolldown@npm:~1.5.1":
-  version: 1.5.1
-  resolution: "rolldown@npm:1.5.1"
+"rolldown@npm:~1.6.0":
+  version: 1.6.0
+  resolution: "rolldown@npm:1.6.0"
   dependencies:
-    "@oxc-project/types": "npm:=0.163.0"
-    "@rolldown/binding-android-arm-eabi": "npm:1.5.1"
-    "@rolldown/binding-android-arm64": "npm:1.5.1"
-    "@rolldown/binding-darwin-arm64": "npm:1.5.1"
-    "@rolldown/binding-darwin-x64": "npm:1.5.1"
-    "@rolldown/binding-freebsd-x64": "npm:1.5.1"
-    "@rolldown/binding-linux-arm-gnueabihf": "npm:1.5.1"
-    "@rolldown/binding-linux-arm64-gnu": "npm:1.5.1"
-    "@rolldown/binding-linux-arm64-musl": "npm:1.5.1"
-    "@rolldown/binding-linux-ppc64-gnu": "npm:1.5.1"
-    "@rolldown/binding-linux-s390x-gnu": "npm:1.5.1"
-    "@rolldown/binding-linux-x64-gnu": "npm:1.5.1"
-    "@rolldown/binding-linux-x64-musl": "npm:1.5.1"
-    "@rolldown/binding-openharmony-arm64": "npm:1.5.1"
-    "@rolldown/binding-wasm32-wasi": "npm:1.5.1"
-    "@rolldown/binding-win32-arm64-msvc": "npm:1.5.1"
-    "@rolldown/binding-win32-x64-msvc": "npm:1.5.1"
+    "@oxc-project/types": "npm:=0.164.0"
+    "@rolldown/binding-android-arm-eabi": "npm:1.6.0"
+    "@rolldown/binding-android-arm64": "npm:1.6.0"
+    "@rolldown/binding-darwin-arm64": "npm:1.6.0"
+    "@rolldown/binding-darwin-x64": "npm:1.6.0"
+    "@rolldown/binding-freebsd-x64": "npm:1.6.0"
+    "@rolldown/binding-linux-arm-gnueabihf": "npm:1.6.0"
+    "@rolldown/binding-linux-arm64-gnu": "npm:1.6.0"
+    "@rolldown/binding-linux-arm64-musl": "npm:1.6.0"
+    "@rolldown/binding-linux-ppc64-gnu": "npm:1.6.0"
+    "@rolldown/binding-linux-s390x-gnu": "npm:1.6.0"
+    "@rolldown/binding-linux-x64-gnu": "npm:1.6.0"
+    "@rolldown/binding-linux-x64-musl": "npm:1.6.0"
+    "@rolldown/binding-openharmony-arm64": "npm:1.6.0"
+    "@rolldown/binding-wasm32-wasi": "npm:1.6.0"
+    "@rolldown/binding-win32-arm64-msvc": "npm:1.6.0"
+    "@rolldown/binding-win32-x64-msvc": "npm:1.6.0"
     "@rolldown/pluginutils": "npm:^1.0.0"
   dependenciesMeta:
     "@rolldown/binding-android-arm-eabi":
@@ -8656,7 +8659,7 @@ __metadata:
       optional: true
   bin:
     rolldown: ./bin/cli.mjs
-  checksum: 10/77a0f3187e4864620792a199054aa4aaf363b0868ab5ee42a7e571e81e03a4e529e25cb6f0849affbc768d83e9ca8a24479b1d735f608c90a706b5127aae8c82
+  checksum: 10/6daa9679df7b0cf708503d39009b96907423cf08370c9108354a2ae01dd296c2612bc21437be18cad2337814ca11e7acf2e832e059c7c5d1ba0256bf260ad98a
   languageName: node
   linkType: hard
 
@@ -9673,16 +9676,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"vite@npm:8.4.5":
-  version: 8.4.5
-  resolution: "vite@npm:8.4.5"
+"vite@npm:8.4.6":
+  version: 8.4.6
+  resolution: "vite@npm:8.4.6"
   dependencies:
     fsevents: "npm:~2.3.3"
     lightningcss: "npm:^1.33.0"
     napi-windows-process-start-time: "npm:^0.1.0"
     picomatch: "npm:^4.0.7"
     postcss: "npm:^8.5.35"
-    rolldown: "npm:~1.5.1"
+    rolldown: "npm:~1.6.0"
     tinyglobby: "npm:^0.2.17"
   peerDependencies:
     "@types/node": ^20.19.0 || >=22.12.0
@@ -9729,7 +9732,7 @@ __metadata:
       optional: true
   bin:
     vite: bin/vite.js
-  checksum: 10/6e14b2a4ed2996bcdf8a797d6c7492a095ba6502d001320cab17c0b71fdee20bcdb82097bc8747ded2e2ae45c6e3ece47d51d245dffa472bad5d6be018dfe964
+  checksum: 10/4be16e24ff610a6a3092706c8e809d4b7b58a7953f4fc89af70fac6c6645575e4117fd7e9a30abe17155a0cd70c33eeb16a57baac6fa8c95ada2171c943dc5cf
   languageName: node
   linkType: hard
 
