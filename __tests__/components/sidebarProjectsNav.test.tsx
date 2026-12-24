@@ -23,7 +23,7 @@ const groupedProjects: SidebarProjectsGroup[] = [
         name: "Project One",
         paused: false,
         repoProvider: "github",
-        noticesCount: "3",
+        unresolvedCount: 3,
       },
     ],
   },
@@ -33,9 +33,9 @@ const groupedProjects: SidebarProjectsGroup[] = [
       {
         id: "project-beta-1",
         name: "Project Two",
-        paused: false,
+        paused: true,
         repoProvider: "github",
-        noticesCount: "0",
+        unresolvedCount: 0,
       },
     ],
   },
@@ -169,6 +169,17 @@ describe("SidebarProjectsNav", () => {
     expect(window.sessionStorage.getItem(SIDEBAR_SCROLL_STORAGE_KEY)).toBe(
       "220",
     );
+  });
+
+  test("names the unresolved count and the paused state for screen readers", () => {
+    renderSidebarProjectsNav();
+
+    expect(
+      screen.getByRole("link", { name: /Project One 3 unresolved$/ }),
+    ).not.toBeNull();
+    expect(
+      screen.getByRole("link", { name: /Project Two Paused$/ }),
+    ).not.toBeNull();
   });
 
   test("reserves breathing room below the last scrollable project", () => {

@@ -41,6 +41,33 @@ describe("toNoticeSearchParams", () => {
   });
 });
 
+describe.each([
+  ["toNoticeSearchParams", toNoticeSearchParams, "message"],
+  ["toOccurrenceSearchParams", toOccurrenceSearchParams, "kind"],
+] as const)("%s validation", (_name, toSearchParams, otherPageSortAttr) => {
+  it.each([
+    { sortAttr: "bogus", sortDir: "up", status: "bogus", page: "0" },
+    { sortAttr: "", sortDir: "", status: "", page: "" },
+    { sortAttr: otherPageSortAttr, page: "-1" },
+    { sortAttr: "toString", page: "1.5" },
+    { page: "2abc" },
+  ])("falls back to the defaults for %j", (searchParams) => {
+    const result = toSearchParams(searchParams);
+
+    expect(result.sortAttr).toBeUndefined();
+    expect(result.sortDir).toBeUndefined();
+    expect(result.resolvedFilter).toBeUndefined();
+    expect(result.page).toBeUndefined();
+  });
+
+  it.each(["unresolved", "resolved", "all"])("keeps status %s", (status) => {
+    expect(toSearchParams({ status, page: "12" })).toMatchObject({
+      resolvedFilter: status,
+      page: 12,
+    });
+  });
+});
+
 describe("toOccurrenceSearchParams", () => {
   it("normalizes repeated route query values to scalar occurrence filters", () => {
     expect(

@@ -1,20 +1,35 @@
 // lib/queries/occurrenceBookmarks.ts
 
 import { db } from "@/lib/db";
-import type {
-  Notice,
-  Occurrence,
-  OccurrenceBookmark,
-  Prisma,
-  Project,
-} from "@/prisma/generated/client";
+import { escapeLike } from "@/lib/queries/escapeLike";
+import type { Prisma } from "@/prisma/generated/client";
 
-interface OccurrenceBookmarkWithAssociations extends OccurrenceBookmark {
-  occurrence: Occurrence & { notice: Notice & { project: Project } };
-}
+const bookmarkListSelect = {
+  occurrence_id: true,
+  occurrence: {
+    select: {
+      id: true,
+      message: true,
+      seen_count: true,
+      created_at: true,
+      updated_at: true,
+      notice: {
+        select: {
+          kind: true,
+          env: true,
+          project: { select: { id: true, name: true, organization: true } },
+        },
+      },
+    },
+  },
+} satisfies Prisma.OccurrenceBookmarkSelect;
+
+type BookmarkListItem = Prisma.OccurrenceBookmarkGetPayload<{
+  select: typeof bookmarkListSelect;
+}>;
 
 /**
- * Retrieves a list of occurrence bookmarks for a given user,
+ * Retrieves the occurrence bookmarks of a given user, newest first,
  * optionally filtered by a search query that matches the occurrence message or notice kind.
  *
  * @param userId - The user ID
@@ -24,7 +39,7 @@ interface OccurrenceBookmarkWithAssociations extends OccurrenceBookmark {
 export async function getOccurrenceBookmarks(
   userId?: string,
   searchQuery?: string,
-): Promise<OccurrenceBookmarkWithAssociations[]> {
+): Promise<BookmarkListItem[]> {
   if (!userId) {
     return [];
   }
@@ -36,7 +51,7 @@ export async function getOccurrenceBookmarks(
         {
           occurrence: {
             message: {
-              contains: searchQuery,
+              contains: escapeLike(searchQuery),
               mode: "insensitive",
             },
           },
@@ -45,7 +60,7 @@ export async function getOccurrenceBookmarks(
           occurrence: {
             notice: {
               kind: {
-                contains: searchQuery,
+                contains: escapeLike(searchQuery),
                 mode: "insensitive",
               },
             },
@@ -57,17 +72,8 @@ export async function getOccurrenceBookmarks(
 
   return db.occurrenceBookmark.findMany({
     where: whereObject,
-    include: {
-      occurrence: {
-        include: {
-          notice: {
-            include: {
-              project: true,
-            },
-          },
-        },
-      },
-    },
+    orderBy: [{ created_at: "desc" }, { occurrence_id: "asc" }],
+    select: bookmarkListSelect,
   });
 }
 

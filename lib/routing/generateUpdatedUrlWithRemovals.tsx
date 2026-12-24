@@ -10,7 +10,7 @@ type RemoveParams = string[];
 /**
  * Extended version of generateUpdatedURL that allows removing
  * certain params entirely. If the new value is `undefined`,
- * we remove that param from the URL.
+ * we remove that param from the URL. `page` is dropped in the same way.
  */
 export function generateUpdatedURLWithRemovals(
   pathname: string,
@@ -19,6 +19,7 @@ export function generateUpdatedURLWithRemovals(
   removeParams?: RemoveParams,
 ) {
   const updatedParams = new URLSearchParams(currentParams.toString());
+  updatedParams.delete("page");
 
   // Overwrite or remove as needed
   for (const key in newParams) {

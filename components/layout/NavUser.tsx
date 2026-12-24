@@ -6,7 +6,6 @@ import {
   LogOut as IconLogout,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -31,7 +30,6 @@ export function NavUser({
   user: { name: string; email: string; avatar?: string };
 }) {
   const { isMobile } = useSidebar();
-  const router = useRouter();
   const initials = user?.name
     ? user.name
         .split(" ")
@@ -106,7 +104,9 @@ export function NavUser({
                   authClient.signOut({
                     fetchOptions: {
                       onSuccess: () => {
-                        router.push("/");
+                        // A full page load drops the client router cache,
+                        // which would show protected pages on Back.
+                        window.location.replace("/");
                       },
                     },
                   });

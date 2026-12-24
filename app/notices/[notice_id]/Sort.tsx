@@ -1,12 +1,10 @@
 import SortDropdown from "@/components/common/SortDropdown";
-
-const sortAttributes = ["seen_count", "updated_at"] as const;
+import { OCCURRENCE_SORT_ATTRIBUTES } from "@/lib/routing/routeSearchParams";
 
 export default function Sort() {
   return (
     <SortDropdown
-      ariaLabel="Sort occurrences"
-      attributes={sortAttributes}
+      attributes={OCCURRENCE_SORT_ATTRIBUTES}
       defaultAttr="updated_at"
       defaultDir="desc"
     />

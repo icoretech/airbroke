@@ -36,7 +36,7 @@ describe("labelled dropdown menus", () => {
   test("opens the status filter without losing its group label", () => {
     render(<StatusFilter />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Filter by status" }));
+    fireEvent.click(screen.getByRole("button", { name: "Status: Unresolved" }));
 
     expect(screen.getByText("Filter by status")).not.toBeNull();
   });
@@ -44,9 +44,7 @@ describe("labelled dropdown menus", () => {
   test("opens the environment filter without losing its group label", () => {
     render(<EnvironmentFilter environments={["production"]} />);
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Filter by environment" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Environment: All" }));
 
     expect(screen.getByText("Filter by environment")).not.toBeNull();
   });
@@ -54,14 +52,15 @@ describe("labelled dropdown menus", () => {
   test("opens the sort menu without losing its group label", () => {
     render(
       <SortDropdown
-        ariaLabel="Sort notices"
         attributes={["updated_at", "count"]}
         defaultAttr="updated_at"
         defaultDir="desc"
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Sort notices" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sort: updated at descending" }),
+    );
 
     expect(screen.getByText("Sort by")).not.toBeNull();
   });
@@ -69,14 +68,15 @@ describe("labelled dropdown menus", () => {
   test("renders sort choices as links and closes after selection", async () => {
     render(
       <SortDropdown
-        ariaLabel="Sort notices"
         attributes={["updated_at", "count"]}
         defaultAttr="updated_at"
         defaultDir="desc"
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Sort notices" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sort: updated at descending" }),
+    );
 
     expect(
       screen.getByRole("menuitemradio", { name: /updated at/i }).tagName,

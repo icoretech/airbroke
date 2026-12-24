@@ -15,18 +15,22 @@ vi.mock("@/lib/auth", () => ({
 
 vi.mock("@/lib/queries/occurrences", () => ({
   getOccurrences: vi.fn(() =>
-    Promise.resolve([
-      {
-        id: "occurrence-1",
-        message:
-          "Call to function ExpoCamera_expo.modules.camera.ExpoCameraView",
-        created_at: new Date("2026-01-01T00:00:00.000Z"),
-        updated_at: new Date("2026-01-02T00:00:00.000Z"),
-        seen_count: BigInt(2),
-        resolved_at: new Date("2026-01-02T00:00:00.000Z"),
-        notice: { kind: "RuntimeError", env: "production" },
-      },
-    ]),
+    Promise.resolve({
+      total: 1,
+      page: 1,
+      rows: [
+        {
+          id: "occurrence-1",
+          message:
+            "Call to function ExpoCamera_expo.modules.camera.ExpoCameraView",
+          created_at: new Date("2026-01-01T00:00:00.000Z"),
+          updated_at: new Date("2026-01-02T00:00:00.000Z"),
+          seen_count: BigInt(2),
+          resolved_at: new Date("2026-01-02T00:00:00.000Z"),
+          notice: { kind: "RuntimeError", env: "production" },
+        },
+      ],
+    }),
   ),
 }));
 
@@ -54,6 +58,23 @@ import OccurrencesTable from "@/components/notice/OccurrencesTable";
 import { getOccurrences } from "@/lib/queries/occurrences";
 
 describe("OccurrencesTable", () => {
+  test("exposes the occurrences beyond the current page", async () => {
+    const occurrences = await getOccurrences("notice-1", {});
+    vi.mocked(getOccurrences).mockResolvedValueOnce({
+      ...occurrences,
+      total: 101,
+      page: 2,
+    });
+    const html = renderToStaticMarkup(
+      await OccurrencesTable({ noticeId: "notice-1", searchParams: {} }),
+    );
+    const document = new DOMParser().parseFromString(html, "text/html");
+    const pager = document.querySelector('nav[aria-label="Pagination"]');
+
+    expect(pager?.textContent).toContain("Showing 101-101 of 101");
+    expect(pager?.querySelector("a")?.textContent).toBe("Previous");
+  });
+
   test("wraps occurrence titles and first-seen metadata on narrow screens", async () => {
     const html = renderToStaticMarkup(
       await OccurrencesTable({ noticeId: "notice-1", searchParams: {} }),
@@ -100,7 +121,11 @@ describe("OccurrencesTable empty states", () => {
   ])(
     "shows $title with the appropriate recovery action",
     async ({ searchParams, title, action }) => {
-      vi.mocked(getOccurrences).mockResolvedValueOnce([]);
+      vi.mocked(getOccurrences).mockResolvedValueOnce({
+        rows: [],
+        total: 0,
+        page: 1,
+      });
       const html = renderToStaticMarkup(
         await OccurrencesTable({ noticeId: "notice-1", searchParams }),
       );

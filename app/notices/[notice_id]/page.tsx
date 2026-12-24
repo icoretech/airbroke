@@ -10,6 +10,7 @@ import StatusFilter from "@/components/notice/StatusFilter";
 import RemarkThread from "@/components/remark/RemarkThread";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { requireSession } from "@/lib/auth/requireSession";
 import { getNoticeById } from "@/lib/queries/notices";
 import { getRemarkCountByNoticeId } from "@/lib/queries/remarks";
 import { toOccurrenceSearchParams } from "@/lib/routing/routeSearchParams";
@@ -19,13 +20,16 @@ import type { Metadata } from "next";
 export async function generateMetadata(
   props: PageProps<"/notices/[notice_id]">,
 ): Promise<Metadata> {
+  await requireSession();
   const noticeId = (await props.params).notice_id;
   const notice = await getNoticeById(noticeId);
-  return { title: `(${notice?.project?.name}) ${notice?.kind}` };
+  if (!notice) return { title: "Notice not found" };
+  return { title: `(${notice.project.name}) ${notice.kind}` };
 }
 
 // /notices/:notice_id
 export default async function Notice(props: PageProps<"/notices/[notice_id]">) {
+  await requireSession();
   const [resolvedSearchParams, resolvedParams] = await Promise.all([
     props.searchParams,
     props.params,

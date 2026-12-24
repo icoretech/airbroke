@@ -1,6 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 
+vi.mock("@/lib/auth/requireSession", () => ({
+  requireSession: async () => ({ user: { id: "user-1" } }),
+}));
 vi.mock("@/lib/queries/notices", () => ({
   getNoticeById: vi.fn(() =>
     Promise.resolve({

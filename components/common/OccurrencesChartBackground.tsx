@@ -90,7 +90,6 @@ export default function OccurrencesChartBackground({
   return (
     <canvas
       ref={canvasRef}
-      role="img"
       width={300}
       height={150}
       className="h-full w-full"

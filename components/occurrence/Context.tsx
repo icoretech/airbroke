@@ -8,11 +8,7 @@ import OccurrenceKeyValuePanel from "@/components/occurrence/OccurrenceKeyValueP
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { isObjectWithKeys } from "@/lib/occurrenceUtils";
-import type { Occurrence } from "@/prisma/generated/client";
-
-function FlatContextView({ occurrence }: { occurrence: Occurrence }) {
-  return <OccurrenceKeyValuePanel value={occurrence.context} />;
-}
+import type { Prisma } from "@/prisma/generated/client";
 
 // -- The JSON viewer approach (using @microlink/react-json-view)
 const ReactJsonView = dynamic(() => import("@microlink/react-json-view"), {
@@ -38,15 +34,11 @@ const customDarkTheme = {
   base0F: "#f56565",
 };
 
-function JsonContextView({ occurrence }: { occurrence: Occurrence }) {
-  if (!occurrence?.context) {
-    return <div className="text-sm text-gray-400">No context data</div>;
-  }
-
+function JsonContextView({ context }: { context: object }) {
   return (
     <div className="min-w-0 overflow-x-auto text-xs leading-5">
       <ReactJsonView
-        src={occurrence.context as object}
+        src={context}
         theme={customDarkTheme}
         name={false}
         collapsed={2}
@@ -72,11 +64,11 @@ function JsonContextView({ occurrence }: { occurrence: Occurrence }) {
  * - If no context => shows "No context data"
  * - Otherwise => Switch in top-right corner, toggles between flat / JSON viewer
  */
-export default function Context({ occurrence }: { occurrence: Occurrence }) {
+export default function Context({ context }: { context: Prisma.JsonValue }) {
   const [useJsonView, setUseJsonView] = useState(false);
 
-  if (!isObjectWithKeys(occurrence.context)) {
-    return <OccurrenceKeyValuePanel value={occurrence.context} />;
+  if (!isObjectWithKeys(context)) {
+    return <OccurrenceKeyValuePanel value={context} />;
   }
 
   return (
@@ -91,9 +83,9 @@ export default function Context({ occurrence }: { occurrence: Occurrence }) {
       </div>
 
       {useJsonView ? (
-        <JsonContextView occurrence={occurrence} />
+        <JsonContextView context={context} />
       ) : (
-        <FlatContextView occurrence={occurrence} />
+        <OccurrenceKeyValuePanel value={context} />
       )}
     </div>
   );

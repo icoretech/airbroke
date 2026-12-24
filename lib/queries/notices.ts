@@ -1,6 +1,10 @@
 // lib/queries/notices.ts
 
+import { cache } from "react";
 import { db } from "@/lib/db";
+import { escapeLike } from "@/lib/queries/escapeLike";
+import { getPage } from "@/lib/queries/pagination";
+import type { Page } from "@/lib/queries/pagination";
 import type { Notice, Prisma, Project } from "@/prisma/generated/client";
 
 type SortAttribute = "env" | "kind" | "updated_at" | "seen_count" | undefined;
@@ -13,6 +17,7 @@ export type NoticeSearchParams = {
   filterByEnv?: string;
   searchQuery?: string;
   resolvedFilter?: ResolvedFilter;
+  page?: number;
 };
 
 interface NoticeWithProject extends Notice {
@@ -31,25 +36,24 @@ function resolvedWhere(filter?: ResolvedFilter): Prisma.NoticeWhereInput {
 }
 
 /**
- * Retrieves a list of Notice records for a given project,
+ * Retrieves one page of Notice records for a given project,
  * optionally filtered by environment or a search query, and sorted by the specified field.
  *
  * @param projectId - The ID of the project
  * @param params - Search and sorting parameters
- * @param limit - Optional limit on number of records
- * @returns Promise resolving to a list of Notice objects
+ * @returns Promise resolving to the page and the total across all pages
  */
 export function getNotices(
   projectId: string,
   params: NoticeSearchParams,
-  limit?: number,
-): Promise<Notice[]> {
+): Promise<Page<Notice>> {
   const {
     sortDir = "desc",
     sortAttr = "updated_at",
     filterByEnv,
     searchQuery,
     resolvedFilter,
+    page = 1,
   } = params;
 
   // Conditionally build the where object
@@ -59,19 +63,21 @@ export function getNotices(
     ...(filterByEnv !== undefined &&
       filterByEnv !== "" && { env: filterByEnv }),
     ...(searchQuery && {
-      kind: { contains: searchQuery, mode: "insensitive" },
+      kind: { contains: escapeLike(searchQuery), mode: "insensitive" },
     }),
   };
 
-  const orderByObject: Prisma.NoticeOrderByWithRelationInput = {
-    [sortAttr]: sortDir,
-  };
-
-  return db.notice.findMany({
-    where: whereObject,
-    orderBy: orderByObject,
-    ...(limit !== undefined && { take: limit }),
-  });
+  return getPage(
+    page,
+    () => db.notice.count({ where: whereObject }),
+    (range) =>
+      db.notice.findMany({
+        where: whereObject,
+        // The id keeps pages stable when many rows share the sort value.
+        orderBy: [{ [sortAttr]: sortDir }, { id: sortDir }],
+        ...range,
+      }),
+  );
 }
 
 /**
@@ -87,6 +93,23 @@ export function getNoticesCountByProjectId(projectId: string): Promise<number> {
     },
   });
 }
+
+/**
+ * Counts unresolved Notices for every project that has any. One query serves the
+ * sidebar and the page of the same request.
+ *
+ * @returns Promise resolving to a map from project ID to count
+ */
+export const getUnresolvedNoticeCounts = cache(
+  async (): Promise<Map<string, number>> => {
+    const counts = await db.notice.groupBy({
+      by: ["project_id"],
+      where: { resolved_at: null },
+      _count: true,
+    });
+    return new Map(counts.map((row) => [row.project_id, row._count]));
+  },
+);
 
 /**
  * Retrieves a single Notice by its ID, including the associated Project.

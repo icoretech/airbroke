@@ -1,6 +1,5 @@
 // components/BookmarksTable.tsx
 
-import { headers } from "next/headers";
 import Link from "next/link";
 import { TbBookmarks } from "react-icons/tb";
 import CounterLabel from "@/components/common/CounterLabel";
@@ -15,7 +14,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { getAuth } from "@/lib/auth";
+import { requireSession } from "@/lib/auth/requireSession";
 import { getOccurrenceBookmarks } from "@/lib/queries/occurrenceBookmarks";
 
 type BookmarksTableProps = {
@@ -25,10 +24,9 @@ type BookmarksTableProps = {
 export default async function BookmarksTable({
   searchQuery,
 }: BookmarksTableProps) {
-  const session = await getAuth().api.getSession({ headers: await headers() });
-
+  const { user } = await requireSession();
   const occurrenceBookmarks = await getOccurrenceBookmarks(
-    session?.user?.id,
+    user.id,
     searchQuery,
   );
 
@@ -40,19 +38,23 @@ export default async function BookmarksTable({
         <EmptyMedia variant="icon">
           <TbBookmarks className="size-8" />
         </EmptyMedia>
-        <EmptyTitle>No bookmarks</EmptyTitle>
+        <EmptyTitle>
+          {searchQuery ? "No matching bookmarks" : "No bookmarks"}
+        </EmptyTitle>
         <EmptyDescription>
-          Bookmark an occurrence to keep it handy for later.
+          {searchQuery
+            ? "Try different search terms or clear the search to view all bookmarks."
+            : "Bookmark an occurrence to keep it handy for later."}
         </EmptyDescription>
         <EmptyContent>
           <Link
-            href="/projects"
+            href={searchQuery ? "/bookmarks" : "/projects"}
             className={buttonVariants({
               variant: "outline",
               className: "w-40",
             })}
           >
-            Browse projects
+            {searchQuery ? "Clear search" : "Browse projects"}
           </Link>
         </EmptyContent>
       </Empty>

@@ -5,6 +5,7 @@ import {
   getOccurrences,
   getOccurrencesCountByProjectId,
 } from "@/lib/queries/occurrences";
+import { PAGE_SIZE } from "@/lib/queries/pagination";
 import {
   createNotice,
   createOccurrence,
@@ -28,7 +29,7 @@ afterEach(async () => {
 });
 
 describe("occurrence queries", () => {
-  it("filters occurrences by notice, resolution, search, and limit", async () => {
+  it("filters occurrences by notice, resolution, and search", async () => {
     const project = await createTrackedProject();
     const otherProject = await createTrackedProject();
     const notice = await createNotice(project.id, { kind: "CheckoutError" });
@@ -70,7 +71,7 @@ describe("occurrence queries", () => {
       sortAttr: "seen_count",
       sortDir: "asc",
     });
-    expect(defaultUnresolved.map((occurrence) => occurrence.id)).toEqual([
+    expect(defaultUnresolved.rows.map((occurrence) => occurrence.id)).toEqual([
       matchingUnresolved.id,
       nonMatchingUnresolved.id,
     ]);
@@ -80,20 +81,89 @@ describe("occurrence queries", () => {
       sortAttr: "seen_count",
       sortDir: "desc",
     });
-    expect(resolvedOnly.map((occurrence) => occurrence.id)).toEqual([
+    expect(resolvedOnly.rows.map((occurrence) => occurrence.id)).toEqual([
       matchingResolved.id,
     ]);
 
-    const limitedNeedleMatches = await getOccurrences(notice.id, {
+    const needleMatches = await getOccurrences(notice.id, {
       resolvedFilter: "all",
       searchQuery: "needle",
       sortAttr: "seen_count",
       sortDir: "desc",
-      limit: 1,
     });
-    expect(limitedNeedleMatches.map((occurrence) => occurrence.id)).toEqual([
+    expect(needleMatches.rows.map((occurrence) => occurrence.id)).toEqual([
       matchingResolved.id,
+      matchingUnresolved.id,
     ]);
+    expect(needleMatches.total).toBe(2);
+  });
+
+  it("pages through occurrences that share the sort value without overlap", async () => {
+    const project = await createTrackedProject();
+    const notice = await createNotice(project.id);
+    const updated_at = new Date("2026-01-02T00:00:00.000Z");
+    await db.occurrence.createMany({
+      data: Array.from({ length: PAGE_SIZE + 1 }, (_, index) => ({
+        notice_id: notice.id,
+        message: `Failure ${index}`,
+        message_hash: `failure-${index}`,
+        updated_at,
+      })),
+    });
+
+    const [first, second, pastTheEnd] = await Promise.all(
+      [1, 2, 99].map((page) => getOccurrences(notice.id, { page })),
+    );
+
+    expect(first.rows).toHaveLength(PAGE_SIZE);
+    expect(first.total).toBe(PAGE_SIZE + 1);
+    expect(second.rows).toHaveLength(1);
+    expect(
+      new Set([...first.rows, ...second.rows].map((row) => row.id)).size,
+    ).toBe(PAGE_SIZE + 1);
+    expect(pastTheEnd).toEqual(second);
+  });
+
+  it("lists only the columns the table renders", async () => {
+    const project = await createTrackedProject();
+    const notice = await createNotice(project.id, { kind: "ApiError" });
+    await createOccurrence(notice.id, { context: { large: "payload" } });
+
+    const { rows } = await getOccurrences(notice.id, {});
+
+    expect(Object.keys(rows[0]).sort()).toEqual([
+      "created_at",
+      "id",
+      "message",
+      "notice",
+      "resolved_at",
+      "seen_count",
+      "updated_at",
+    ]);
+    expect(rows[0].notice).toEqual({ kind: "ApiError", env: "test" });
+  });
+
+  it("matches backslash, percent and underscore literally", async () => {
+    const project = await createTrackedProject();
+    const notice = await createNotice(project.id);
+    const messages = [
+      "open C:\\app\\log",
+      "user_id missing",
+      "userXid missing",
+      "100% full",
+    ];
+    for (const message of messages) {
+      await createOccurrence(notice.id, { message });
+    }
+
+    const search = async (searchQuery: string) =>
+      (await getOccurrences(notice.id, { searchQuery })).rows.map(
+        (row) => row.message,
+      );
+
+    await expect(search("c:\\app")).resolves.toEqual([messages[0]]);
+    await expect(search("user_id")).resolves.toEqual([messages[1]]);
+    await expect(search("%")).resolves.toEqual([messages[3]]);
   });
 
   it("counts occurrences through notices owned by the project", async () => {

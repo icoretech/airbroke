@@ -25,7 +25,7 @@ export type SidebarProjectItem = {
   name: string;
   paused: boolean;
   repoProvider: string;
-  noticesCount: string;
+  unresolvedCount: number;
 };
 
 export type SidebarProjectsGroup = {
@@ -300,10 +300,16 @@ export function SidebarProjectsNav({
                             sourceRepoProvider={project.repoProvider}
                           />
                         )}
-                        <span className="truncate">{project.name}</span>
-                        {project.noticesCount !== "0" && (
+                        <span className="truncate">
+                          {project.name}{" "}
+                          {project.paused && (
+                            <span className="sr-only">Paused</span>
+                          )}
+                        </span>{" "}
+                        {project.unresolvedCount > 0 && (
                           <span className="ml-auto w-9 min-w-max whitespace-nowrap rounded-full bg-background px-2.5 py-0.5 text-center text-xs font-medium leading-5 text-foreground/90 ring-1 ring-inset ring-white/15">
-                            {project.noticesCount}
+                            {project.unresolvedCount}{" "}
+                            <span className="sr-only">unresolved</span>
                           </span>
                         )}
                       </SidebarMenuButton>

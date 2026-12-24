@@ -21,7 +21,6 @@ import { generateUpdatedURLWithRemovals } from "@/lib/routing/generateUpdatedUrl
 type SortDirection = "asc" | "desc";
 
 interface SortDropdownProps<T extends string> {
-  readonly ariaLabel: string;
   readonly attributes: readonly T[];
   readonly defaultAttr: T;
   readonly defaultDir: SortDirection;
@@ -53,7 +52,6 @@ function sortLabel(value: string): string {
 }
 
 export default function SortDropdown<T extends string>({
-  ariaLabel,
   attributes,
   defaultAttr,
   defaultDir,
@@ -76,18 +74,18 @@ export default function SortDropdown<T extends string>({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={<Button variant="outline" size="sm" aria-label={ariaLabel} />}
-      >
+      <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
         <ArrowUpDown data-icon="inline-start" />
         <span className="flex items-center gap-1">
-          Sort:
-          <span className="capitalize">{sortLabel(effectiveAttr)}</span>
+          Sort: <span className="capitalize">{sortLabel(effectiveAttr)}</span>{" "}
           {effectiveDir === "asc" ? (
-            <ArrowUp className="size-3.5" />
+            <ArrowUp className="size-3.5" aria-hidden="true" />
           ) : (
-            <ArrowDown className="size-3.5" />
+            <ArrowDown className="size-3.5" aria-hidden="true" />
           )}
+          <span className="sr-only">
+            {effectiveDir === "asc" ? "ascending" : "descending"}
+          </span>
         </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">

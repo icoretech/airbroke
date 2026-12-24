@@ -1,12 +1,10 @@
 import SortDropdown from "@/components/common/SortDropdown";
-
-const sortAttributes = ["kind", "seen_count", "env", "updated_at"] as const;
+import { NOTICE_SORT_ATTRIBUTES } from "@/lib/routing/routeSearchParams";
 
 export default function Sort() {
   return (
     <SortDropdown
-      ariaLabel="Sort notices"
-      attributes={sortAttributes}
+      attributes={NOTICE_SORT_ATTRIBUTES}
       defaultAttr="updated_at"
       defaultDir="desc"
     />

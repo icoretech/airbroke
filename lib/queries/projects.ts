@@ -1,6 +1,7 @@
 // lib/queries/projects.ts
 
 import { db } from "@/lib/db";
+import { escapeLike } from "@/lib/queries/escapeLike";
 import "server-only";
 
 import type { Prisma, Project } from "@/prisma/generated/client";
@@ -19,7 +20,9 @@ type GroupedProjects = Record<string, Project[]>;
  */
 export function getProjects(currentSearchTerm?: string): Promise<Project[]> {
   const whereObject: Prisma.ProjectWhereInput = currentSearchTerm
-    ? { name: { contains: currentSearchTerm, mode: "insensitive" } }
+    ? {
+        name: { contains: escapeLike(currentSearchTerm), mode: "insensitive" },
+      }
     : {};
 
   return db.project.findMany({

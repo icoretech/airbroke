@@ -33,19 +33,11 @@ export default function EnvironmentFilter({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label="Filter by environment"
-          />
-        }
-      >
+      <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
         <Filter data-icon="inline-start" />
         {filterByEnv && filterByEnv !== "" ? (
           <span className="flex items-center gap-2">
-            <span className="hidden sm:inline">Environment:</span>
+            <span className="sr-only sm:not-sr-only">Environment:</span>{" "}
             <EnvironmentLabel
               env={filterByEnv}
               className="py-0.5 text-[10px] sm:text-xs"

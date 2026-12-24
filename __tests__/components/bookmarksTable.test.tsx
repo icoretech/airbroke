@@ -50,8 +50,30 @@ vi.mock("@/components/common/EnvironmentLabel", () => ({
 }));
 
 import BookmarksTable from "@/components/bookmarks/BookmarksTable";
+import { getOccurrenceBookmarks } from "@/lib/queries/occurrenceBookmarks";
 
 describe("BookmarksTable", () => {
+  test.each([
+    {
+      searchQuery: "nomatch",
+      title: "No matching bookmarks",
+      href: "/bookmarks",
+    },
+    { searchQuery: undefined, title: "No bookmarks", href: "/projects" },
+  ])(
+    "shows $title when nothing is listed",
+    async ({ searchQuery, title, href }) => {
+      vi.mocked(getOccurrenceBookmarks).mockResolvedValueOnce([]);
+      const html = renderToStaticMarkup(await BookmarksTable({ searchQuery }));
+      const document = new DOMParser().parseFromString(html, "text/html");
+
+      expect(
+        document.querySelector('[data-slot="empty-title"]')?.textContent,
+      ).toBe(title);
+      expect(document.querySelector("a")?.getAttribute("href")).toBe(href);
+    },
+  );
+
   test("keeps each mobile project group in one continuous surface", async () => {
     const html = renderToStaticMarkup(await BookmarksTable({}));
     const document = new DOMParser().parseFromString(html, "text/html");

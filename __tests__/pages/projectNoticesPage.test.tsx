@@ -22,12 +22,18 @@ const { getProjectByIdMock, projectFixture } = vi.hoisted(() => {
   };
 });
 
+vi.mock("@/lib/auth/requireSession", () => ({
+  requireSession: async () => ({ user: { id: "user-1" } }),
+}));
 vi.mock("@/lib/queries/projects", () => ({
   getProjectById: getProjectByIdMock,
 }));
 
 vi.mock("@/lib/queries/notices", () => ({
   getNoticeEnvs: vi.fn(() => Promise.resolve(["production"])),
+  getUnresolvedNoticeCounts: vi.fn(() =>
+    Promise.resolve(new Map([["project-1", 1]])),
+  ),
 }));
 
 vi.mock("@/components/common/CopyToClipboardButton", () => ({
@@ -57,6 +63,40 @@ vi.mock("@/app/projects/[project_id]/NoticesWithBulkActions", () => ({
 import ProjectNotices from "@/app/projects/[project_id]/page";
 
 describe("ProjectNotices", () => {
+  test("counts unresolved notices, not every notice ever recorded", async () => {
+    const html = renderToStaticMarkup(
+      await ProjectNotices({
+        params: Promise.resolve({ project_id: "project-1" }),
+        searchParams: Promise.resolve({}),
+      }),
+    );
+    const document = new DOMParser().parseFromString(html, "text/html");
+
+    expect(document.querySelector('[data-slot="badge"]')?.textContent).toBe(
+      "1 unresolved notice",
+    );
+  });
+
+  test.each([
+    ["git@github.com:org/repo.git", "https://github.com/org/repo"],
+    ["https://user:token@github.com/org/repo", "https://github.com/org/repo"],
+    ["javascript:alert(1)", undefined],
+  ])("renders the stored repository URL %s as %s", async (stored, expected) => {
+    getProjectByIdMock.mockResolvedValueOnce(projectFixture(stored));
+    const html = renderToStaticMarkup(
+      await ProjectNotices({
+        params: Promise.resolve({ project_id: "project-1" }),
+        searchParams: Promise.resolve({}),
+      }),
+    );
+    const document = new DOMParser().parseFromString(html, "text/html");
+
+    expect(
+      document.querySelector('a[target="_blank"]')?.getAttribute("href"),
+    ).toBe(expected);
+    expect(html).not.toContain("token");
+  });
+
   test("uses an opaque semantic surface for the project header", async () => {
     const html = renderToStaticMarkup(
       await ProjectNotices({

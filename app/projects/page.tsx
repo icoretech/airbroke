@@ -16,6 +16,8 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { requireSession } from "@/lib/auth/requireSession";
+import { getUnresolvedNoticeCounts } from "@/lib/queries/notices";
 import { cachedProjectChartOccurrencesData } from "@/lib/queries/projectChartOccurrences";
 import { getProjects } from "@/lib/queries/projects";
 import { buildProjectsIndexCrumbs } from "@/lib/routing/breadcrumbs";
@@ -28,6 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // /projects
 export default async function Projects(props: PageProps<"/projects">) {
+  await requireSession();
   const resolvedSearchParams = await props.searchParams;
   const currentSearchTerm =
     getSingleSearchParam(resolvedSearchParams, "searchQuery") ?? "";
@@ -104,12 +107,15 @@ export default async function Projects(props: PageProps<"/projects">) {
     );
   }
 
-  const projectsWithChartData = await Promise.all(
-    projects.map(async (project) => {
-      const chartData = await cachedProjectChartOccurrencesData(project.id);
-      return { ...project, chartData };
-    }),
-  );
+  const [unresolvedCounts, projectsWithChartData] = await Promise.all([
+    getUnresolvedNoticeCounts(),
+    Promise.all(
+      projects.map(async (project) => {
+        const chartData = await cachedProjectChartOccurrencesData(project.id);
+        return { ...project, chartData };
+      }),
+    ),
+  ]);
 
   return (
     <AppShell
@@ -119,14 +125,21 @@ export default async function Projects(props: PageProps<"/projects">) {
       <ul className="divide-y divide-white/5">
         {projectsWithChartData.map((project) => {
           // Decide color class
-          const isEmpty = project.notices_count === BigInt(0);
-          const colorKey = project.paused ? "gray" : isEmpty ? "green" : "red";
+          const unresolvedCount = unresolvedCounts.get(project.id) ?? 0;
+          const colorKey = project.paused
+            ? "gray"
+            : unresolvedCount === 0
+              ? "green"
+              : "red";
           const badgeLabel = `${project.organization} / ${project.name}`;
 
           return (
             <li key={project.id} className="relative hover:bg-airbroke-800">
               {/* Chart as background */}
-              <div className="pointer-events-none absolute inset-0 z-0">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-0"
+              >
                 <OccurrencesChartBackground chartData={project.chartData} />
               </div>
 
@@ -138,12 +151,16 @@ export default async function Projects(props: PageProps<"/projects">) {
                   <span className="relative z-10 inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-md bg-gray-900/70 px-2 py-1 text-xs font-medium text-white">
                     {/* Dot with ping animation */}
                     <PingDot color={colorKey} />
+                    {project.paused && <span className="sr-only">Paused</span>}
                     <span className="min-w-0 wrap-anywhere">{badgeLabel}</span>
                   </span>
 
                   {/* Right side: CounterLabel */}
                   <div className="relative z-10">
-                    <CounterLabel counter={project.notices_count} />
+                    <CounterLabel counter={unresolvedCount} />
+                    <span className="sr-only">
+                      unresolved {unresolvedCount === 1 ? "notice" : "notices"}
+                    </span>
                   </div>
                 </div>
               </Link>

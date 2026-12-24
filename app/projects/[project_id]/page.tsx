@@ -15,7 +15,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { getNoticeEnvs } from "@/lib/queries/notices";
+import { requireSession } from "@/lib/auth/requireSession";
+import { toRepositoryWebUrl } from "@/lib/gitProvider";
+import {
+  getNoticeEnvs,
+  getUnresolvedNoticeCounts,
+} from "@/lib/queries/notices";
 import { getProjectById } from "@/lib/queries/projects";
 import { toNoticeSearchParams } from "@/lib/routing/routeSearchParams";
 import EnvironmentFilter from "./Filter";
@@ -26,6 +31,7 @@ import type { Metadata } from "next";
 export async function generateMetadata(
   props: PageProps<"/projects/[project_id]">,
 ): Promise<Metadata> {
+  await requireSession();
   const projectId = (await props.params).project_id;
   const project = await getProjectById(projectId);
   return { title: project?.name };
@@ -35,6 +41,7 @@ export async function generateMetadata(
 export default async function ProjectNotices(
   props: PageProps<"/projects/[project_id]">,
 ) {
+  await requireSession();
   const [resolvedSearchParams, resolvedParams] = await Promise.all([
     props.searchParams,
     props.params,
@@ -45,7 +52,14 @@ export default async function ProjectNotices(
     notFound();
   }
 
-  const uniqueEnvArray = await getNoticeEnvs(project.id);
+  const repoUrl = toRepositoryWebUrl(project.repo_url);
+
+  const [uniqueEnvArray, unresolvedCounts] = await Promise.all([
+    getNoticeEnvs(project.id),
+    getUnresolvedNoticeCounts(),
+  ]);
+  const unresolvedCount = unresolvedCounts.get(project.id) ?? 0;
+  const noticeSearchParams = toNoticeSearchParams(resolvedSearchParams);
 
   return (
     <div className="flex flex-col gap-6">
@@ -64,14 +78,14 @@ export default async function ProjectNotices(
             </h1>
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="secondary">
-                {project.notices_count.toString()}{" "}
-                {project.notices_count === BigInt(1) ? "notice" : "notices"}
+                {unresolvedCount} unresolved{" "}
+                {unresolvedCount === 1 ? "notice" : "notices"}
               </Badge>
               {project.paused && <Badge variant="outline">Paused</Badge>}
             </div>
           </CardTitle>
         </CardHeader>
-        {project.repo_url && (
+        {repoUrl && (
           <CardContent className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
             <div className="flex min-w-0 items-start gap-2">
               <Link2
@@ -79,12 +93,12 @@ export default async function ProjectNotices(
                 className="mt-0.5 size-4 shrink-0 text-muted-foreground"
               />
               <a
-                href={project.repo_url}
+                href={repoUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="min-w-0 text-sm underline underline-offset-4 wrap-anywhere hover:text-muted-foreground"
               >
-                {project.repo_url}
+                {repoUrl}
               </a>
             </div>
             <Badge
@@ -133,10 +147,10 @@ export default async function ProjectNotices(
 
         <NoticesWithBulkActions
           projectId={project.id}
-          activeEnv={toNoticeSearchParams(resolvedSearchParams).filterByEnv}
+          activeEnv={noticeSearchParams.filterByEnv}
         >
           <NoticesTable
-            searchParams={toNoticeSearchParams(resolvedSearchParams)}
+            searchParams={noticeSearchParams}
             projectId={project.id}
           />
         </NoticesWithBulkActions>

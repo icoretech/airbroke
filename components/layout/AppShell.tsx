@@ -19,6 +19,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { requireSession } from "@/lib/auth/requireSession";
+import { getUnresolvedNoticeCounts } from "@/lib/queries/notices";
 import { getProjectsGroupedByOrganization } from "@/lib/queries/projects";
 import logoAsset from "@/public/logo.svg";
 import type { SidebarProjectsGroup } from "@/components/layout/SidebarProjectsNav";
@@ -42,7 +43,10 @@ export async function AppShell({
 }) {
   const session = await requireSession();
   const user = session.user;
-  const grouped = await getProjectsGroupedByOrganization();
+  const [grouped, unresolvedCounts] = await Promise.all([
+    getProjectsGroupedByOrganization(),
+    getUnresolvedNoticeCounts(),
+  ]);
   const groupedProjects: SidebarProjectsGroup[] = Object.entries(grouped).map(
     ([organization, projects]) => ({
       organization,
@@ -51,7 +55,7 @@ export async function AppShell({
         name: project.name,
         paused: project.paused,
         repoProvider: project.repo_provider ?? "",
-        noticesCount: project.notices_count.toString(),
+        unresolvedCount: unresolvedCounts.get(project.id) ?? 0,
       })),
     }),
   );
@@ -105,7 +109,7 @@ export async function AppShell({
             return (
               <NavUser
                 user={{
-                  name: user?.name ?? "User",
+                  name: user?.name || "User",
                   email: user?.email ?? "",
                   avatar,
                 }}

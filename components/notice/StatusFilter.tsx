@@ -35,20 +35,16 @@ export default function StatusFilter({
 }: StatusFilterProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const statusParam = searchParams.get("status");
   const currentStatus =
-    (searchParams.get("status") as StatusValue | null) ?? defaultStatus;
-
-  const currentLabel =
-    STATUS_OPTIONS.find((o) => o.value === currentStatus)?.label ??
-    "Unresolved";
+    STATUS_OPTIONS.find((o) => o.value === statusParam)?.value ?? defaultStatus;
+  const currentLabel = STATUS_OPTIONS.find(
+    (o) => o.value === currentStatus,
+  )?.label;
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button variant="outline" size="sm" aria-label="Filter by status" />
-        }
-      >
+      <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
         <CircleDot data-icon="inline-start" />
         <span>Status: {currentLabel}</span>
       </DropdownMenuTrigger>

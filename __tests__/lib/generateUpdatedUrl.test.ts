@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import { generateUpdatedURL } from "@/lib/routing/generateUpdatedUrl";
+import { generateUpdatedURLWithRemovals } from "@/lib/routing/generateUpdatedUrlWithRemovals";
 
 /**
  * Helper to simulate ReadonlyURLSearchParams
@@ -70,5 +71,19 @@ describe("generateUpdatedURL", () => {
     // Notice the pathname is just "test" without slash
     const result = generateUpdatedURL("test", currentParams, newParams);
     expect(result).toBe("test?foo=bar&extra=123");
+  });
+
+  it("returns to the first page unless the page itself changes", () => {
+    const currentParams = new URLSearchParams("status=all&page=3");
+
+    expect(generateUpdatedURL("/test", currentParams, { q: "x" })).toBe(
+      "/test?status=all&q=x",
+    );
+    expect(
+      generateUpdatedURLWithRemovals("/test", currentParams, {}, ["status"]),
+    ).toBe("/test");
+    expect(
+      generateUpdatedURLWithRemovals("/test", currentParams, { page: "4" }),
+    ).toBe("/test?status=all&page=4");
   });
 });

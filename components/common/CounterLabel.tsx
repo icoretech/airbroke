@@ -2,7 +2,11 @@
 
 import numbro from "numbro";
 
-export default function CounterLabel({ counter }: { counter: bigint }) {
+export default function CounterLabel({
+  counter,
+}: {
+  counter: bigint | number;
+}) {
   const getCounterColorClass = () => {
     const ranges = [1, 10, 20, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
     const colorClasses = [

@@ -88,6 +88,8 @@ function TopbarSearchForm({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
+  // Values this form has already sent to the URL, oldest first.
+  const sentQueriesRef = useRef<string[]>([]);
   const [draft, setDraft] = useState(current);
   const platform = useSyncExternalStore(
     subscribeToPlatform,
@@ -128,28 +130,56 @@ function TopbarSearchForm({
   useEffect(() => {
     function syncDraftFromHistory() {
       const params = new URL(window.location.href).searchParams;
-      setDraft(params.get("searchQuery") ?? "");
+      const query = params.get("searchQuery") ?? "";
+      clearDebounceTimer(debounceRef);
+      sentQueriesRef.current = [query];
+      setDraft(query);
     }
 
     window.addEventListener("popstate", syncDraftFromHistory);
     return () => window.removeEventListener("popstate", syncDraftFromHistory);
   }, []);
 
+  useEffect(() => {
+    const sentIndex = sentQueriesRef.current.indexOf(current);
+    if (sentIndex !== -1) {
+      // The URL caught up with this form; the user may have typed more since.
+      sentQueriesRef.current = sentQueriesRef.current.slice(sentIndex + 1);
+      return;
+    }
+
+    // Something else changed the search, such as a "Clear search" link.
+    clearDebounceTimer(debounceRef);
+    sentQueriesRef.current = [];
+    setDraft(current);
+  }, [current]);
+
+  // A newer navigation discards a pending one, whose value never reaches the
+  // URL. Forget such values, or a later link could be mistaken for them.
+  useEffect(() => {
+    if (!isPending) sentQueriesRef.current = [];
+  }, [isPending]);
+
+  function sendQuery(value: string) {
+    sentQueriesRef.current.push(value);
+    pushQuery(value);
+  }
+
   function onChange(e: ChangeEvent<HTMLInputElement>) {
     clearDebounceTimer(debounceRef);
     const next = e.target.value;
     setDraft(next);
     if (next === "") {
-      pushQuery("");
+      sendQuery("");
     } else {
-      debounceRef.current = setTimeout(() => pushQuery(next), 400);
+      debounceRef.current = setTimeout(() => sendQuery(next), 400);
     }
   }
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     clearDebounceTimer(debounceRef);
-    pushQuery(draft);
+    sendQuery(draft);
   }
 
   return (

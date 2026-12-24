@@ -1,10 +1,12 @@
 // lib/queries/occurrences.ts
 
+import { cache } from "react";
 import { db } from "@/lib/db";
-import {
-  getHourlyOccurrenceWindow,
-  HOURLY_OCCURRENCE_BUCKETS,
-} from "@/lib/queries/hourlyOccurrenceWindow";
+import { escapeLike } from "@/lib/queries/escapeLike";
+import { HOURLY_OCCURRENCE_BUCKETS } from "@/lib/queries/hourlyOccurrenceWindow";
+import { getPage } from "@/lib/queries/pagination";
+import { cachedProjectChartOccurrencesData } from "@/lib/queries/projectChartOccurrences";
+import type { Page } from "@/lib/queries/pagination";
 import type {
   Notice,
   Occurrence,
@@ -20,16 +22,24 @@ export type OccurrenceSearchParams = {
   sortDir?: SortDirection;
   sortAttr?: SortAttribute;
   searchQuery?: string;
-  limit?: number;
   resolvedFilter?: ResolvedFilter;
+  page?: number;
 };
 
-/**
- * An Occurrence that also includes its parent Notice.
- */
-interface OccurrenceWithNotice extends Occurrence {
-  notice: Notice;
-}
+// Lists leave out the JSON payload columns, which can hold megabytes per page.
+const occurrenceListSelect = {
+  id: true,
+  message: true,
+  seen_count: true,
+  resolved_at: true,
+  created_at: true,
+  updated_at: true,
+  notice: { select: { kind: true, env: true } },
+} satisfies Prisma.OccurrenceSelect;
+
+type OccurrenceListItem = Prisma.OccurrenceGetPayload<{
+  select: typeof occurrenceListSelect;
+}>;
 
 /**
  * An Occurrence that includes its parent Notice,
@@ -39,14 +49,6 @@ interface OccurrenceWithNoticeAndProject extends Occurrence {
   notice: Notice & { project: Project };
 }
 
-/**
- * Retrieves a list of Occurrences belonging to a specific Notice,
- * optionally filtered and sorted by params.
- *
- * @param noticeId - The ID of the notice
- * @param params - Search and sorting options
- * @returns Promise resolving to a list of Occurrences (with included Notice)
- */
 function resolvedWhere(filter?: ResolvedFilter): Prisma.OccurrenceWhereInput {
   switch (filter ?? "unresolved") {
     case "unresolved":
@@ -58,16 +60,24 @@ function resolvedWhere(filter?: ResolvedFilter): Prisma.OccurrenceWhereInput {
   }
 }
 
+/**
+ * Retrieves one page of Occurrences belonging to a specific Notice,
+ * optionally filtered and sorted by params.
+ *
+ * @param noticeId - The ID of the notice
+ * @param params - Search, sorting and page options
+ * @returns Promise resolving to the page and the total across all pages
+ */
 export function getOccurrences(
   noticeId: string,
   params: OccurrenceSearchParams,
-): Promise<OccurrenceWithNotice[]> {
+): Promise<Page<OccurrenceListItem>> {
   const {
     sortDir = "desc",
     sortAttr = "updated_at",
     searchQuery,
-    limit,
     resolvedFilter,
+    page = 1,
   } = params;
 
   const whereObject: Prisma.OccurrenceWhereInput = {
@@ -76,25 +86,25 @@ export function getOccurrences(
     ...(searchQuery
       ? {
           message: {
-            contains: searchQuery,
+            contains: escapeLike(searchQuery),
             mode: "insensitive",
           },
         }
       : {}),
   };
 
-  const orderByObject: Prisma.OccurrenceOrderByWithRelationInput = {
-    [sortAttr]: sortDir,
-  };
-
-  return db.occurrence.findMany({
-    where: whereObject,
-    orderBy: orderByObject,
-    take: limit ?? 100,
-    include: {
-      notice: true,
-    },
-  });
+  return getPage(
+    page,
+    () => db.occurrence.count({ where: whereObject }),
+    (range) =>
+      db.occurrence.findMany({
+        where: whereObject,
+        // The id keeps pages stable when many rows share the sort value.
+        orderBy: [{ [sortAttr]: sortDir }, { id: sortDir }],
+        select: occurrenceListSelect,
+        ...range,
+      }),
+  );
 }
 
 /**
@@ -117,28 +127,28 @@ export function getOccurrencesCountByProjectId(
 
 /**
  * Retrieves a single Occurrence by ID, including its parent Notice and Project.
+ * The metadata, the page and its tabs share one read per request.
  *
  * @param occurrenceId - The ID of the occurrence
  * @returns Promise resolving to the Occurrence (with Notice & Project) or null if not found
  */
-export function getOccurrenceById(
-  occurrenceId: string,
-): Promise<OccurrenceWithNoticeAndProject | null> {
-  return db.occurrence.findUnique({
-    where: { id: occurrenceId },
-    include: {
-      notice: {
-        include: {
-          project: true,
+export const getOccurrenceById = cache(
+  (occurrenceId: string): Promise<OccurrenceWithNoticeAndProject | null> =>
+    db.occurrence.findUnique({
+      where: { id: occurrenceId },
+      include: {
+        notice: {
+          include: {
+            project: true,
+          },
         },
       },
-    },
-  });
-}
+    }),
+);
 
 /**
  * Returns the average hourly occurrence rate over the last 14 days
- * for a given Project.
+ * for a given Project, from the cached data behind the project chart.
  *
  * @param projectId - The ID of the project
  * @returns Promise resolving to an integer (rounded) of occurrences per hour
@@ -146,27 +156,11 @@ export function getOccurrenceById(
 export async function getHourlyOccurrenceRateForLast14Days(
   projectId: string,
 ): Promise<number> {
-  const { startDate, endDate } = getHourlyOccurrenceWindow();
+  const chartData = await cachedProjectChartOccurrencesData(projectId);
+  const totalOccurrences = chartData.reduce(
+    (total, point) => total + point.count,
+    0,
+  );
 
-  const occurrences = await db.hourlyOccurrence.aggregate({
-    _sum: {
-      count: true,
-    },
-    where: {
-      occurrence: {
-        notice: {
-          project_id: projectId,
-        },
-      },
-      interval_start: {
-        gte: startDate,
-        lt: endDate,
-      },
-    },
-  });
-
-  const totalOccurrences = occurrences._sum.count ?? 0;
-  const rate = Number(totalOccurrences) / HOURLY_OCCURRENCE_BUCKETS;
-
-  return Math.round(rate);
+  return Math.round(totalOccurrences / HOURLY_OCCURRENCE_BUCKETS);
 }
