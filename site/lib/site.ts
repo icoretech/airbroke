@@ -68,7 +68,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "What does it need to run?",
-    a: "PostgreSQL 15 or later with 8 free connections per instance, about 300 MB of memory and one CPU core. Run the Docker image for amd64 or arm64, the Helm chart, Docker Compose, or one of the Vercel, Render, Railway, Netlify and Heroku templates.",
+    a: "PostgreSQL 15 or later with 10 free connections per instance, about 300 MB of memory and one CPU core. Run the Docker image for amd64 or arm64, the Helm chart, Docker Compose, or one of the Vercel, Render, Railway, Netlify and Heroku templates.",
   },
   {
     q: "Who can sign in?",

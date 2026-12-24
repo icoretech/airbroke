@@ -47,7 +47,8 @@ read the same errors through MCP.
 - The README marks Airbroke as in active development; production use is at the
   operator's discretion. The site must not imply otherwise.
 - Requirements from the README: Node.js 26.13.1+, 300MB RAM, one CPU core,
-  PostgreSQL 15+, 8+ free connection slots per instance.
+  PostgreSQL 15+, 10 free connection slots per instance by
+  default.
 - MCP is read-only (`readOnlyHint`), authenticated by one static key.
 - Ask AI needs the operator's own OpenAI key and is optional.
 - Replay sends the recorded method and URL to public HTTP or HTTPS destinations

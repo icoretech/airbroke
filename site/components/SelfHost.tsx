@@ -93,7 +93,7 @@ export default function SelfHost() {
           <div>
             <dt>Needs</dt>
             <dd>
-              PostgreSQL 15+, 8 free connections per instance, about 300 MB of
+              PostgreSQL 15+, 10 free connections per instance, about 300 MB of
               memory and one CPU core.
             </dd>
           </div>
