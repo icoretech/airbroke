@@ -35,19 +35,20 @@ import type { OccurrenceTabKeys, OccurrenceTabs } from "@/types/airbroke";
 export async function generateMetadata(
   props: PageProps<"/occurrences/[occurrence_id]">,
 ): Promise<Metadata> {
+  await requireSession();
   const params = await props.params;
   const occurrence = await getOccurrenceById(params.occurrence_id);
-  return { title: occurrence?.message };
+  return { title: occurrence?.message ?? "Occurrence not found" };
 }
 
 // /occurrences/:occurrence_id
 export default async function Occurrence(
   props: PageProps<"/occurrences/[occurrence_id]">,
 ) {
-  const [resolvedSearchParams, resolvedParams, session] = await Promise.all([
+  const session = await requireSession();
+  const [resolvedSearchParams, resolvedParams] = await Promise.all([
     props.searchParams,
     props.params,
-    requireSession(),
   ]);
 
   const occurrence = await getOccurrenceById(resolvedParams.occurrence_id);
@@ -55,7 +56,7 @@ export default async function Occurrence(
     notFound();
   }
 
-  const userId = session?.user?.id;
+  const userId = session.user.id;
   const [isBookmarked, remarkCount] = await Promise.all([
     checkOccurrenceBookmarkExistence(userId, occurrence.id),
     getRemarkCountForOccurrencePage(occurrence.id, occurrence.notice_id),
@@ -242,7 +243,7 @@ export default async function Occurrence(
           {currentTab === "backtrace" && (
             <Backtrace occurrenceId={occurrence.id} />
           )}
-          {currentTab === "context" && <Context occurrence={occurrence} />}
+          {currentTab === "context" && <Context context={occurrence.context} />}
           {currentTab === "environment" && (
             <Environment occurrence={occurrence} />
           )}

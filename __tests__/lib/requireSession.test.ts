@@ -50,31 +50,24 @@ describe("requireSession", () => {
     expect(redirectMock).toHaveBeenCalledWith("/signin");
   });
 
-  it("preserves callbackUrl from x-invoke-path header", async () => {
+  it("sends the user back to the path that the proxy recorded", async () => {
     getSessionMock.mockResolvedValue(null);
-    mockHeaders({ "x-invoke-path": "/projects/abc123" });
+    mockHeaders({
+      "x-airbroke-path": "/projects/abc123?status=all",
+      referer: "https://example.com/bookmarks",
+    });
 
     await expect(requireSession()).rejects.toThrow("NEXT_REDIRECT");
-    expect(redirectMock).toHaveBeenCalledWith(
-      expect.stringContaining("/signin?callbackUrl=%2Fprojects%2Fabc123"),
+    expect(redirectMock).toHaveBeenLastCalledWith(
+      "/signin?callbackUrl=%2Fprojects%2Fabc123%3Fstatus%3Dall",
     );
   });
 
-  it("falls back to referer for callbackUrl", async () => {
+  it("does not take the previous page from the referer", async () => {
     getSessionMock.mockResolvedValue(null);
     mockHeaders({ referer: "https://example.com/bookmarks" });
 
     await expect(requireSession()).rejects.toThrow("NEXT_REDIRECT");
-    expect(redirectMock).toHaveBeenCalledWith(
-      expect.stringContaining("/signin?callbackUrl=%2Fbookmarks"),
-    );
-  });
-
-  it("does not add callbackUrl for root path", async () => {
-    getSessionMock.mockResolvedValue(null);
-    mockHeaders({ "x-invoke-path": "/" });
-
-    await expect(requireSession()).rejects.toThrow("NEXT_REDIRECT");
-    expect(redirectMock).toHaveBeenCalledWith("/signin");
+    expect(redirectMock).toHaveBeenLastCalledWith("/signin");
   });
 });

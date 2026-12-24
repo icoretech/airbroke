@@ -1,6 +1,5 @@
 // components/remark/RemarkThread.tsx
 
-import { headers } from "next/headers";
 import {
   Empty,
   EmptyDescription,
@@ -8,7 +7,8 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Separator } from "@/components/ui/separator";
-import { getAuth } from "@/lib/auth";
+import { requireSession } from "@/lib/auth/requireSession";
+import { toIssueTrackerUrl, toRepositoryWebUrl } from "@/lib/gitProvider";
 import { getProjectById } from "@/lib/queries/projects";
 import {
   getRemarksByNoticeId,
@@ -66,21 +66,21 @@ export default async function RemarkThread({
   occurrenceId,
   projectId,
 }: RemarkThreadProps) {
-  const [session, project, remarks] = await Promise.all([
-    getAuth().api.getSession({ headers: await headers() }),
+  const { user } = await requireSession();
+  const [project, remarks] = await Promise.all([
     getProjectById(projectId),
     occurrenceId
       ? getRemarksByOccurrenceId(occurrenceId, noticeId)
       : getRemarksByNoticeId(noticeId),
   ]);
 
-  const userId = session?.user?.id ?? "";
-  const userName = session?.user?.name ?? "User";
-  const userImage = session?.user?.image ?? null;
+  const userId = user.id;
+  const userName = user.name || "User";
+  const userImage = user.image ?? null;
 
   const autolinkCtx: AutolinkContext = {
-    repoUrl: project?.repo_url ?? null,
-    repoIssueTracker: project?.repo_issue_tracker ?? null,
+    repoUrl: toRepositoryWebUrl(project?.repo_url),
+    repoIssueTracker: toIssueTrackerUrl(project?.repo_issue_tracker),
   };
 
   const noticeRemarks = remarks.filter((r) => r.occurrence_id === null);

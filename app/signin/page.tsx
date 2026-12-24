@@ -1,16 +1,22 @@
 // app/signin/page.tsx
 //
-// No auth runtime import here — the proxy handles redirecting authenticated
-// users to /projects, so this page only needs the provider list.
+// The auth runtime is only used when a session cookie is present, so visitors
+// without one still get the page (and its provider list) without a database.
 
-import { cookies } from "next/headers";
+import { getSessionCookie } from "better-auth/cookies";
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { getAuth } from "@/lib/auth";
 import { getSerializedProviders } from "@/lib/auth/providers";
 import {
   SIGN_IN_RETURN_PATH_COOKIE_NAME,
   safeRelativeReturnPath,
 } from "@/lib/auth/signInReturnPath";
+import { getSingleSearchParam } from "@/lib/routing/routeSearchParams";
 import SignInPageClient from "./SignInPageClient";
+import { signInErrorMessage } from "./signInErrorMessage";
+import type { Route } from "next";
 
 export default async function SignInPage(props: PageProps<"/signin">) {
   await connection();
@@ -19,16 +25,28 @@ export default async function SignInPage(props: PageProps<"/signin">) {
     props.searchParams,
     cookies(),
   ]);
+  // The proxy stores the destination in a cookie. requireSession() cannot set
+  // cookies while rendering, so it passes the destination in the URL instead.
   const callbackUrl = safeRelativeReturnPath(
-    cookieStore.get(SIGN_IN_RETURN_PATH_COOKIE_NAME)?.value,
+    getSingleSearchParam(searchParams, "callbackUrl") ??
+      cookieStore.get(SIGN_IN_RETURN_PATH_COOKIE_NAME)?.value,
   );
-  const showError = Boolean(searchParams.error);
+
+  const requestHeaders = await headers();
+  if (
+    getSessionCookie(requestHeaders) &&
+    (await getAuth().api.getSession({ headers: requestHeaders }))
+  ) {
+    redirect(callbackUrl as Route);
+  }
 
   return (
     <SignInPageClient
       providers={providers}
       callbackUrl={callbackUrl}
-      showError={showError}
+      errorMessage={signInErrorMessage(
+        getSingleSearchParam(searchParams, "error"),
+      )}
     />
   );
 }

@@ -132,7 +132,9 @@ describe("RemarkThread grouping", () => {
   test.each([undefined, "occurrence-1"])(
     "empty thread %s retains the Empty state and fallback form identity",
     async (occurrenceId) => {
-      sessionQuery.mockResolvedValue(null);
+      sessionQuery.mockResolvedValue({
+        user: { id: "user-1", name: "", image: null },
+      });
       const html = renderToStaticMarkup(
         await RemarkThread({
           noticeId: "notice-1",

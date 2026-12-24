@@ -56,9 +56,8 @@ vi.mock("@/components/occurrence/Backtrace", () => ({
 vi.mock("@/components/occurrence/BookmarkButton", () => ({
   default: () => <div />,
 }));
-vi.mock("@/components/occurrence/Context", () => ({
-  default: () => <div />,
-}));
+const contextMock = vi.hoisted(() => vi.fn((_props: object) => null));
+vi.mock("@/components/occurrence/Context", () => ({ default: contextMock }));
 vi.mock("@/components/occurrence/Environment", () => ({
   default: () => <div />,
 }));
@@ -85,6 +84,19 @@ import Occurrence from "@/app/occurrences/[occurrence_id]/page";
 import { getOccurrenceById } from "@/lib/queries/occurrences";
 
 describe("Occurrence", () => {
+  test("sends only the context to the client context panel", async () => {
+    renderToStaticMarkup(
+      await Occurrence({
+        params: Promise.resolve({ occurrence_id: "occurrence-1" }),
+        searchParams: Promise.resolve({ tab: "context" }),
+      }),
+    );
+
+    expect(contextMock.mock.calls[0]?.[0]).toEqual({
+      context: { request: { path: "/sample" } },
+    });
+  });
+
   test("keeps empty data sections reachable by their native URL links", async () => {
     const occurrence = await getOccurrenceById("occurrence-1");
     if (!occurrence) throw new Error("Missing fixture");

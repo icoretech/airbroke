@@ -25,9 +25,17 @@ describe("proxy route protection", () => {
     expect(res.headers.get("location")).toBeNull();
   });
 
-  it("allows /signin without a session", () => {
-    const res = proxy(makeRequest("/signin"));
+  it.each([
+    ["without a session cookie", undefined],
+    ["with a stale session cookie", "expired_or_forged"],
+  ])("leaves /signin reachable %s", (_label, sessionToken) => {
+    // Bouncing /signin on cookie presence loops with requireSession(), which
+    // sends an invalid session back to /signin.
+    const res = proxy(makeRequest("/signin", "", sessionToken));
     expect(res.headers.get("location")).toBeNull();
+    expect(unstable_doesMiddlewareMatch({ config, url: "/signin" })).toBe(
+      false,
+    );
   });
 
   it("redirects /projects to /signin with a return path cookie when no session", () => {
@@ -65,6 +73,17 @@ describe("proxy route protection", () => {
   it("allows /projects with a valid session cookie", () => {
     const res = proxy(makeRequest("/projects", "", "session_token_value"));
     expect(res.headers.get("location")).toBeNull();
+  });
+
+  it("forwards the requested path and overwrites one sent by the client", () => {
+    const request = makeRequest("/notices/n1", "?status=all", "token");
+    request.headers.set("x-airbroke-path", "/projects/other");
+
+    const res = proxy(request);
+
+    expect(res.headers.get("x-middleware-request-x-airbroke-path")).toBe(
+      "/notices/n1?status=all",
+    );
   });
 
   it("allows nested paths with a valid session cookie", () => {
@@ -109,13 +128,12 @@ describe("proxy route protection", () => {
   });
 
   it.each([
-    "/signin",
     "/projects",
     "/projects/abc/edit",
     "/bookmarks",
     "/notices/abc",
     "/occurrences/abc?tab=session&q=foo",
-  ])("matches the protected page or sign-in route %s", (url) => {
+  ])("matches the protected page %s", (url) => {
     expect(unstable_doesMiddlewareMatch({ config, url })).toBe(true);
   });
 

@@ -3,6 +3,7 @@ import Loading from "@/app/loading";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import { AppShell } from "@/components/layout/AppShell";
 import { EditProjectButton } from "@/components/project/EditProjectButton";
+import { requireSession } from "@/lib/auth/requireSession";
 import { db } from "@/lib/db";
 import { buildNoticeCrumbsById } from "@/lib/routing/breadcrumbs";
 
@@ -20,6 +21,7 @@ async function NoticeLayoutContent({
   children,
   params,
 }: LayoutProps<"/notices/[notice_id]">) {
+  await requireSession();
   const { notice_id } = await params;
   const getProjectIdForNotice = cache(async (id: string) => {
     const n = await db.notice.findUnique({

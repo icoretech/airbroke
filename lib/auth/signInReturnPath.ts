@@ -1,6 +1,9 @@
 export const SIGN_IN_RETURN_PATH_COOKIE_NAME = "airbroke-signin-return";
 export const SIGN_IN_RETURN_PATH_COOKIE_MAX_AGE_SECONDS = 300;
 
+/** Set by proxy.ts on every request it lets through to a protected page. */
+export const REQUESTED_PATH_HEADER = "x-airbroke-path";
+
 export function isProtectedPagePath(pathname: string): boolean {
   return /^\/(projects|bookmarks|notices|occurrences)(\/|$)/.test(pathname);
 }

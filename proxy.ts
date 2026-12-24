@@ -5,6 +5,7 @@ import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse } from "next/server";
 import {
   isProtectedPagePath,
+  REQUESTED_PATH_HEADER,
   SIGN_IN_RETURN_PATH_COOKIE_MAX_AGE_SECONDS,
   SIGN_IN_RETURN_PATH_COOKIE_NAME,
 } from "@/lib/auth/signInReturnPath";
@@ -12,28 +13,21 @@ import type { NextRequest } from "next/server";
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const sessionCookie = getSessionCookie(request);
-
-  // Redirect authenticated users away from /signin → /projects
-  if (pathname === "/signin") {
-    if (sessionCookie) {
-      return NextResponse.redirect(new URL("/projects", request.url));
-    }
-    return NextResponse.next();
-  }
 
   if (!isProtectedPagePath(pathname)) {
     return NextResponse.next();
   }
 
+  const { search } = request.nextUrl;
+  const fullPath = search ? `${pathname}${search}` : pathname;
+
   // Optimistic cookie-presence check only. Full session validation happens
-  // server-side via requireSession() in AppShell and protected pages.
-  // All protected pages/layouts MUST call requireSession() or
-  // getAuth().api.getSession() for actual session validation.
-  if (!sessionCookie) {
+  // server-side: every protected page, layout and generateMetadata MUST await
+  // requireSession() before reading data. /signin is deliberately not matched:
+  // only the page can tell a live session from a stale cookie, and redirecting
+  // on presence alone would loop between /signin and /projects.
+  if (!getSessionCookie(request)) {
     const signInUrl = new URL("/signin", request.url);
-    const { search } = request.nextUrl;
-    const fullPath = search ? `${pathname}${search}` : pathname;
     const response = NextResponse.redirect(signInUrl);
     response.cookies.set(SIGN_IN_RETURN_PATH_COOKIE_NAME, fullPath, {
       httpOnly: true,
@@ -45,12 +39,15 @@ export function proxy(request: NextRequest) {
     return response;
   }
 
-  return NextResponse.next();
+  // Server components do not know the requested URL. Always overwrite the
+  // header, so that a value sent by the client never gets through.
+  const headers = new Headers(request.headers);
+  headers.set(REQUESTED_PATH_HEADER, fullPath);
+  return NextResponse.next({ request: { headers } });
 }
 
 export const config = {
   matcher: [
-    "/signin",
     "/projects/:path*",
     "/bookmarks/:path*",
     "/notices/:path*",

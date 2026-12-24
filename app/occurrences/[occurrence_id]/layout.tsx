@@ -3,6 +3,7 @@ import Loading from "@/app/loading";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import { AppShell } from "@/components/layout/AppShell";
 import { EditProjectButton } from "@/components/project/EditProjectButton";
+import { requireSession } from "@/lib/auth/requireSession";
 import { db } from "@/lib/db";
 import { buildOccurrenceCrumbsById } from "@/lib/routing/breadcrumbs";
 
@@ -20,6 +21,7 @@ async function OccurrenceLayoutContent({
   children,
   params,
 }: LayoutProps<"/occurrences/[occurrence_id]">) {
+  await requireSession();
   const { occurrence_id } = await params;
   const getProjectIdForOccurrence = cache(async (id: string) => {
     const o = await db.occurrence.findUnique({

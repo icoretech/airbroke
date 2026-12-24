@@ -15,6 +15,9 @@ import {
 } from "@/lib/routing/breadcrumbs";
 import type { ReactNode } from "react";
 
+vi.mock("@/lib/auth/requireSession", () => ({
+  requireSession: async () => ({ user: { id: "user-1" } }),
+}));
 vi.mock("@/lib/routing/breadcrumbs", () => ({
   buildBookmarksCrumbs: vi.fn(() => []),
   buildProjectCrumbsById: vi.fn(),
