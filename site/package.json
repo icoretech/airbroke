@@ -15,7 +15,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@fontsource/archivo": "5.3.1",
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
