@@ -4,6 +4,7 @@ import {
   formatOccurrenceSummary,
 } from "@/lib/mcp/readModels/occurrenceSummary";
 import { resolveProjectReferenceOrThrow } from "@/lib/mcp/readModels/projectResolution";
+import { escapeLike } from "@/lib/queries/escapeLike";
 import type { ProjectSummary } from "@/lib/mcp/readModels/projectResolution";
 import type { SearchArgs } from "@/lib/mcp/tools/schemas";
 import type { Prisma } from "@/prisma/generated/client";
@@ -16,6 +17,7 @@ export async function searchReadModel(args: SearchArgs) {
       .project;
   }
 
+  const query = escapeLike(args.query);
   const where: Prisma.OccurrenceWhereInput = {
     ...(args.include_resolved ? {} : { resolved_at: null }),
     ...(resolvedProject || args.env || args.organization
@@ -27,7 +29,7 @@ export async function searchReadModel(args: SearchArgs) {
               ? {
                   project: {
                     organization: {
-                      equals: args.organization,
+                      equals: escapeLike(args.organization),
                       mode: "insensitive",
                     },
                   },
@@ -37,21 +39,21 @@ export async function searchReadModel(args: SearchArgs) {
         }
       : {}),
     OR: [
-      { message: { contains: args.query, mode: "insensitive" } },
+      { message: { contains: query, mode: "insensitive" } },
       {
         notice: {
-          kind: { contains: args.query, mode: "insensitive" },
+          kind: { contains: query, mode: "insensitive" },
         },
       },
       {
         notice: {
-          env: { contains: args.query, mode: "insensitive" },
+          env: { contains: query, mode: "insensitive" },
         },
       },
       {
         notice: {
           project: {
-            name: { contains: args.query, mode: "insensitive" },
+            name: { contains: query, mode: "insensitive" },
           },
         },
       },
@@ -59,7 +61,7 @@ export async function searchReadModel(args: SearchArgs) {
         notice: {
           project: {
             organization: {
-              contains: args.query,
+              contains: query,
               mode: "insensitive",
             },
           },
@@ -70,7 +72,7 @@ export async function searchReadModel(args: SearchArgs) {
 
   const rawMatches = await db.occurrence.findMany({
     where,
-    orderBy: [{ updated_at: "desc" }, { seen_count: "desc" }],
+    orderBy: [{ updated_at: "desc" }, { seen_count: "desc" }, { id: "desc" }],
     take: args.limit,
     skip: args.offset,
     select: buildOccurrenceSelect(args.include_details, true, true),

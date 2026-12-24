@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { McpReadModelError } from "@/lib/mcp/readModels/errors";
+import { escapeLike } from "@/lib/queries/escapeLike";
 import { Prisma } from "@/prisma/generated/client";
 
 export const PROJECT_SUMMARY_SELECT = {
@@ -40,6 +41,9 @@ export type ResolvedProjectReference = Extract<
   ProjectResolution,
   { status: "resolved" }
 >;
+
+const MAX_PARTIAL_MATCHES = 10;
+const MAX_CANDIDATES = 5;
 
 type ProjectMatchKind = ResolvedProjectReference["matched_by"];
 
@@ -88,6 +92,66 @@ export function projectNotFound(projectId: string): McpReadModelError {
   return new McpReadModelError("Project not found", { project_id: projectId });
 }
 
+async function findExactProject(
+  name: string,
+  composite: { organization: string; name: string } | null,
+): Promise<ProjectResolution | null> {
+  const sameName = await db.project.findUnique({
+    where: { name },
+    select: PROJECT_SUMMARY_SELECT,
+  });
+  if (sameName) {
+    return { status: "resolved", project: sameName, matched_by: "name_exact" };
+  }
+
+  // Names are unique only when case matters, so this can find several projects.
+  const matches = await db.project.findMany({
+    where: {
+      OR: [
+        {
+          name: {
+            equals: escapeLike(name),
+            mode: Prisma.QueryMode.insensitive,
+          },
+        },
+        ...(composite
+          ? [
+              {
+                organization: {
+                  equals: escapeLike(composite.organization),
+                  mode: Prisma.QueryMode.insensitive,
+                },
+                name: {
+                  equals: escapeLike(composite.name),
+                  mode: Prisma.QueryMode.insensitive,
+                },
+              },
+            ]
+          : []),
+      ],
+    },
+    orderBy: [{ organization: "asc" }, { name: "asc" }],
+    take: MAX_CANDIDATES,
+    select: PROJECT_SUMMARY_SELECT,
+  });
+
+  if (matches.length === 0) {
+    return null;
+  }
+  if (matches.length > 1) {
+    return { status: "ambiguous", candidates: matches };
+  }
+  return {
+    status: "resolved",
+    project: matches[0],
+    matched_by:
+      normalizeProjectReference(matches[0].name) ===
+      normalizeProjectReference(name)
+        ? "name_exact"
+        : "org_name_exact",
+  };
+}
+
 export async function resolveProjectReference(
   projectRef: string,
 ): Promise<ProjectResolution> {
@@ -105,21 +169,26 @@ export async function resolveProjectReference(
   }
 
   const trimmed = projectRef.trim();
-  const normalized = normalizeProjectReference(trimmed);
   const composite = splitProjectReference(trimmed);
 
+  const exactMatch = await findExactProject(trimmed, composite);
+  if (exactMatch) {
+    return exactMatch;
+  }
+
+  const normalized = normalizeProjectReference(trimmed);
   const candidates = await db.project.findMany({
     where: {
       OR: [
         {
           name: {
-            contains: trimmed,
+            contains: escapeLike(trimmed),
             mode: Prisma.QueryMode.insensitive,
           },
         },
         {
           organization: {
-            contains: trimmed,
+            contains: escapeLike(trimmed),
             mode: Prisma.QueryMode.insensitive,
           },
         },
@@ -129,13 +198,13 @@ export async function resolveProjectReference(
                 AND: [
                   {
                     organization: {
-                      contains: composite.organization,
+                      contains: escapeLike(composite.organization),
                       mode: Prisma.QueryMode.insensitive,
                     },
                   },
                   {
                     name: {
-                      contains: composite.name,
+                      contains: escapeLike(composite.name),
                       mode: Prisma.QueryMode.insensitive,
                     },
                   },
@@ -146,7 +215,7 @@ export async function resolveProjectReference(
       ],
     },
     orderBy: [{ organization: "asc" }, { name: "asc" }],
-    take: 10,
+    take: MAX_PARTIAL_MATCHES + 1,
     select: PROJECT_SUMMARY_SELECT,
   });
 
@@ -160,22 +229,11 @@ export async function resolveProjectReference(
       const candidateOrganization = normalizeProjectReference(
         candidate.organization,
       );
-      const candidateComposite = `${candidateOrganization}/${candidateName}`;
 
       let score = 0;
       let matchedBy: ProjectMatchKind = "name_contains";
 
-      if (candidateName === normalized) {
-        score = 100;
-        matchedBy = "name_exact";
-      } else if (
-        composite &&
-        candidateComposite ===
-          `${normalizeProjectReference(composite.organization)}/${normalizeProjectReference(composite.name)}`
-      ) {
-        score = 95;
-        matchedBy = "org_name_exact";
-      } else if (candidateName.startsWith(normalized)) {
+      if (candidateName.startsWith(normalized)) {
         score = 80;
         matchedBy = "name_prefix";
       } else if (candidateName.includes(normalized)) {
@@ -194,7 +252,7 @@ export async function resolveProjectReference(
         candidateName.includes(normalizeProjectReference(composite.name))
       ) {
         score = Math.max(score, 95);
-        matchedBy = "org_name_exact";
+        matchedBy = "name_contains";
       }
 
       return {
@@ -211,7 +269,11 @@ export async function resolveProjectReference(
   const top = scored[0];
   const equallyStrong = scored.filter((item) => item.score === top.score);
 
-  if (top && top.score >= 70 && equallyStrong.length === 1) {
+  if (
+    candidates.length <= MAX_PARTIAL_MATCHES &&
+    top.score >= 70 &&
+    equallyStrong.length === 1
+  ) {
     return {
       status: "resolved",
       project: top.candidate,
@@ -221,7 +283,7 @@ export async function resolveProjectReference(
 
   return {
     status: "ambiguous",
-    candidates: scored.slice(0, 5).map((item) => item.candidate),
+    candidates: scored.slice(0, MAX_CANDIDATES).map((item) => item.candidate),
   };
 }
 

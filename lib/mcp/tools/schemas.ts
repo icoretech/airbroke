@@ -1,8 +1,15 @@
 import { z } from "zod";
 
+// PostgreSQL text cannot contain NUL, so a query with one would fail.
+const withoutNul = (value: string) => !value.includes("\0");
+const NUL_MESSAGE = "Must not contain NUL characters";
+
+const idArg = z.string().min(1).refine(withoutNul, NUL_MESSAGE);
+const textArg = z.string().trim().min(1).refine(withoutNul, NUL_MESSAGE);
+
 export const ListProjectsArgsSchema = z.strictObject({
-  search: z.string().trim().min(1).optional(),
-  organization: z.string().trim().min(1).optional(),
+  search: textArg.optional(),
+  organization: textArg.optional(),
   includePaused: z.boolean().optional().default(true),
   limit: z.coerce.number().int().min(1).max(200).optional().default(50),
   offset: z.coerce.number().int().min(0).max(10_000).optional().default(0),
@@ -11,15 +18,15 @@ export const ListProjectsArgsSchema = z.strictObject({
 export type ListProjectsArgs = z.infer<typeof ListProjectsArgsSchema>;
 
 export const GetProjectArgsSchema = z.strictObject({
-  project_id: z.string().min(1),
+  project_id: idArg,
 });
 
 export type GetProjectArgs = z.infer<typeof GetProjectArgsSchema>;
 
 export const ListNoticesArgsSchema = z.strictObject({
-  project_id: z.string().min(1),
-  search: z.string().trim().min(1).optional(),
-  filter_by_env: z.string().trim().min(1).optional(),
+  project_id: idArg,
+  search: textArg.optional(),
+  filter_by_env: textArg.optional(),
   include_project: z.boolean().optional().default(false),
   include_resolved: z.boolean().optional().default(true),
   sort_attr: z
@@ -34,7 +41,7 @@ export const ListNoticesArgsSchema = z.strictObject({
 export type ListNoticesArgs = z.infer<typeof ListNoticesArgsSchema>;
 
 export const GetNoticeArgsSchema = z.strictObject({
-  notice_id: z.string().min(1),
+  notice_id: idArg,
   include_project: z.boolean().optional().default(true),
   include_occurrence_details: z.boolean().optional().default(true),
   include_resolved: z.boolean().optional().default(true),
@@ -52,8 +59,8 @@ export const GetNoticeArgsSchema = z.strictObject({
 export type GetNoticeArgs = z.infer<typeof GetNoticeArgsSchema>;
 
 export const ListOccurrencesArgsSchema = z.strictObject({
-  notice_id: z.string().min(1),
-  search: z.string().trim().min(1).optional(),
+  notice_id: idArg,
+  search: textArg.optional(),
   include_resolved: z.boolean().optional().default(true),
   include_details: z.boolean().optional().default(false),
   include_notice: z.boolean().optional().default(false),
@@ -77,7 +84,7 @@ export const ListOccurrencesArgsSchema = z.strictObject({
 export type ListOccurrencesArgs = z.infer<typeof ListOccurrencesArgsSchema>;
 
 export const GetOccurrenceArgsSchema = z.strictObject({
-  occurrence_id: z.string().min(1),
+  occurrence_id: idArg,
   include_notice: z.boolean().optional().default(true),
   include_project: z.boolean().optional().default(true),
 });
@@ -85,10 +92,10 @@ export const GetOccurrenceArgsSchema = z.strictObject({
 export type GetOccurrenceArgs = z.infer<typeof GetOccurrenceArgsSchema>;
 
 export const SearchArgsSchema = z.strictObject({
-  query: z.string().trim().min(1),
-  organization: z.string().trim().min(1).optional(),
-  project_id: z.string().min(1).optional(),
-  env: z.string().trim().min(1).optional(),
+  query: textArg,
+  organization: textArg.optional(),
+  project_id: idArg.optional(),
+  env: textArg.optional(),
   include_resolved: z.boolean().optional().default(true),
   include_details: z.boolean().optional().default(false),
   backtrace_frames: z.coerce
@@ -105,15 +112,12 @@ export const SearchArgsSchema = z.strictObject({
 export type SearchArgs = z.infer<typeof SearchArgsSchema>;
 
 export const GetSetupGuideArgsSchema = z.strictObject({
-  project_id: z.string().min(1).optional(),
+  project_id: idArg.optional(),
   sdk: z
     .enum(["airbrake", "sentry"])
     .optional()
     .describe("Filter by SDK family: 'airbrake' or 'sentry'. Omit for all."),
-  framework: z
-    .string()
-    .trim()
-    .min(1)
+  framework: textArg
     .optional()
     .describe(
       "Filter by framework/language name (case-insensitive partial match, e.g. 'ruby', 'node', 'python', 'go', 'sentry browser').",

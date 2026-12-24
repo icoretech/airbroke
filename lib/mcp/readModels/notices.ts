@@ -5,6 +5,7 @@ import {
   formatOccurrenceSummary,
 } from "@/lib/mcp/readModels/occurrenceSummary";
 import { resolveProjectReferenceOrThrow } from "@/lib/mcp/readModels/projectResolution";
+import { escapeLike } from "@/lib/queries/escapeLike";
 import type { GetNoticeArgs, ListNoticesArgs } from "@/lib/mcp/tools/schemas";
 import type { Prisma } from "@/prisma/generated/client";
 
@@ -15,14 +16,14 @@ export async function listNoticesReadModel(args: ListNoticesArgs) {
     project_id: resolution.project.id,
     ...(args.filter_by_env ? { env: args.filter_by_env } : {}),
     ...(args.search
-      ? { kind: { contains: args.search, mode: "insensitive" } }
+      ? { kind: { contains: escapeLike(args.search), mode: "insensitive" } }
       : {}),
     ...(args.include_resolved ? {} : { resolved_at: null }),
   };
 
   const notices = await db.notice.findMany({
     where,
-    orderBy: { [args.sort_attr]: args.sort_dir },
+    orderBy: [{ [args.sort_attr]: args.sort_dir }, { id: args.sort_dir }],
     take: args.limit,
     skip: args.offset,
     select: args.include_project

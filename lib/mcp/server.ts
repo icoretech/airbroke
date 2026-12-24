@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { createMcpHandler, withMcpAuth } from "mcp-handler";
 import { NextResponse } from "next/server";
-import { corsHeaders } from "@/lib/cors";
+import { corsHeadersForOrigin } from "@/lib/cors";
 import { buildToolError, buildToolSuccess, MCP_TOOLS } from "@/lib/mcp/tools";
 import type { NextRequest } from "next/server";
 import type { McpToolResult } from "@/lib/mcp/tools";
@@ -30,7 +30,7 @@ function jsonResponse(
 ) {
   return NextResponse.json(body, {
     status,
-    headers: corsHeaders(req.headers),
+    headers: mcpCorsHeaders(req),
   });
 }
 
@@ -52,7 +52,7 @@ function jsonRpcError(
 
 function withCors(req: NextRequest, response: Response): Response {
   const headers = new Headers(response.headers);
-  for (const [key, value] of Object.entries(corsHeaders(req.headers))) {
+  for (const [key, value] of Object.entries(mcpCorsHeaders(req))) {
     headers.set(key, value);
   }
 
@@ -95,25 +95,27 @@ function getConfiguredAllowedOrigins(): string[] {
   });
 }
 
-function getRequestOrigin(req: NextRequest): string | null {
-  const origin = req.nextUrl.origin;
-  if (!origin || origin === "null") {
-    return null;
-  }
-  return origin;
-}
-
 function isAllowedOrigin(req: NextRequest, origin: string): boolean {
   const configured = getConfiguredAllowedOrigins();
   if (configured.length > 0) {
     return configured.includes(origin);
   }
 
-  const requestOrigin = getRequestOrigin(req);
-  if (!requestOrigin) {
-    return false;
-  }
-  return origin === requestOrigin;
+  // nextUrl is built from the server's bind address, so the public origin comes
+  // from BETTER_AUTH_URL. Host and X-Forwarded-* are caller-controlled.
+  const sameOrigins = [
+    URL.parse(process.env.BETTER_AUTH_URL ?? "")?.origin,
+    req.nextUrl.origin,
+  ];
+  return origin !== "null" && sameOrigins.includes(origin);
+}
+
+function mcpCorsHeaders(req: NextRequest): Record<string, string> {
+  const origin = req.headers.get("origin");
+  return corsHeadersForOrigin(
+    req.headers,
+    origin && isAllowedOrigin(req, origin) ? origin : null,
+  );
 }
 
 async function verifyMcpToken(
@@ -257,6 +259,6 @@ export async function handleMcpDelete(req: NextRequest) {
 export async function handleMcpOptions(req: NextRequest) {
   return new NextResponse("", {
     status: 200,
-    headers: corsHeaders(req.headers),
+    headers: mcpCorsHeaders(req),
   });
 }

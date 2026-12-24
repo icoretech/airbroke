@@ -17,25 +17,7 @@ type SnippetOutput = {
   code: string;
 };
 
-function resolveConfiguredBaseUrl(): { host: string; origin: string } {
-  const baseUrl = process.env.BETTER_AUTH_URL;
-  if (!baseUrl) {
-    return {
-      host: "your-airbroke-host.example.com",
-      origin: "https://your-airbroke-host.example.com",
-    };
-  }
-
-  try {
-    const url = new URL(baseUrl);
-    return { host: url.host, origin: url.origin };
-  } catch {
-    return {
-      host: "your-airbroke-host.example.com",
-      origin: "https://your-airbroke-host.example.com",
-    };
-  }
-}
+const PLACEHOLDER_BASE_URL = "https://your-airbroke-host.example.com";
 
 function applyTemplateReplacements(
   template: string,
@@ -103,7 +85,13 @@ function collectSnippets(
 }
 
 export async function getSetupGuideReadModel(args: GetSetupGuideArgs) {
-  let { host, origin } = resolveConfiguredBaseUrl();
+  // "airbroke.example.com:3000" parses too, with the host as its scheme.
+  const parsedUrl = URL.parse(process.env.BETTER_AUTH_URL ?? "");
+  const configuredUrl =
+    parsedUrl && ["http:", "https:"].includes(parsedUrl.protocol)
+      ? parsedUrl
+      : null;
+  const { host, origin } = configuredUrl ?? new URL(PLACEHOLDER_BASE_URL);
   let projectKey = "{YOUR_PROJECT_API_KEY}";
   let projectId = "{YOUR_PROJECT_ID}";
   let matchedBy: string | null = null;
@@ -123,7 +111,6 @@ export async function getSetupGuideReadModel(args: GetSetupGuideArgs) {
 
     projectKey = project.api_key;
     projectId = project.id;
-    ({ host, origin } = resolveConfiguredBaseUrl());
   }
 
   const replacements: Record<string, string> = {
@@ -137,12 +124,16 @@ export async function getSetupGuideReadModel(args: GetSetupGuideArgs) {
     project_id: projectId === "{YOUR_PROJECT_ID}" ? null : projectId,
     requested_project_id: args.project_id ?? null,
     matched_by: matchedBy,
-    has_real_credentials: Boolean(args.project_id),
+    has_real_credentials: Boolean(args.project_id && configuredUrl),
     snippets: collectSnippets(args, replacements),
     guidance:
       "Airbroke collects errors only. Each snippet disables non-error SDK " +
       "features (APM, tracing, remote config, session replay, etc.). " +
       "SDKs add new telemetry over time — verify the snippet against the " +
-      "SDK version in use and disable any newer non-error features.",
+      "SDK version in use and disable any newer non-error features." +
+      (configuredUrl
+        ? ""
+        : " The Airbroke host in these snippets is a placeholder: set " +
+          "BETTER_AUTH_URL on the Airbroke server to its public URL."),
   };
 }

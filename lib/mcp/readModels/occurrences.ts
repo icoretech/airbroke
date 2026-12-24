@@ -4,6 +4,7 @@ import {
   buildOccurrenceSelect,
   formatOccurrenceSummary,
 } from "@/lib/mcp/readModels/occurrenceSummary";
+import { escapeLike } from "@/lib/queries/escapeLike";
 import type {
   GetOccurrenceArgs,
   ListOccurrencesArgs,
@@ -14,7 +15,7 @@ export async function listOccurrencesReadModel(args: ListOccurrencesArgs) {
   const where: Prisma.OccurrenceWhereInput = {
     notice_id: args.notice_id,
     ...(args.search
-      ? { message: { contains: args.search, mode: "insensitive" } }
+      ? { message: { contains: escapeLike(args.search), mode: "insensitive" } }
       : {}),
     ...(args.include_resolved ? {} : { resolved_at: null }),
   };
@@ -22,7 +23,7 @@ export async function listOccurrencesReadModel(args: ListOccurrencesArgs) {
   const includeNotice = args.include_notice || args.include_project;
   const rawOccurrences = await db.occurrence.findMany({
     where,
-    orderBy: { [args.sort_attr]: args.sort_dir },
+    orderBy: [{ [args.sort_attr]: args.sort_dir }, { id: args.sort_dir }],
     take: args.limit,
     skip: args.offset,
     select: buildOccurrenceSelect(

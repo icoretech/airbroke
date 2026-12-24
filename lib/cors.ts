@@ -29,11 +29,18 @@ function resolveAllowOrigin(
   return allowedOrigins.includes(requestOrigin) ? requestOrigin : null;
 }
 
+/** CORS headers for the collector endpoints (AIRBROKE_CORS_ORIGINS). */
 export function corsHeaders(headers: HeadersLike): Record<string, string> {
-  const allowedOrigins = parseAllowedOriginsEnv();
-  const requestOrigin = headers.get("origin");
-  const allowOrigin = resolveAllowOrigin(allowedOrigins, requestOrigin);
+  return corsHeadersForOrigin(
+    headers,
+    resolveAllowOrigin(parseAllowedOriginsEnv(), headers.get("origin")),
+  );
+}
 
+export function corsHeadersForOrigin(
+  headers: HeadersLike,
+  allowOrigin: string | null,
+): Record<string, string> {
   const requestedHeaders = headers.get("access-control-request-headers");
   const allowHeaders = requestedHeaders?.trim() || DEFAULT_ALLOW_HEADERS;
 

@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/db", () => ({
   db: {
@@ -25,12 +25,13 @@ vi.mock("@/lib/db", () => ({
 }));
 
 const { db } = await import("@/lib/db");
-const { POST } = await import("@/app/api/mcp/route");
+const { OPTIONS, POST } = await import("@/app/api/mcp/route");
 
 function buildRpcRequest(
   body: unknown,
   authorized = true,
   extraHeaders?: Record<string, string>,
+  url = "http://localhost/api/mcp",
 ): NextRequest {
   const headers = new Headers({
     "content-type": "application/json",
@@ -43,7 +44,7 @@ function buildRpcRequest(
     headers.set(name, value);
   }
 
-  return new NextRequest(new URL("http://localhost/api/mcp"), {
+  return new NextRequest(new URL(url), {
     method: "POST",
     headers,
     body: JSON.stringify(body),
@@ -115,6 +116,10 @@ describe("POST /api/mcp", () => {
     delete process.env.AIRBROKE_MCP_ALLOWED_ORIGINS;
   });
 
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   // ── Auth ──────────────────────────────────────────────────────────────
 
   describe("authentication", () => {
@@ -184,6 +189,87 @@ describe("POST /api/mcp", () => {
 
       const res = await POST(req);
       expect(res.status).toBe(200);
+    });
+
+    it("uses BETTER_AUTH_URL as the public origin behind a bind address", async () => {
+      vi.stubEnv("BETTER_AUTH_URL", "https://airbroke.example.com");
+      const send = (origin: string) =>
+        POST(
+          buildRpcRequest(
+            { jsonrpc: "2.0", id: 1, method: "initialize" },
+            true,
+            { origin, host: "evil.example" },
+            "http://0.0.0.0:3000/api/mcp",
+          ),
+        );
+
+      const allowed = await send("https://airbroke.example.com");
+      expect(allowed.status).toBe(200);
+      expect(allowed.headers.get("access-control-allow-origin")).toBe(
+        "https://airbroke.example.com",
+      );
+
+      const rejected = await send("http://evil.example");
+      expect(rejected.status).toBe(403);
+      expect(rejected.headers.get("access-control-allow-origin")).toBeNull();
+    });
+
+    it("rejects an opaque origin even when BETTER_AUTH_URL has none", async () => {
+      vi.stubEnv("BETTER_AUTH_URL", "localhost:3000");
+
+      const res = await POST(
+        buildRpcRequest({ jsonrpc: "2.0", id: 1, method: "initialize" }, true, {
+          origin: "null",
+        }),
+      );
+      expect(res.status).toBe(403);
+    });
+
+    it("sends CORS headers for the MCP allowlist, not the collector's", async () => {
+      vi.stubEnv("AIRBROKE_CORS_ORIGINS", "https://shop.example");
+      vi.stubEnv("AIRBROKE_MCP_ALLOWED_ORIGINS", "https://inspector.example");
+      const post = (origin: string) =>
+        POST(
+          buildRpcRequest({ jsonrpc: "2.0", id: 1, method: "ping" }, true, {
+            origin,
+          }),
+        );
+      const preflight = (origin: string) =>
+        OPTIONS(
+          new NextRequest("http://localhost/api/mcp", {
+            method: "OPTIONS",
+            headers: {
+              origin,
+              "access-control-request-headers":
+                "authorization, mcp-protocol-version",
+            },
+          }),
+        );
+
+      const options = await preflight("https://inspector.example");
+      expect(options.status).toBe(200);
+      expect(options.headers.get("access-control-allow-origin")).toBe(
+        "https://inspector.example",
+      );
+      expect(options.headers.get("access-control-allow-headers")).toBe(
+        "authorization, mcp-protocol-version",
+      );
+      expect(options.headers.get("vary")).toContain("Origin");
+
+      const allowed = await post("https://inspector.example");
+      expect(allowed.status).toBe(200);
+      expect(allowed.headers.get("access-control-allow-origin")).toBe(
+        "https://inspector.example",
+      );
+
+      const rejected = await post("https://shop.example");
+      expect(rejected.status).toBe(403);
+      expect(rejected.headers.get("access-control-allow-origin")).toBeNull();
+      expect(
+        (await preflight("https://shop.example")).headers.get(
+          "access-control-allow-origin",
+        ),
+      ).toBeNull();
     });
   });
 
@@ -283,6 +369,45 @@ describe("POST /api/mcp", () => {
           message: "Tool airbroke_unknown_tool not found",
         },
       });
+    });
+  });
+
+  // ── Failures ──────────────────────────────────────────────────────────
+
+  describe("failures", () => {
+    it.each([
+      ["PrismaClientKnownRequestError", 0],
+      ["Error", 1],
+    ])("hides the message of an unexpected %s", async (name, logCalls) => {
+      const log = vi.spyOn(console, "error").mockImplementation(() => {});
+      const failure = new Error("Can't reach database at db.internal.example");
+      failure.name = name;
+      vi.mocked(db.project.findMany).mockRejectedValueOnce(failure);
+
+      const res = await POST(callTool("airbroke_list_projects", {}));
+      const json = await parseMcpResponse(res);
+
+      expect(requireResult(json)).toMatchObject({
+        isError: true,
+        content: [{ type: "text", text: "Internal error" }],
+      });
+      expect(JSON.stringify(json)).not.toContain("db.internal.example");
+      // Prisma failures are logged by the client's own event handlers.
+      expect(log).toHaveBeenCalledTimes(logCalls);
+      expect(JSON.stringify(log.mock.calls)).not.toContain(
+        "db.internal.example",
+      );
+      log.mockRestore();
+    });
+
+    it("rejects NUL characters before querying the database", async () => {
+      const res = await POST(
+        callTool("airbroke_search", { query: "a\u0000b" }),
+      );
+      const text = JSON.stringify(await parseMcpResponse(res));
+
+      expect(text).toContain("Must not contain NUL characters");
+      expect(vi.mocked(db.occurrence.findMany)).not.toHaveBeenCalled();
     });
   });
 
@@ -412,32 +537,23 @@ describe("POST /api/mcp", () => {
     });
 
     it("resolves an unambiguous project name reference", async () => {
+      const project = {
+        id: "p1",
+        name: "sample-app",
+        organization: "Example Org",
+        paused: false,
+        notices_count: BigInt(7),
+        repo_provider: "github",
+        repo_branch: "main",
+        repo_issue_tracker: null,
+        repo_url: "https://github.com/example-org/sample-app",
+        created_at: new Date("2026-01-01T00:00:00.000Z"),
+        updated_at: new Date("2026-02-21T10:00:00.000Z"),
+      } as unknown as Awaited<ReturnType<typeof db.project.findUnique>>;
       vi.mocked(db.project.findUnique)
         .mockResolvedValueOnce(null)
-        .mockResolvedValueOnce({
-          id: "p1",
-          name: "sample-app",
-          organization: "Example Org",
-          paused: false,
-          notices_count: BigInt(7),
-          repo_provider: "github",
-          repo_branch: "main",
-          repo_issue_tracker: null,
-          repo_url: "https://github.com/example-org/sample-app",
-          created_at: new Date("2026-01-01T00:00:00.000Z"),
-          updated_at: new Date("2026-02-21T10:00:00.000Z"),
-        } as unknown as Awaited<ReturnType<typeof db.project.findUnique>>);
-      vi.mocked(db.project.findMany).mockResolvedValueOnce([
-        {
-          id: "p1",
-          name: "sample-app",
-          organization: "Example Org",
-          paused: false,
-          notices_count: BigInt(7),
-          created_at: new Date("2026-01-01T00:00:00.000Z"),
-          updated_at: new Date("2026-02-21T10:00:00.000Z"),
-        },
-      ] as unknown as Awaited<ReturnType<typeof db.project.findMany>>);
+        .mockResolvedValueOnce(project)
+        .mockResolvedValueOnce(project);
 
       const res = await POST(
         callTool("airbroke_get_project", { project_id: "sample-app" }),
@@ -457,27 +573,31 @@ describe("POST /api/mcp", () => {
     });
 
     it("returns candidate suggestions for ambiguous project references", async () => {
-      vi.mocked(db.project.findUnique).mockResolvedValueOnce(null);
-      vi.mocked(db.project.findMany).mockResolvedValueOnce([
-        {
-          id: "p1",
-          name: "ai-studio",
-          organization: "Example Org",
-          paused: false,
-          notices_count: BigInt(2),
-          created_at: new Date("2026-01-01T00:00:00.000Z"),
-          updated_at: new Date("2026-02-21T10:00:00.000Z"),
-        },
-        {
-          id: "p2",
-          name: "ai-editor",
-          organization: "Example Org",
-          paused: false,
-          notices_count: BigInt(1),
-          created_at: new Date("2026-01-01T00:00:00.000Z"),
-          updated_at: new Date("2026-02-21T10:00:00.000Z"),
-        },
-      ] as unknown as Awaited<ReturnType<typeof db.project.findMany>>);
+      vi.mocked(db.project.findUnique)
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(null);
+      vi.mocked(db.project.findMany)
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([
+          {
+            id: "p1",
+            name: "ai-studio",
+            organization: "Example Org",
+            paused: false,
+            notices_count: BigInt(2),
+            created_at: new Date("2026-01-01T00:00:00.000Z"),
+            updated_at: new Date("2026-02-21T10:00:00.000Z"),
+          },
+          {
+            id: "p2",
+            name: "ai-editor",
+            organization: "Example Org",
+            paused: false,
+            notices_count: BigInt(1),
+            created_at: new Date("2026-01-01T00:00:00.000Z"),
+            updated_at: new Date("2026-02-21T10:00:00.000Z"),
+          },
+        ] as unknown as Awaited<ReturnType<typeof db.project.findMany>>);
 
       const res = await POST(
         callTool("airbroke_get_project", { project_id: "ai" }),
@@ -546,6 +666,7 @@ describe("POST /api/mcp", () => {
       expect(res.status).toBe(200);
       expect(vi.mocked(db.notice.findMany).mock.calls[0]?.[0]).toMatchObject({
         where: { project_id: "p1" },
+        orderBy: [{ updated_at: "desc" }, { id: "desc" }],
         take: 10,
         skip: 1,
       });
@@ -734,6 +855,7 @@ describe("POST /api/mcp", () => {
         vi.mocked(db.occurrence.findMany).mock.calls[0]?.[0],
       ).toMatchObject({
         where: { notice_id: "n1" },
+        orderBy: [{ updated_at: "desc" }, { id: "desc" }],
         take: 5,
         skip: 3,
       });
@@ -1173,6 +1295,11 @@ describe("POST /api/mcp", () => {
       ).toMatchObject({
         take: 20,
         skip: 2,
+        orderBy: [
+          { updated_at: "desc" },
+          { seen_count: "desc" },
+          { id: "desc" },
+        ],
         where: {
           resolved_at: null,
           notice: {
@@ -1223,9 +1350,9 @@ describe("POST /api/mcp", () => {
     });
 
     it("resolves a human project reference before running search", async () => {
-      vi.mocked(db.project.findUnique).mockResolvedValueOnce(null);
-      vi.mocked(db.project.findMany).mockResolvedValueOnce([
-        {
+      vi.mocked(db.project.findUnique)
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({
           id: "p1",
           name: "sample-app",
           organization: "Example Org",
@@ -1233,8 +1360,7 @@ describe("POST /api/mcp", () => {
           notices_count: BigInt(4),
           created_at: new Date("2026-01-01T00:00:00.000Z"),
           updated_at: new Date("2026-02-21T10:00:00.000Z"),
-        },
-      ] as unknown as Awaited<ReturnType<typeof db.project.findMany>>);
+        } as unknown as Awaited<ReturnType<typeof db.project.findUnique>>);
       vi.mocked(db.occurrence.findMany).mockResolvedValueOnce([]);
 
       const res = await POST(
@@ -1345,7 +1471,7 @@ describe("POST /api/mcp", () => {
         api_key: "real-api-key-123",
       } as unknown as Awaited<ReturnType<typeof db.project.findUnique>>);
 
-      process.env.BETTER_AUTH_URL = "https://airbroke.example.com";
+      vi.stubEnv("BETTER_AUTH_URL", "https://airbroke.example.com");
 
       const res = await POST(
         callTool("airbroke_get_setup_guide", { project_id: "p1" }),
@@ -1366,19 +1492,39 @@ describe("POST /api/mcp", () => {
       expect(rubySnippet?.code).toContain("real-api-key-123");
       expect(rubySnippet?.code).toContain("https://airbroke.example.com");
       expect(rubySnippet?.code).not.toContain("{REPLACE_");
-
-      delete process.env.BETTER_AUTH_URL;
     });
+
+    it.each(["", "not a url", "airbroke.example.com:3000"])(
+      "reports a placeholder host when BETTER_AUTH_URL is %j",
+      async (baseUrl) => {
+        vi.mocked(db.project.findUnique).mockResolvedValue({
+          id: "p1",
+          api_key: "real-api-key-123",
+        } as unknown as Awaited<ReturnType<typeof db.project.findUnique>>);
+        vi.stubEnv("BETTER_AUTH_URL", baseUrl);
+
+        const res = await POST(
+          callTool("airbroke_get_setup_guide", { project_id: "p1" }),
+        );
+        const structured = requireStructuredContent(
+          await parseMcpResponse(res),
+        );
+
+        expect(structured).toMatchObject({
+          project_id: "p1",
+          has_real_credentials: false,
+          guidance: expect.stringContaining("BETTER_AUTH_URL"),
+        });
+        expect(JSON.stringify(structured.snippets)).toContain(
+          "your-airbroke-host.example.com",
+        );
+      },
+    );
 
     it("resolves real credentials from an unambiguous project name", async () => {
       vi.mocked(db.project.findUnique)
         .mockResolvedValueOnce(null)
         .mockResolvedValueOnce({
-          id: "p1",
-          api_key: "real-api-key-123",
-        } as unknown as Awaited<ReturnType<typeof db.project.findUnique>>);
-      vi.mocked(db.project.findMany).mockResolvedValueOnce([
-        {
           id: "p1",
           name: "sample-app",
           organization: "Example Org",
@@ -1386,8 +1532,11 @@ describe("POST /api/mcp", () => {
           notices_count: BigInt(4),
           created_at: new Date("2026-01-01T00:00:00.000Z"),
           updated_at: new Date("2026-02-21T10:00:00.000Z"),
-        },
-      ] as unknown as Awaited<ReturnType<typeof db.project.findMany>>);
+        } as unknown as Awaited<ReturnType<typeof db.project.findUnique>>)
+        .mockResolvedValueOnce({
+          id: "p1",
+          api_key: "real-api-key-123",
+        } as unknown as Awaited<ReturnType<typeof db.project.findUnique>>);
 
       const res = await POST(
         callTool("airbroke_get_setup_guide", { project_id: "sample-app" }),

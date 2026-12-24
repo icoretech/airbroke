@@ -112,6 +112,10 @@ export function buildOccurrenceSelect(
   return includeDetails ? occurrenceDetailSelect : occurrenceBaseSelect;
 }
 
+function firstString(...values: unknown[]): string | null {
+  return values.find((value) => typeof value === "string") ?? null;
+}
+
 export function formatOccurrenceSummary(
   occurrence: OccurrenceSummaryInput,
   options: {
@@ -140,10 +144,10 @@ export function formatOccurrenceSummary(
       "context" in occurrence ? asRecord(occurrence.context) : null;
 
     result.backtrace_preview = backtrace.slice(0, options.backtraceFrames);
-    result.severity =
-      typeof context?.severity === "string" ? context.severity : null;
-    result.language =
-      typeof context?.language === "string" ? context.language : null;
+    // Airbrake notices carry severity and language; Sentry events carry level
+    // and platform.
+    result.severity = firstString(context?.severity, context?.level);
+    result.language = firstString(context?.language, context?.platform);
     if (context?.environment !== undefined) {
       result.context_environment = context.environment;
     }

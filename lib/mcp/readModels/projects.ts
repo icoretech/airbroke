@@ -1,9 +1,11 @@
 import { db } from "@/lib/db";
+import { toIssueTrackerUrl, toRepositoryWebUrl } from "@/lib/gitProvider";
 import {
   PROJECT_SUMMARY_SELECT,
   projectNotFound,
   resolveProjectReferenceOrThrow,
 } from "@/lib/mcp/readModels/projectResolution";
+import { escapeLike } from "@/lib/queries/escapeLike";
 import type { GetProjectArgs, ListProjectsArgs } from "@/lib/mcp/tools/schemas";
 import type { Prisma } from "@/prisma/generated/client";
 
@@ -11,13 +13,18 @@ export async function listProjectsReadModel(args: ListProjectsArgs) {
   const where: Prisma.ProjectWhereInput = {};
   if (args.search) {
     where.OR = [
-      { name: { contains: args.search, mode: "insensitive" } },
-      { organization: { contains: args.search, mode: "insensitive" } },
+      { name: { contains: escapeLike(args.search), mode: "insensitive" } },
+      {
+        organization: {
+          contains: escapeLike(args.search),
+          mode: "insensitive",
+        },
+      },
     ];
   }
   if (args.organization) {
     where.organization = {
-      contains: args.organization,
+      contains: escapeLike(args.organization),
       mode: "insensitive",
     };
   }
@@ -61,7 +68,12 @@ export async function getProjectReadModel(args: GetProjectArgs) {
   }
 
   return {
-    project,
+    // Older rows may hold clone URLs with embedded credentials.
+    project: {
+      ...project,
+      repo_url: toRepositoryWebUrl(project.repo_url),
+      repo_issue_tracker: toIssueTrackerUrl(project.repo_issue_tracker),
+    },
     requested_project_id: args.project_id,
     matched_by: resolution.matched_by,
   };
