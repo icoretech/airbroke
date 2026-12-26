@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.5.1](https://github.com/icoretech/airbroke/compare/v1.5.0...v1.5.1) (2026-12-26)
+
+
+### Dependencies
+
+* update AI SDK, Better Auth, Chart.js, and Vite ([6ac9868](https://github.com/icoretech/airbroke/commit/6ac9868a5e7286c37a40804f377d96e68ff106f0))
+* update dependency minimatch to v11.0.23 ([#2309](https://github.com/icoretech/airbroke/issues/2309)) ([761fb8f](https://github.com/icoretech/airbroke/commit/761fb8f8007637ea1de0ebe9b6e34788809fec36))
+
+
+### Documentation
+
+* name the actions to avoid during the 1.5.0 migration ([1428bd0](https://github.com/icoretech/airbroke/commit/1428bd0c7b99f48ae95a102f110a321fff9a5485))
+
 ## [1.5.0](https://github.com/icoretech/airbroke/compare/v1.4.15...v1.5.0) (2026-12-24)
 
 
