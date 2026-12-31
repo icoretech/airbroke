@@ -2935,36 +2935,36 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/browser-utils@npm:11.29.0":
-  version: 11.29.0
-  resolution: "@sentry/browser-utils@npm:11.29.0"
+"@sentry/browser-utils@npm:11.30.0":
+  version: 11.30.0
+  resolution: "@sentry/browser-utils@npm:11.30.0"
   dependencies:
-    "@sentry/conventions": "npm:^0.38.0"
-    "@sentry/core": "npm:11.29.0"
+    "@sentry/conventions": "npm:^0.39.0"
+    "@sentry/core": "npm:11.30.0"
     web-vitals: "npm:^6.2.3"
-  checksum: 10/84c05932e63e2ed5132a81e0b26e83fc5936a992d78d3d6aa69b41573845dd3b2b0df26144054a91f4f87dac1cd37414f1a4339e62dc2d7f6d2b5b6d81190662
+  checksum: 10/6414d3fabe9ab9178128eb036697c401ba5a8f5302f46b83476490826017ca89a4455193c8e54e35e23217d059e5c409fbb4877096d4c95dbfbcb2f53d86ddd3
   languageName: node
   linkType: hard
 
-"@sentry/browser@npm:11.29.0":
-  version: 11.29.0
-  resolution: "@sentry/browser@npm:11.29.0"
+"@sentry/browser@npm:11.30.0":
+  version: 11.30.0
+  resolution: "@sentry/browser@npm:11.30.0"
   dependencies:
-    "@sentry/browser-utils": "npm:11.29.0"
-    "@sentry/conventions": "npm:^0.38.0"
-    "@sentry/core": "npm:11.29.0"
-    "@sentry/feedback": "npm:11.29.0"
-    "@sentry/replay": "npm:11.29.0"
-    "@sentry/replay-canvas": "npm:11.29.0"
-  checksum: 10/0eedfa29ab9a9b5ff21a6ac51ff38d5a3aed2a5337f97461e0195c2f6128fd8f08672d215ae76a2b6413720e10d7b6e2b2d51c110311af124791e26591df3d4c
+    "@sentry/browser-utils": "npm:11.30.0"
+    "@sentry/conventions": "npm:^0.39.0"
+    "@sentry/core": "npm:11.30.0"
+    "@sentry/feedback": "npm:11.30.0"
+    "@sentry/replay": "npm:11.30.0"
+    "@sentry/replay-canvas": "npm:11.30.0"
+  checksum: 10/8ff2cb9883f10b2be88c8dd686650e427be11c1785dc03de82f18c82bd8e47108a1d435a1b8f1d2b3966327a6daa2dfb72f14b25b9abb732b23b73c53a2cf552
   languageName: node
   linkType: hard
 
-"@sentry/bundler-plugins@npm:11.29.0":
-  version: 11.29.0
-  resolution: "@sentry/bundler-plugins@npm:11.29.0"
+"@sentry/bundler-plugins@npm:11.30.0":
+  version: 11.30.0
+  resolution: "@sentry/bundler-plugins@npm:11.30.0"
   dependencies:
-    "@sentry/core": "npm:11.29.0"
+    "@sentry/core": "npm:11.30.0"
     glob: "npm:^14.0.6"
     magic-string: "npm:~0.30.8 || ^1.0.0"
     oxc-parser: "npm:^0.152.0"
@@ -2977,7 +2977,7 @@ __metadata:
       optional: true
     webpack:
       optional: true
-  checksum: 10/a589faaf8179be16d823c66bead05811954f1142a234fc9aa3c3c98e298b871c68eff31351e107ecf4a97b99ec80c5e9c333f577ec2493ac5d7e93d2a85ec1a4
+  checksum: 10/9e36b09f61c55e6ee0fb18f251a3874c8ef7492137c59ac20c1454347904ad750fc1dab4545077207586eb244ce53cd792d93fc39a789419d00f180cc900bdcb
   languageName: node
   linkType: hard
 
@@ -2988,10 +2988,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/conventions@npm:^0.38.0":
-  version: 0.38.0
-  resolution: "@sentry/conventions@npm:0.38.0"
-  checksum: 10/28f714b2bcb818073c4749a92f750bc2695a3c4889f560fb0010fba6dcea298ff9cd65f0408a960a01ac9e112da3824009dbb15cc3bd59246f53ce8c9c4616a9
+"@sentry/conventions@npm:^0.39.0":
+  version: 0.39.0
+  resolution: "@sentry/conventions@npm:0.39.0"
+  checksum: 10/cabc1c6480b65b88dbaa4e3e9a3c5580a773678b65639009ebfa1dfb6f8368e9eb4174628fc17704db399a21b809814971d6884bd92b889e80159fb6e3e028b9
   languageName: node
   linkType: hard
 
@@ -3004,21 +3004,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/core@npm:11.29.0":
-  version: 11.29.0
-  resolution: "@sentry/core@npm:11.29.0"
+"@sentry/core@npm:11.30.0":
+  version: 11.30.0
+  resolution: "@sentry/core@npm:11.30.0"
   dependencies:
-    "@sentry/conventions": "npm:^0.38.0"
-  checksum: 10/c7d8dd92697b7059825cf17effb86f96530c964c1153a479fcf6ec20fdeaafa17d03dbdd8280c9ffcc5450210f4dbd4952aaf1b628ed2a2277d9d0d123b620ee
+    "@sentry/conventions": "npm:^0.39.0"
+  checksum: 10/16dc3a57a5f26de121b761b61fe5021fdd5347a82cfb2ff3f595034e1a05beac690bc8ef791227473c357b62f27a4c98136f196b43d06cde01155b1b92a7f605
   languageName: node
   linkType: hard
 
-"@sentry/feedback@npm:11.29.0":
-  version: 11.29.0
-  resolution: "@sentry/feedback@npm:11.29.0"
+"@sentry/feedback@npm:11.30.0":
+  version: 11.30.0
+  resolution: "@sentry/feedback@npm:11.30.0"
   dependencies:
-    "@sentry/core": "npm:11.29.0"
-  checksum: 10/916721d499fc4b4a1892febd96fb701d8d08fc172dd4cd1fe68dba28311e89426ba38d460220ba35494954b2370d6ea38f18566e509d0b25b52e807fdd6e570b
+    "@sentry/core": "npm:11.30.0"
+  checksum: 10/133aae446ac48e4107b666704d31ed453a62a800ae1305c94826c02eece30ca47eff11e57405e34e33cdf9b1568f816e93106ccacd599e56c921c5e71d32757e
   languageName: node
   linkType: hard
 
@@ -3051,18 +3051,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/node@npm:11.29.0":
-  version: 11.29.0
-  resolution: "@sentry/node@npm:11.29.0"
+"@sentry/node@npm:11.30.0":
+  version: 11.30.0
+  resolution: "@sentry/node@npm:11.30.0"
   dependencies:
     "@opentelemetry/api": "npm:^1.9.1"
-    "@sentry/bundler-plugins": "npm:11.29.0"
-    "@sentry/conventions": "npm:^0.38.0"
-    "@sentry/core": "npm:11.29.0"
-    "@sentry/opentelemetry": "npm:11.29.0"
-    "@sentry/server-runtime-injection": "npm:11.29.0"
-    "@sentry/server-utils": "npm:11.29.0"
-  checksum: 10/8e3e9f19a44dc308d3adb4caa37e6049d24b8aa7d18250c682d700e68e21ad1e3b533e0ef66973dba7d9cde23ec33a29a5ee0ed8a5f28de32181520f5e68920f
+    "@sentry/bundler-plugins": "npm:11.30.0"
+    "@sentry/conventions": "npm:^0.39.0"
+    "@sentry/core": "npm:11.30.0"
+    "@sentry/opentelemetry": "npm:11.30.0"
+    "@sentry/server-runtime-injection": "npm:11.30.0"
+    "@sentry/server-utils": "npm:11.30.0"
+  checksum: 10/4510d07f1b975aafb83b392a3831db4685c3f16c5bed683ba28adfdcc24daaac1eea0861f528a59787cec9dfc2d5b3c2b8e284a1f228cf12cdb15595675439b2
   languageName: node
   linkType: hard
 
@@ -3097,46 +3097,46 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/opentelemetry@npm:11.29.0":
-  version: 11.29.0
-  resolution: "@sentry/opentelemetry@npm:11.29.0"
+"@sentry/opentelemetry@npm:11.30.0":
+  version: 11.30.0
+  resolution: "@sentry/opentelemetry@npm:11.30.0"
   dependencies:
-    "@sentry/conventions": "npm:^0.38.0"
-    "@sentry/core": "npm:11.29.0"
+    "@sentry/conventions": "npm:^0.39.0"
+    "@sentry/core": "npm:11.30.0"
   peerDependencies:
     "@opentelemetry/api": ^1.9.0
-  checksum: 10/1afceceab998ee56d1a576fe60df8a473c25dade2f867e8516c4c1f21e0052c47b0036352ee660a2a7fb498f2ce541edbe794be86b5aec10d97595fbaa5c303f
+  checksum: 10/844b0446b1635a41472ed5f39fae3e93c797b51320066d200315ad9d47615827e3c5d88519da6f350123bdc4cf0ae4382ab5463cb964e3c31e230b4f924b9f9d
   languageName: node
   linkType: hard
 
-"@sentry/replay-canvas@npm:11.29.0":
-  version: 11.29.0
-  resolution: "@sentry/replay-canvas@npm:11.29.0"
+"@sentry/replay-canvas@npm:11.30.0":
+  version: 11.30.0
+  resolution: "@sentry/replay-canvas@npm:11.30.0"
   dependencies:
-    "@sentry/browser-utils": "npm:11.29.0"
-    "@sentry/core": "npm:11.29.0"
-    "@sentry/replay": "npm:11.29.0"
-  checksum: 10/26b6864425a5266fb66980490e3a1728679f8b619a2637b016dfd96aed867d8cbf753e8100f220ef05e9116b2f465ef00f260ece6314ab668655ad28e6fb96ab
+    "@sentry/browser-utils": "npm:11.30.0"
+    "@sentry/core": "npm:11.30.0"
+    "@sentry/replay": "npm:11.30.0"
+  checksum: 10/f81a87b66da3563c93bb54830f3f7a214c5ff62d89147977ecf952b108e3491761da2fa1c2404fec373d8324c683238d0c00e748d3feb479c9c3809e729ec0e0
   languageName: node
   linkType: hard
 
-"@sentry/replay@npm:11.29.0":
-  version: 11.29.0
-  resolution: "@sentry/replay@npm:11.29.0"
+"@sentry/replay@npm:11.30.0":
+  version: 11.30.0
+  resolution: "@sentry/replay@npm:11.30.0"
   dependencies:
-    "@sentry/browser-utils": "npm:11.29.0"
-    "@sentry/core": "npm:11.29.0"
-  checksum: 10/3e9a6a306e86b26d7045727417855f1f8c31d973acc7f8232b579ac761e4b8bbe11d33b324594c4d17cb2a38b99b03ebdc1446b3da6c3e47acf29aa75374156c
+    "@sentry/browser-utils": "npm:11.30.0"
+    "@sentry/core": "npm:11.30.0"
+  checksum: 10/29ee3b65352896802d05eb73cada26b63af8ebab8005678626a8920d39cc47d32567898bfd0c81ddfeadeec14e9489d2ce30e0d8d27f3bb62e951bb58995bcfb
   languageName: node
   linkType: hard
 
-"@sentry/server-runtime-injection@npm:11.29.0":
-  version: 11.29.0
-  resolution: "@sentry/server-runtime-injection@npm:11.29.0"
+"@sentry/server-runtime-injection@npm:11.30.0":
+  version: 11.30.0
+  resolution: "@sentry/server-runtime-injection@npm:11.30.0"
   dependencies:
-    "@sentry/core": "npm:11.29.0"
-    "@sentry/server-utils": "npm:11.29.0"
-  checksum: 10/4a63666f7098f05e71c7b526ce34feb9e22401f7561c51d088a78a4ba5368e245fd5a0eb617c07f65c8023bd119747ffebb76a225a2acec02cde0652c0fa0aac
+    "@sentry/core": "npm:11.30.0"
+    "@sentry/server-utils": "npm:11.30.0"
+  checksum: 10/788d1249211a4c4595aae24f6bac00ad4ee233d5c9b0511c0fc0bc204c6f1df4b5be02f3949ffb56c45818746698d2b6bfa23dd87caef63e4646ae5c307073ed
   languageName: node
   linkType: hard
 
@@ -3150,14 +3150,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/server-utils@npm:11.29.0":
-  version: 11.29.0
-  resolution: "@sentry/server-utils@npm:11.29.0"
+"@sentry/server-utils@npm:11.30.0":
+  version: 11.30.0
+  resolution: "@sentry/server-utils@npm:11.30.0"
   dependencies:
     "@opentelemetry/api": "npm:^1.9.1"
-    "@sentry/conventions": "npm:^0.38.0"
-    "@sentry/core": "npm:11.29.0"
-  checksum: 10/6af72733e9b40f8a91ad497b1b4efa63547080ee7d1e385f5a116d134b6834630073c25bd55b0e35312a3fc069357b895f0b84e5b1ee1ca69a94f34ade98f572
+    "@sentry/conventions": "npm:^0.39.0"
+    "@sentry/core": "npm:11.30.0"
+  checksum: 10/019c1da7fdfd4910350ed32bd25df15a8330c5211233cd87bc350f71ac927dd093defa808d8dec24ab5d9c15a55625b6a1d9dc08f6432864d46189a75241badb
   languageName: node
   linkType: hard
 
@@ -4220,9 +4220,9 @@ __metadata:
     "@modelcontextprotocol/server": "npm:2.6.0"
     "@prisma/adapter-pg": "npm:7.10.1"
     "@prisma/client": "npm:7.10.1"
-    "@sentry/browser": "npm:11.29.0"
-    "@sentry/core": "npm:11.29.0"
-    "@sentry/node": "npm:11.29.0"
+    "@sentry/browser": "npm:11.30.0"
+    "@sentry/core": "npm:11.30.0"
+    "@sentry/node": "npm:11.30.0"
     "@tailwindcss/postcss": "npm:4.3.5"
     "@testing-library/dom": "npm:10.4.2"
     "@testing-library/react": "npm:16.3.3"
