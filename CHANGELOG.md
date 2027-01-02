@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.5.1](https://github.com/icoretech/airbroke/compare/v1.5.0...v1.5.1) (2027-01-02)
+
+
+### Dependencies
+
+* update AI SDK, Better Auth, Chart.js, and Vite ([6ac9868](https://github.com/icoretech/airbroke/commit/6ac9868a5e7286c37a40804f377d96e68ff106f0))
+* update dependency @microlink/react-json-view to v1.31.66 ([#2302](https://github.com/icoretech/airbroke/issues/2302)) ([48fac26](https://github.com/icoretech/airbroke/commit/48fac26221e1774235813ea0163879d7814297e9))
+* update dependency @microlink/react-json-view to v1.31.67 ([#2316](https://github.com/icoretech/airbroke/issues/2316)) ([71555ac](https://github.com/icoretech/airbroke/commit/71555acede10f8376ce28f370ea02819a882525d))
+* update dependency lucide-react to v1.97.0 ([#2321](https://github.com/icoretech/airbroke/issues/2321)) ([facaa03](https://github.com/icoretech/airbroke/commit/facaa03dbfa9cccd5130bcf5d63be17c16697a43))
+* update dependency lucide-react to v1.98.0 ([#2322](https://github.com/icoretech/airbroke/issues/2322)) ([7aa66c0](https://github.com/icoretech/airbroke/commit/7aa66c0ceb4df3d9e63abf1e50dce3796798bb64))
+* update dependency minimatch to v11.0.23 ([#2309](https://github.com/icoretech/airbroke/issues/2309)) ([761fb8f](https://github.com/icoretech/airbroke/commit/761fb8f8007637ea1de0ebe9b6e34788809fec36))
+* update dependency minimatch to v11.0.26 ([#2311](https://github.com/icoretech/airbroke/issues/2311)) ([83feba7](https://github.com/icoretech/airbroke/commit/83feba7daa8aebee91ce269df319484bbb14079e))
+* update dependency minimatch to v11.0.27 ([#2312](https://github.com/icoretech/airbroke/issues/2312)) ([b00a68d](https://github.com/icoretech/airbroke/commit/b00a68d80889c3ce57fba3cfd5d714d8f84b64b6))
+* update dependency minimatch to v11.0.28 ([#2313](https://github.com/icoretech/airbroke/issues/2313)) ([dc6bc06](https://github.com/icoretech/airbroke/commit/dc6bc062e2dd1a7fa631a433c49dfca20be484ee))
+* update dependency minimatch to v11.0.30 ([#2314](https://github.com/icoretech/airbroke/issues/2314)) ([c865970](https://github.com/icoretech/airbroke/commit/c865970cc9db5a573097c7f2832c32e54e26a524))
+* update dependency minimatch to v11.0.31 ([#2317](https://github.com/icoretech/airbroke/issues/2317)) ([9d8b200](https://github.com/icoretech/airbroke/commit/9d8b2002739722ee75081abf325fa4f3ba4633a2))
+* update dependency minimatch to v11.0.33 ([#2323](https://github.com/icoretech/airbroke/issues/2323)) ([17b1fc0](https://github.com/icoretech/airbroke/commit/17b1fc01953107db450cf7b11eefa304138a995c))
+* update dependency tsx to v4.23.18 ([#2318](https://github.com/icoretech/airbroke/issues/2318)) ([d4cdc1c](https://github.com/icoretech/airbroke/commit/d4cdc1c1f9a6da37a8295f9f3f2b475393475e47))
+* update sentry-javascript monorepo to v11.30.0 ([#2319](https://github.com/icoretech/airbroke/issues/2319)) ([cfe77c6](https://github.com/icoretech/airbroke/commit/cfe77c659cf58d9c13e6091f258600b5d34e82f6))
+* update vercel ai sdk ([#2301](https://github.com/icoretech/airbroke/issues/2301)) ([43664c1](https://github.com/icoretech/airbroke/commit/43664c194dc310c1676afb5006686c2d22079296))
+* update vercel ai sdk ([#2315](https://github.com/icoretech/airbroke/issues/2315)) ([a7de35a](https://github.com/icoretech/airbroke/commit/a7de35afe80e1bfd26e88a3c13aca58428d941fb))
+* update vercel ai sdk ([#2320](https://github.com/icoretech/airbroke/issues/2320)) ([7d1cd33](https://github.com/icoretech/airbroke/commit/7d1cd339d1646e5eff115b90610fd7abeb583ccf))
+
+
+### Documentation
+
+* name the actions to avoid during the 1.5.0 migration ([1428bd0](https://github.com/icoretech/airbroke/commit/1428bd0c7b99f48ae95a102f110a321fff9a5485))
+
 ## [1.5.0](https://github.com/icoretech/airbroke/compare/v1.4.15...v1.5.0) (2026-12-24)
 
 
